@@ -35,9 +35,13 @@ const NAV_LINKS = [
 ];
 
 function NavContent({ pathname, open, onClose }) {
+  const { data: session } = useSession();
+  const isMpUser = session?.user?.role === 'MP';
+  const visibleLinks = NAV_LINKS.filter((item) => item.href !== '/mp' || isMpUser);
+
   return (
     <ul className={`nav-links${open ? ' nav-open' : ''}`}>
-      {NAV_LINKS.map(({ href, label, Icon }) => {
+      {visibleLinks.map(({ href, label, Icon }) => {
         const isActive = pathname === href;
         const isLogoTab = href === '/' || href === '/mp' || href === '/officer';
         const isStackedTab = href === '/authority' || href === '/assets' || href === '/public' || href === '/monitor' || href === '/predict' || href === '/fraud';

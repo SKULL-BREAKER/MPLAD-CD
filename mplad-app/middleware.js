@@ -30,6 +30,19 @@ import { getToken } from 'next-auth/jwt';
 export async function middleware(request) {
   const { pathname } = request.nextUrl;
 
+  // Enforce strict MP-only access on /mp workspace routes
+  if (pathname === '/mp' || pathname.startsWith('/mp/')) {
+    const token = await getToken({
+      req: request,
+      secret: process.env.NEXTAUTH_SECRET || process.env.JWT_SECRET || 'mplads-dev-only-secret-do-not-use-in-production-2026',
+    });
+    if (!token || token.role !== 'MP') {
+      const loginUrl = new URL('/login', request.url);
+      return NextResponse.redirect(loginUrl);
+    }
+    return NextResponse.next();
+  }
+
   // Allow public routes
   if (PUBLIC_PREFIXES.some(p => pathname.startsWith(p))) {
     return NextResponse.next();
@@ -73,5 +86,5 @@ export async function middleware(request) {
 }
 
 export const config = {
-  matcher: ['/api/:path*'],
+  matcher: ['/api/:path*', '/mp', '/mp/:path*'],
 };

@@ -40,13 +40,17 @@ const LOCALITY_OPTIONS = [
 // ── Server Action: submit proposal ───────────────────────────────────────────
 async function submitProposal(formData) {
   'use server';
+  const session = await getServerSession(authOptions);
+  if (!session?.user || session.user.role !== 'MP') {
+    throw new Error('Unauthorized: MP role required');
+  }
   const utility  = formData.get('utility')?.toString().trim();
   const locality = formData.get('locality')?.toString().trim();
   const amount   = Number(formData.get('amount'));
   if (!utility || !locality || !amount) return;
   await structureProposal({
-    constituency_id: 'DIST-001',
-    member_id: 'MP-001',
+    constituency_id: session.user.district_id || 'DIST-001',
+    member_id: session.user.id || 'MP-001',
     year_val: '2024-25',
     public_utility_term_id: utility,
     public_locality_term_id: locality,
@@ -74,7 +78,7 @@ import { authOptions } from '../../lib/authOptions';
 export default async function MPView() {
   let session = null;
   try { session = await getServerSession(authOptions); } catch {}
-  if (!session?.user || (session.user.role !== 'MP' && session.user.role !== 'ADMIN')) {
+  if (!session?.user || session.user.role !== 'MP') {
     redirect('/login');
   }
 

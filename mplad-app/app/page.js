@@ -1,8 +1,8 @@
 import Link from 'next/link';
 import Chatbot from './components/Chatbot';
+import MpWorkspaceCard from './components/MpWorkspaceCard';
 import db from '../lib/db';
 import {
-  MpIcon,
   AuthorityIcon,
   OfficerIcon,
   PublicIcon,
@@ -443,16 +443,7 @@ export default async function Home() {
       <section style={{ marginBottom: '48px' }}>
         <h2 className="section-title">Access by Role</h2>
         <div className="grid">
-          <Link href="/mp" className="glass-card" style={{ display: 'block' }}>
-            <div style={{ marginBottom: '16px', display: 'flex', alignItems: 'center' }}>
-              <MpIcon size={32} color="var(--accent)" />
-            </div>
-            <h3 style={{ fontSize: '1.1rem', marginBottom: '8px', color: 'var(--accent)', fontWeight: 700 }}>Member of Parliament</h3>
-            <p style={{ color: 'var(--text-muted)', fontSize: '0.875rem', marginBottom: '16px', lineHeight: 1.5 }}>
-              Recommend and structure development proposals across the 12 canonical priority sectors. Monitor constituency entitlement balances and SC/ST allocation targets.
-            </p>
-            <div style={{ color: 'var(--accent)', fontWeight: 700, fontSize: '0.875rem' }}>Enter MP Workspace &rarr;</div>
-          </Link>
+          <MpWorkspaceCard />
 
           <Link href="/authority" className="glass-card" style={{ display: 'block' }}>
             <div style={{ marginBottom: '16px', display: 'flex', alignItems: 'center' }}>
