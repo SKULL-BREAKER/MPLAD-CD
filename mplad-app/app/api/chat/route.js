@@ -524,9 +524,38 @@ function classifyIntent(msg, context) {
   const knownDistricts = ['kaushambi', 'machhlishahr', 'nizamabad', 'puri', 'varanasi', 'chittoor', 'shrawasti', 'lucknow', 'adilabad', 'anuppur', 'pilibhit', 'ghaziabad', 'jalaun', 'sundargarh', 'chitradurga', 'amethi'];
   const knownStates = ['uttar pradesh', 'bihar', 'tamil nadu', 'maharashtra', 'odisha', 'telangana', 'gujarat', 'kerala', 'rajasthan', 'karnataka', 'madhya pradesh', 'west bengal', 'andhra pradesh', 'punjab', 'haryana', 'assam'];
   const mpNames = ['pushpendra', 'priya', 'sambit', 'dharmapuri', 'shiromani', 'jarkiholi', 'daroga', 'garg', 'karjol', 'oram'];
+  const hasExplicitWorkId = m.match(/\b(?:work|project|id)\s*#?\s*(?:w-?\d{3,}|\d{4,6})\b/i) || m.match(/#\d{4,6}\b/);
+
+  // -1. Conversational Greetings, Courtesy, Closings & Direct ZUDO Identity
+  const cleanedWordCount = m.replace(/[^\w\s]/g, ' ').trim().split(/\s+/).filter(Boolean).length;
+  const hasDomainEntityOrNum = Boolean(
+    hasExplicitWorkId ||
+    m.match(/\d{3,}/) ||
+    knownDistricts.some(d => m.includes(d)) ||
+    knownStates.some(s => m.includes(s)) ||
+    mpNames.some(n => m.includes(n)) ||
+    m.match(/work|district|benford|annexure|sanction|detector|bridge|road|school/)
+  );
+
+  if (!hasDomainEntityOrNum && cleanedWordCount <= 6) {
+    if (m.match(/^(hi+|hello+|hey+|hlo|namaste|good morning|good afternoon|good evening|greetings)(?:\s+(zudo|ai|there|bot|assistant))?[!.,\s]*$/)) {
+      return { type: 'greeting', raw: m };
+    }
+    if (m.match(/^(how are you|how r u|how are u|how is it going|how are things|how do you do|whats up|what's up|what is up)(?:\s+zudo)?[?!.,\s]*$/)) {
+      return { type: 'how_are_you' };
+    }
+    if (m.match(/^(ok|okay|k|alright|got it|understood|cool|nice|great|fine|sure|yes|yep|noted)[!.,\s]*$/)) {
+      return { type: 'acknowledgment' };
+    }
+    if (m.match(/^(thanks|thank you|thankyou|thx|tq|ty|many thanks|appreciated)(?:\s+(zudo|ai))?[!.,\s]*$/)) {
+      return { type: 'gratitude' };
+    }
+    if (m.match(/^(bye|goodbye|see you|see ya|good night|take care|ciao)(?:\s+(zudo|ai))?[!.,\s]*$/)) {
+      return { type: 'farewell' };
+    }
+  }
 
   // 0. Smart Comparative / Material / Vitals Prediction (run BEFORE Work ID so "2000 meter" does not trigger Work #2000)
-  const hasExplicitWorkId = m.match(/\b(?:work|project|id)\s*#?\s*(?:w-?\d{3,}|\d{4,6})\b/i) || m.match(/#\d{4,6}\b/);
   const hasEngineeringUnits = m.match(/\d+\s*(?:m\b|meter|metre|km|room|classroom|sqm|sq\.?\s*m|household)/i);
   const hasSmartPredictCue = m.match(/predict|what would be|counterfactual|materials?|vitals?|estimate cost|cost forecast|if another|different environment|surrounding|specific economy|issues? in the project|analyse every data|analyze every data/);
 
@@ -643,12 +672,32 @@ function classifyIntent(msg, context) {
   if (m.match(/photo|upload.*evidence|geo-?tag|exif/)) return { type: 'guide_upload' };
   if (m.match(/login|password|signup|register|otp/)) return { type: 'guide_auth' };
 
+  // 9b. Fundamental & Basic MPLADS / ZUDO Questions
+  if (m.match(/\b(what is mplads?|explain mplads?(?: framework| scheme)?|meaning of mplads?|full form of mplads?|what does mplads? stand for|about mplads?|overview of mplads?|when was mplads? started)\b/)) {
+    return { type: 'what_is_mplad' };
+  }
+  if (m.match(/\b(how does mplads? work|how (?:do|does) (?:a )?(?:project|work) get approved|approval process|lifecycle|how are works sanctioned|what happens after.*(?:proposal|recommend)|step by step)\b/)) {
+    return { type: 'how_scheme_works' };
+  }
+  if (m.match(/\b(lok sabha|rajya sabha|nominated mp|where can.*mp recommend)\b/)) {
+    return { type: 'mp_types_rules' };
+  }
+  if (m.match(/\b(can (?:the )?(?:general )?(?:public(?:\s+citizens?)?|citizens?|anyone|people) (?:see|view|check|use|access|report)|how (?:do|can) (?:i|we|citizens?) (?:report|check|comment|verify)|what is (?:the )?public portal|how can citizens)\b/)) {
+    return { type: 'public_participation' };
+  }
+  if (m.match(/\b(who can access|portal roles|what are the roles|who is this site for|difference between mp and authority|who can use mp workspace)\b/)) {
+    return { type: 'portal_roles_overview' };
+  }
+  if (m.match(/\b(how long does.*(?:sanction|work|project) take|sanction deadline|45 days|75 days|time limit for sanction)\b/)) {
+    return { type: 'work_timeline_rules' };
+  }
+
   // 10. Operational Queries
   if (m.match(/high risk|critical risk|flagged project|audit queue/)) return { type: 'high_risk_queue' };
   if (m.match(/alert|notification|compliance violation/)) return { type: 'alerts_queue' };
   if (m.match(/stat|overall summary|macro|total work|expenditure|how many works/)) return { type: 'scheme_stats' };
-  if (m.match(/who are you|introduce|identity|what is your role|what is your name|\bzudo\b/)) return { type: 'identity' };
-  if (m.match(/^help$|what can you do|commands|options/)) return { type: 'help' };
+  if (m.match(/who are you|what are you|introduce|identity|what is your role|what is your name|who is zudo|what is zudo|are you (?:an )?ai|tell me about zudo|what can zudo do/)) return { type: 'identity' };
+  if (m.match(/^help$|what can you do|commands|options|capabilities/)) return { type: 'help' };
 
   return { type: 'general_reasoning', query: msg };
 }
@@ -1731,7 +1780,7 @@ The portal provides an authority-separated architecture for parliamentary develo
     return {
       reply: `### Member of Parliament (MP) Workspace Guide (/mp)
 
-• **Access URL:** **/mp** (Authorized for Sitting Members of Parliament and designated staff).
+• **Access URL:** **/mp** (Strictly visible and accessible only to signed-in Members of Parliament with role MP).
 • **Core Features:**
   1. **Real-Time Entitlement Ledger:** Monitor annual fund allocations (₹5 Crore per year), committed expenditures, and uncommitted balance.
   2. **Work Recommendation Submission:** Propose community development projects by entering project title, detailed description, sector category, estimated outlay, and village locality.
@@ -1890,6 +1939,181 @@ Alerts must be scrutinized by the designated District Authority within prescribe
     };
   }
 
+  // 11b. Conversational Greetings, Small Talk & Courtesy
+  if (intent.type === 'greeting') {
+    const raw = intent.raw || '';
+    const salute = raw.includes('namaste')
+      ? 'Namaste!'
+      : raw.includes('good morning')
+      ? 'Good morning!'
+      : raw.includes('good afternoon')
+      ? 'Good afternoon!'
+      : raw.includes('good evening')
+      ? 'Good evening!'
+      : 'Hello!';
+    return {
+      reply: `${salute} I am **ZUDO AI**, your intelligence companion for the **MPLADS Portal**.\n\nYou can ask me basic questions about how the MPLADS scheme works, check national or district statistics, look up any Member of Parliament or Work ID, or ask about statutory rules and AI risk checks.`,
+      suggestions: [
+        'What is MPLADS?',
+        'How does a project get approved?',
+        'View national scheme statistics',
+        'Explain Detector D2 (Benfords Law)',
+      ],
+    };
+  }
+
+  if (intent.type === 'how_are_you') {
+    return {
+      reply: `I am doing well and running online with live access to all **131,158 MPLADS works**, **733 MPs**, and **537 districts**.\n\nHow can I help you today? You can ask a basic scheme question or look up a constituency or work record.`,
+      suggestions: [
+        'What is MPLADS?',
+        'How does a project get approved?',
+        'View national scheme statistics',
+        'Review permissible sectors',
+      ],
+    };
+  }
+
+  if (intent.type === 'acknowledgment') {
+    return {
+      reply: `Understood. Let me know whenever you would like to explore another MPLADS rule, district ledger, or specific project.`,
+      suggestions: [
+        'View national scheme statistics',
+        'Show high risk works',
+        'What is the minimum project amount?',
+      ],
+    };
+  }
+
+  if (intent.type === 'gratitude') {
+    return {
+      reply: `You are very welcome! Feel free to ask anytime if you need help checking a project, understanding MPLADS rules, or reviewing district data.`,
+      suggestions: [
+        'View national scheme statistics',
+        'What is MPLADS?',
+        'Compare Kaushambi and Varanasi',
+      ],
+    };
+  }
+
+  if (intent.type === 'farewell') {
+    return {
+      reply: `Goodbye! Whenever you return to review constituency allocations, works, or AI anomaly reports, **ZUDO AI** is ready to assist.`,
+      suggestions: [],
+    };
+  }
+
+  // 11c. Fundamental & Basic MPLADS Scheme Questions
+  if (intent.type === 'what_is_mplad') {
+    return {
+      reply: `### What is MPLADS? (Scheme Fundamentals)
+
+**MPLADS** stands for the **Members of Parliament Local Area Development Scheme**.
+
+#### Core Basics:
+1. **Launch & Administration:** Instituted by the Government of India on **23 December 1993** and administered nationally by the **Ministry of Statistics and Programme Implementation (MoSPI)**.
+2. **Core Purpose:** Enables every Member of Parliament to recommend durable community infrastructure assets (schools, drinking water systems, roads, primary health centers, solar lighting) in their jurisdiction based on locally felt public needs.
+3. **Annual Fund Provision:** Each MP receives **₹5 Crore per financial year**, released in two installments of **₹2.5 Crore** directly to the Nodal District Authority. Funds are cumulative and non-lapsable during the MP's term.
+4. **Live National Footprint in This Portal:** Tracks **131,158 works** across **733 MPs** and **537 districts** (**₹7,944.64 Cr** sanctioned).`,
+      suggestions: [
+        'How does a project get approved?',
+        'What works are allowed?',
+        'What are the portal roles?',
+        'Mandatory SC and ST rules',
+      ],
+    };
+  }
+
+  if (intent.type === 'how_scheme_works') {
+    return {
+      reply: `### How MPLADS Works: Step-by-Step Governance Lifecycle
+
+MPLADS maintains strict constitutional separation between who recommends a project, who approves funds, and who executes construction:
+
+1. **Recommendation (**PROPOSED**):** The Member of Parliament recommends a public-utility work and community location inside **MP Workspace (/mp)** (minimum cost **₹1,00,000**; private or individual benefits are disallowed).
+2. **Authority Scrutiny & Sanction (**SANCTIONED**):** The District Collector / District Authority evaluates statutory eligibility, duplication, and cost estimates on **Authority Board (/authority)**, then assigns an Implementing Agency (such as PWD or Panchayati Raj). MPs cannot select private contractors.
+3. **Execution & Evidence (**IN-EXECUTION** to **COMPLETED**):** Field officers update physical progress milestones and upload EXIF geo-tagged site photographs in the **Officer Dashboard (/officer)**.
+4. **Audit & Public Transparency (**UTILISED**):** Once completed and financial utilisation is settled, the asset enters the **Community Asset Register (/assets)** and **Public Portal (/public)** for citizens to inspect and verify.`,
+      suggestions: [
+        'Who can access MP Workspace?',
+        'What is the sanction deadline?',
+        'What works are prohibited?',
+        'Can public citizens view works?',
+      ],
+    };
+  }
+
+  if (intent.type === 'mp_types_rules') {
+    return {
+      reply: `### Jurisdiction Rules by Type of Member of Parliament
+
+Under official MPLADS Guidelines, where an MP can recommend projects depends on how they represent Parliament:
+
+1. **Elected Lok Sabha MPs:** May recommend works exclusively within their **own elected parliamentary constituency**.
+2. **Elected Rajya Sabha MPs:** May recommend works across **one or more districts within the state** from which they were elected.
+3. **Nominated MPs (Lok Sabha & Rajya Sabha):** May select **one or more districts anywhere in the country** for implementing eligible community works.
+4. **Calamity Exception:** During declared severe natural calamities, MPs may also contribute up to **₹1 Crore** toward rehabilitation in affected districts beyond regular constituency bounds.`,
+      suggestions: [
+        'What is MPLADS?',
+        'What is the annual MP entitlement?',
+        'Explain calamity rules',
+      ],
+    };
+  }
+
+  if (intent.type === 'public_participation') {
+    return {
+      reply: `### Public Citizen Transparency & Verification Guide
+
+Citizens play an active oversight role on this portal without needing any government login:
+
+1. **Public Portal (/public):** Browse sanctioned and active MPLADS works by district, sector, financial allocation, and execution status.
+2. **Community Asset Register (/assets):** Inspect completed community assets along with verified asset records and location details.
+3. **Confidentiality Rule for Drafts:** Unsanctioned **PROPOSED** recommendations remain hidden until formally approved by the District Authority, after which they become publicly inspectable.
+4. **Citizen Feedback:** Citizens can submit comments and report missing or incomplete assets directly on public work pages for vigilance review.`,
+      suggestions: [
+        'What are the portal roles?',
+        'How does a project get approved?',
+        'View national scheme statistics',
+      ],
+    };
+  }
+
+  if (intent.type === 'portal_roles_overview') {
+    return {
+      reply: `### MPLADS Portal Roles & Strict Access Separation
+
+Every role on the portal has distinct boundaries so no single actor controls both recommendation and execution:
+
+| Role | Portal Area | Responsibility & Access |
+|:---|:---|:---|
+| **Member of Parliament (MP)** | **MP Workspace (/mp)** | Strictly visible and accessible only to signed-in **MP** accounts; submits proposals and monitors ₹5 Cr entitlement and SC/ST quotas. |
+| **Designated Authority / Admin** | **Authority Board (/authority)** | Reviews eligibility, cost norms, and duplicates before granting administrative sanction or issuing rejections. |
+| **Implementing Officer** | **Officer Dashboard (/officer)** | Updates construction milestones and submits EXIF geo-tagged photographic proof. |
+| **General Public** | **Public Portal (/public)** & **Assets (/assets)** | Openly reviews sanctioned works, expenditures, and completed civic assets. |`,
+      suggestions: [
+        'How does a project get approved?',
+        'What is MPLADS?',
+        'What is the minimum work amount?',
+      ],
+    };
+  }
+
+  if (intent.type === 'work_timeline_rules') {
+    return {
+      reply: `### MPLADS Sanction & Execution Timelines
+
+1. **Initial Authority Scrutiny:** District Authorities follow a standard **45-day target** from receipt of an MP's recommendation to complete eligibility checks, technical estimates, and administrative sanction (extending up to **75 days** where multi-department clearances are needed).
+2. **Release of Funds:** Upon valid sanction and prior utilisation milestones, funds are released to the designated Implementing Agency in scheduled tranches.
+3. **Delayed or Stalled Works:** Projects dragging past benchmark completion durations or showing instant "flash completion" spikes are flagged automatically by **Detector D3** for officer verification.`,
+      suggestions: [
+        'Explain Detector D3 (Timeline Anomalies)',
+        'How does a project get approved?',
+        'View national scheme statistics',
+      ],
+    };
+  }
+
   // 12. Identity & Greetings
   if (intent.type === 'identity') {
     return {
@@ -1943,7 +2167,7 @@ You may query the intelligence engine using natural conversational language. Her
 
   // 14. General Inquiries Fallback
   return {
-    reply: `### PRAHARI Sentinel Knowledge Assistance
+    reply: `### ZUDO AI Knowledge Assistance
 
 I am here to guide you through any aspect of the MPLADS scheme, the 131,158 authentic works dataset, and the portal's features.
 
