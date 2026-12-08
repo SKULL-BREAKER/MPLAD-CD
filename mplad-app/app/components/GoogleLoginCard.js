@@ -2,6 +2,7 @@
 import { signIn, signOut, useSession } from 'next-auth/react';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
+import { MpIcon, LockIcon, OfficerIcon, AlertIcon, CheckIcon } from './Icons';
 
 // Role → destination page
 const ROLE_REDIRECT = {
@@ -14,7 +15,7 @@ const ROLE_REDIRECT = {
 const ROLE_COLOR = {
   ADMIN:   '#DC2626',
   OFFICER: '#2563EB',
-  MP:      '#10B981',
+  MP:      '#15803D',
 };
 
 export default function GoogleLoginCard({ expectedRole, title, subtitle, accentColor }) {
@@ -79,7 +80,7 @@ export default function GoogleLoginCard({ expectedRole, title, subtitle, accentC
           display: 'flex', alignItems: 'center', justifyContent: 'center',
           margin: '0 auto 20px', fontSize: 24,
         }}>
-          {expectedRole === 'MP' ? '🏛️' : expectedRole === 'ADMIN' ? '🔐' : '🏢'}
+          {expectedRole === 'MP' ? <MpIcon size={26} color={accent} /> : expectedRole === 'ADMIN' ? <LockIcon size={26} color={accent} /> : <OfficerIcon size={26} color={accent} />}
         </div>
 
         <h1 style={{ fontSize: '1.35rem', fontWeight: 800, color: accent, margin: '0 0 6px' }}>{title}</h1>
@@ -91,13 +92,13 @@ export default function GoogleLoginCard({ expectedRole, title, subtitle, accentC
             borderRadius: 10, padding: '10px 14px', fontSize: '0.82rem',
             marginBottom: 20, textAlign: 'left', lineHeight: 1.5,
           }}>
-            ⚠️ {error}
+            <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}><AlertIcon size={16} color="#B91C1C" /> {error}</span>
           </div>
         )}
 
         {status === 'authenticated' && !error ? (
-          <div style={{ color: '#10B981', fontWeight: 600, fontSize: '0.9rem' }}>
-            ✅ Signed in — redirecting...
+          <div style={{ color: '#15803D', fontWeight: 600, fontSize: '0.9rem', display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+            <CheckIcon size={16} color="#15803D" /> Signed in - redirecting...
           </div>
         ) : (
           <>

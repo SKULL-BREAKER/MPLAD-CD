@@ -25,8 +25,8 @@ const DATA_DIR = join(process.cwd(), 'data', 'norms');
 // Load norm items CSV
 // ─────────────────────────────────────────────────────────────────────────────
 function loadNormItems() {
-  const raw = readFileSync(join(DATA_DIR, 'norm_items.csv'), 'utf-8');
-  const lines = raw.trim().split('\n');
+  const raw = readFileSync(join(DATA_DIR, 'norm_items.csv'), 'utf-8').replace(/^\uFEFF/, '');
+  const lines = raw.trim().split(/\r?\n/);
   const headers = lines[0].split(',').map(h => h.trim());
   const items = {};
   for (let i = 1; i < lines.length; i++) {
@@ -55,8 +55,8 @@ function loadNormItems() {
 // Load price indices CSV
 // ─────────────────────────────────────────────────────────────────────────────
 function loadPriceIndices() {
-  const raw = readFileSync(join(DATA_DIR, 'price_indices.csv'), 'utf-8');
-  const lines = raw.trim().split('\n');
+  const raw = readFileSync(join(DATA_DIR, 'price_indices.csv'), 'utf-8').replace(/^\uFEFF/, '');
+  const lines = raw.trim().split(/\r?\n/);
   const headers = lines[0].split(',').map(h => h.trim());
   const indices = {};
   for (let i = 1; i < lines.length; i++) {
@@ -79,7 +79,7 @@ function loadPriceIndices() {
 // Load terrain multipliers
 // ─────────────────────────────────────────────────────────────────────────────
 function loadTerrainMultipliers() {
-  const raw = readFileSync(join(DATA_DIR, 'terrain_multipliers.json'), 'utf-8');
+  const raw = readFileSync(join(DATA_DIR, 'terrain_multipliers.json'), 'utf-8').replace(/^\uFEFF/, '');
   return JSON.parse(raw);
 }
 

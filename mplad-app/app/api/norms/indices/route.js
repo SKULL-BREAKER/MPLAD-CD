@@ -26,8 +26,8 @@ export async function GET() {
       meta: {
         base_year:    2021,
         base_month:   '2021-06',
-        steel_source: 'WPI Series — Ministry of Commerce & Industry (Iron & Steel)',
-        cement_source: 'WPI Series — Ministry of Commerce & Industry (Cement)',
+        steel_source: 'WPI Series - Ministry of Commerce & Industry (Iron & Steel)',
+        cement_source: 'WPI Series - Ministry of Commerce & Industry (Cement)',
         labor_source:  'State Minimum Wage Notifications (Construction Workers)',
         note: 'All indices normalized to 1.0 at base_month (Jun 2021).',
       },

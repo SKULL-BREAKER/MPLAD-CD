@@ -19,6 +19,7 @@ const PUBLIC_PREFIXES = [
   '/api/verify-otp',
   '/api/public',
   '/api/chat',
+  '/api/predict',
   '/_next',
   '/favicon',
   '/ludo_logo',

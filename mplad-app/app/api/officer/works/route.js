@@ -4,21 +4,21 @@ import { verifyRequest } from '../../../../lib/auth';
 import { updateExecutionState, appendEvidence } from '../../../../lib/modules/execution';
 import { revalidatePath } from 'next/cache';
 
-// GET /api/officer/works — fetch works scoped to officer's constituency
+// GET /api/officer/works - fetch works scoped to officer's constituency
 export async function GET(request) {
   const payload = await verifyRequest(request);
   if (!payload) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
   }
 
-  const { constituency_id } = payload;
+  const constituency_id = payload.constituency_id || payload.district_id;
+
+  const worksWhere = payload.role === 'ADMIN'
+    ? (constituency_id ? { district_id: constituency_id } : {})
+    : { district_id: constituency_id || 'UNKNOWN' };
 
   const works = await db.work.findMany({ take: 100,
-    where: { district_id: constituency_id },
-    include: {
-      comments: { orderBy: { created_at: 'desc' }, take: 5 },
-      photos: { orderBy: { created_at: 'desc' }, take: 5 },
-    },
+    where: worksWhere,
     orderBy: { id: 'asc' },
   });
 
@@ -37,7 +37,7 @@ export async function GET(request) {
   return NextResponse.json({ works, stats, constituency_id });
 }
 
-// POST /api/officer/works — advance state or append evidence
+// POST /api/officer/works - advance state or append evidence
 export async function POST(request) {
   const payload = await verifyRequest(request);
   if (!payload) {
@@ -58,7 +58,7 @@ export async function POST(request) {
       return NextResponse.json({ error: 'Work not found' }, { status: 404 });
     }
     if (work.district_id !== payload.constituency_id) {
-      return NextResponse.json({ error: 'Access denied — not your constituency' }, { status: 403 });
+      return NextResponse.json({ error: 'Access denied - not your constituency' }, { status: 403 });
     }
 
     const NEXT_STATE = {

@@ -12,7 +12,7 @@ export const dynamic = 'force-dynamic';
 export async function POST(request) {
   const payload = await verifyRequest(request);
   if (!payload) {
-    return NextResponse.json({ ok: false, error: 'Unauthorized — officer login required' }, { status: 401 });
+    return NextResponse.json({ ok: false, error: 'Unauthorized - officer login required' }, { status: 401 });
   }
 
   try {

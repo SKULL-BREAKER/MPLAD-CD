@@ -1,0 +1,3853 @@
+{
+  "version": "LUDO_DEEP_V5",
+  "trained_at": "2026-12-01T06:26:03.402610+00:00",
+  "metrics": {
+    "deep_stack_mape": 42.51,
+    "deep_median_ape": 26.07,
+    "deep_log_r2": 0.5675,
+    "within_35pct_accuracy": 60.4,
+    "c4_tree_mape": 54.59,
+    "anomaly_roc_auc": 1.0,
+    "anomaly_f1": 1.0
+  },
+  "keyword_cost_multipliers": {
+    "school bus": 9.249,
+    "procurement supply": 6.003,
+    "list": 5.761,
+    "consultation": 4.266,
+    "medical": 3.313,
+    "schools": 3.268,
+    "work high": 3.175,
+    "loksabha": 2.973,
+    "ambulance": 2.873,
+    "sarvjanik sthal": 2.799,
+    "cost": 2.61,
+    "upsic": 2.57,
+    "bengaluru": 2.423,
+    "hote": 2.379,
+    "pccd": 2.373,
+    "different": 2.319,
+    "bar": 2.265,
+    "prakhand antargat": 2.261,
+    "installation led": 2.253,
+    "surat": 2.17,
+    "procurement": 2.163,
+    "puliya nirman": 2.153,
+    "floor": 2.12,
+    "complex": 2.113,
+    "hostel": 2.108,
+    "lab": 2.107,
+    "16": 2.082,
+    "attached": 2.056,
+    "se": 2.055,
+    "bituminous": 2.028,
+    "light mtrs": 0.18,
+    "farrukhabad": 0.221,
+    "person": 0.227,
+    "mtrs ms": 0.264,
+    "jabalpur": 0.279,
+    "unit nos": 0.293,
+    "mast": 0.296,
+    "ambulance road": 0.311,
+    "books": 0.352,
+    "mast lighting": 0.366,
+    "smart class": 0.367,
+    "hand": 0.372,
+    "supply smart": 0.389,
+    "ka karya": 0.397,
+    "capacity 5000": 0.402,
+    "smart board": 0.407,
+    "panel govt": 0.422,
+    "ranchi": 0.422,
+    "mast street": 0.426,
+    "watt meter": 0.428
+  },
+  "sector_baselines": {
+    "Agriculture and farmer welfare": {
+      "count": 190,
+      "median_cost": 500000.0,
+      "avg_cost": 943317.0
+    },
+    "Animal husbandry, dairy and fisheries": {
+      "count": 170,
+      "median_cost": 499664.0,
+      "avg_cost": 774943.0
+    },
+    "Drinking water and sanitation": {
+      "count": 9481,
+      "median_cost": 300000.0,
+      "avg_cost": 517406.0
+    },
+    "Education": {
+      "count": 14976,
+      "median_cost": 500000.0,
+      "avg_cost": 786997.0
+    },
+    "Energy supply and distribution systems": {
+      "count": 3508,
+      "median_cost": 286000.0,
+      "avg_cost": 513138.0
+    },
+    "Environment, wild animals, forest and other natural resources": {
+      "count": 523,
+      "median_cost": 497111.0,
+      "avg_cost": 697817.0
+    },
+    "Irrigation, drainage and flood control systems": {
+      "count": 574,
+      "median_cost": 490190.0,
+      "avg_cost": 912468.0
+    },
+    "Public and Community Building": {
+      "count": 9517,
+      "median_cost": 500000.0,
+      "avg_cost": 766226.0
+    },
+    "Public conveniences, safety and security": {
+      "count": 1274,
+      "median_cost": 500000.0,
+      "avg_cost": 708579.0
+    },
+    "Public health": {
+      "count": 1758,
+      "median_cost": 500000.0,
+      "avg_cost": 1206052.0
+    },
+    "Public recreational facilities, sports and parks": {
+      "count": 3414,
+      "median_cost": 540303.0,
+      "avg_cost": 889199.0
+    },
+    "Railways, roads, bridges and pathways": {
+      "count": 22238,
+      "median_cost": 500000.0,
+      "avg_cost": 695473.0
+    }
+  },
+  "district_baselines": {
+    "ADILABAD": {
+      "count": 320,
+      "median_cost": 249988.0,
+      "p90_cost": 500000.0,
+      "avg_cost": 324101.0,
+      "terrain": 1.0
+    },
+    "AGRA": {
+      "count": 110,
+      "median_cost": 1191342.0,
+      "p90_cost": 2801838.0,
+      "avg_cost": 1335668.0,
+      "terrain": 1.0
+    },
+    "AHMEDABADEAST": {
+      "count": 195,
+      "median_cost": 450000.0,
+      "p90_cost": 500000.0,
+      "avg_cost": 594081.0,
+      "terrain": 1.0
+    },
+    "AHMEDABADWEST": {
+      "count": 100,
+      "median_cost": 500000.0,
+      "p90_cost": 1002600.0,
+      "avg_cost": 855295.0,
+      "terrain": 1.0
+    },
+    "AHMEDNAGAR": {
+      "count": 99,
+      "median_cost": 1000000.0,
+      "p90_cost": 1500000.0,
+      "avg_cost": 1256108.0,
+      "terrain": 1.0
+    },
+    "AJMER": {
+      "count": 154,
+      "median_cost": 500000.0,
+      "p90_cost": 1000000.0,
+      "avg_cost": 683812.0,
+      "terrain": 1.0
+    },
+    "AKBARPUR": {
+      "count": 148,
+      "median_cost": 524110.0,
+      "p90_cost": 1393530.0,
+      "avg_cost": 743332.0,
+      "terrain": 1.0
+    },
+    "AKOLA": {
+      "count": 100,
+      "median_cost": 1000000.0,
+      "p90_cost": 1000000.0,
+      "avg_cost": 979263.0,
+      "terrain": 1.0
+    },
+    "ALAPPUZHA": {
+      "count": 88,
+      "median_cost": 499888.0,
+      "p90_cost": 2096500.0,
+      "avg_cost": 991425.0,
+      "terrain": 1.12
+    },
+    "ALATHUR": {
+      "count": 186,
+      "median_cost": 250000.0,
+      "p90_cost": 2000000.0,
+      "avg_cost": 762966.0,
+      "terrain": 1.12
+    },
+    "ALIGARH": {
+      "count": 103,
+      "median_cost": 1368000.0,
+      "p90_cost": 2007400.0,
+      "avg_cost": 1326600.0,
+      "terrain": 1.0
+    },
+    "ALIPURDUARS": {
+      "count": 90,
+      "median_cost": 531168.0,
+      "p90_cost": 3231488.0,
+      "avg_cost": 1108915.0,
+      "terrain": 1.12
+    },
+    "ALLAHABAD": {
+      "count": 31,
+      "median_cost": 1190592.0,
+      "p90_cost": 8699002.0,
+      "avg_cost": 3134914.0,
+      "terrain": 1.0
+    },
+    "ALMORA": {
+      "count": 142,
+      "median_cost": 150000.0,
+      "p90_cost": 390000.0,
+      "avg_cost": 202331.0,
+      "terrain": 1.25
+    },
+    "ALWAR": {
+      "count": 74,
+      "median_cost": 1000000.0,
+      "p90_cost": 2500000.0,
+      "avg_cost": 1454234.0,
+      "terrain": 1.0
+    },
+    "AMALAPURAM": {
+      "count": 109,
+      "median_cost": 500000.0,
+      "p90_cost": 1547396.0,
+      "avg_cost": 867454.0,
+      "terrain": 1.0
+    },
+    "AMBALA": {
+      "count": 157,
+      "median_cost": 650000.0,
+      "p90_cost": 1400000.0,
+      "avg_cost": 801243.0,
+      "terrain": 1.0
+    },
+    "AMBEDKARNAGAR": {
+      "count": 219,
+      "median_cost": 527623.0,
+      "p90_cost": 1038806.0,
+      "avg_cost": 611699.0,
+      "terrain": 1.0
+    },
+    "AMETHI": {
+      "count": 49,
+      "median_cost": 926000.0,
+      "p90_cost": 5382165.0,
+      "avg_cost": 1831799.0,
+      "terrain": 1.0
+    },
+    "AMRAVATI": {
+      "count": 162,
+      "median_cost": 997470.0,
+      "p90_cost": 1499752.0,
+      "avg_cost": 910775.0,
+      "terrain": 1.0
+    },
+    "AMRELI": {
+      "count": 321,
+      "median_cost": 300000.0,
+      "p90_cost": 500000.0,
+      "avg_cost": 358496.0,
+      "terrain": 1.0
+    },
+    "AMRITSAR": {
+      "count": 274,
+      "median_cost": 400000.0,
+      "p90_cost": 500000.0,
+      "avg_cost": 393726.0,
+      "terrain": 1.0
+    },
+    "AMROHA": {
+      "count": 103,
+      "median_cost": 1163251.0,
+      "p90_cost": 1646360.0,
+      "avg_cost": 1197401.0,
+      "terrain": 1.0
+    },
+    "ANAKAPALLE": {
+      "count": 127,
+      "median_cost": 600000.0,
+      "p90_cost": 1663811.0,
+      "avg_cost": 746276.0,
+      "terrain": 1.0
+    },
+    "ANAND": {
+      "count": 471,
+      "median_cost": 200000.0,
+      "p90_cost": 460000.0,
+      "avg_cost": 239723.0,
+      "terrain": 1.0
+    },
+    "ANANDPURSAHIB": {
+      "count": 372,
+      "median_cost": 325000.0,
+      "p90_cost": 500000.0,
+      "avg_cost": 365766.0,
+      "terrain": 1.0
+    },
+    "ANANTAPUR": {
+      "count": 155,
+      "median_cost": 500000.0,
+      "p90_cost": 1480000.0,
+      "avg_cost": 836349.0,
+      "terrain": 1.0
+    },
+    "ANANTNAG": {
+      "count": 133,
+      "median_cost": 500000.0,
+      "p90_cost": 2086200.0,
+      "avg_cost": 1015832.0,
+      "terrain": 1.25
+    },
+    "ANDAMANANDNICOBARISL": {
+      "count": 29,
+      "median_cost": 2592551.0,
+      "p90_cost": 5034977.0,
+      "avg_cost": 2745373.0,
+      "terrain": 1.4
+    },
+    "AONLA": {
+      "count": 36,
+      "median_cost": 2354397.0,
+      "p90_cost": 5851200.0,
+      "avg_cost": 4080851.0,
+      "terrain": 1.0
+    },
+    "ARAKKONAM": {
+      "count": 163,
+      "median_cost": 649986.0,
+      "p90_cost": 1640000.0,
+      "avg_cost": 899392.0,
+      "terrain": 1.0
+    },
+    "ARAKU": {
+      "count": 134,
+      "median_cost": 500000.0,
+      "p90_cost": 1467528.0,
+      "avg_cost": 779677.0,
+      "terrain": 1.0
+    },
+    "ARAMBAG": {
+      "count": 186,
+      "median_cost": 377801.0,
+      "p90_cost": 1186830.0,
+      "avg_cost": 584409.0,
+      "terrain": 1.12
+    },
+    "ARANI": {
+      "count": 311,
+      "median_cost": 475000.0,
+      "p90_cost": 981712.0,
+      "avg_cost": 528284.0,
+      "terrain": 1.0
+    },
+    "ARARIA": {
+      "count": 86,
+      "median_cost": 796000.0,
+      "p90_cost": 2475000.0,
+      "avg_cost": 1541993.0,
+      "terrain": 1.0
+    },
+    "ARRAH": {
+      "count": 219,
+      "median_cost": 500000.0,
+      "p90_cost": 1256040.0,
+      "avg_cost": 646938.0,
+      "terrain": 1.0
+    },
+    "ARUNACHALEAST": {
+      "count": 169,
+      "median_cost": 700000.0,
+      "p90_cost": 1000000.0,
+      "avg_cost": 804518.0,
+      "terrain": 1.25
+    },
+    "ARUNACHALWEST": {
+      "count": 131,
+      "median_cost": 500000.0,
+      "p90_cost": 1500000.0,
+      "avg_cost": 719393.0,
+      "terrain": 1.25
+    },
+    "ASANSOL": {
+      "count": 36,
+      "median_cost": 1600000.0,
+      "p90_cost": 7177000.0,
+      "avg_cost": 2888450.0,
+      "terrain": 1.12
+    },
+    "ASKA": {
+      "count": 142,
+      "median_cost": 300000.0,
+      "p90_cost": 500000.0,
+      "avg_cost": 355634.0,
+      "terrain": 1.12
+    },
+    "ATTINGAL": {
+      "count": 445,
+      "median_cost": 255470.0,
+      "p90_cost": 255470.0,
+      "avg_cost": 267715.0,
+      "terrain": 1.12
+    },
+    "AURANGABAD": {
+      "count": 364,
+      "median_cost": 499385.0,
+      "p90_cost": 1499965.0,
+      "avg_cost": 711492.0,
+      "terrain": 1.0
+    },
+    "AZAMGARH": {
+      "count": 68,
+      "median_cost": 1318500.0,
+      "p90_cost": 2246600.0,
+      "avg_cost": 1407040.0,
+      "terrain": 1.0
+    },
+    "BADAUN": {
+      "count": 134,
+      "median_cost": 674802.0,
+      "p90_cost": 1336893.0,
+      "avg_cost": 849756.0,
+      "terrain": 1.0
+    },
+    "BAGALKOT": {
+      "count": 225,
+      "median_cost": 500000.0,
+      "p90_cost": 500000.0,
+      "avg_cost": 529770.0,
+      "terrain": 1.0
+    },
+    "BAGHPAT": {
+      "count": 119,
+      "median_cost": 700000.0,
+      "p90_cost": 1270211.0,
+      "avg_cost": 745486.0,
+      "terrain": 1.0
+    },
+    "BAHARAMPUR": {
+      "count": 145,
+      "median_cost": 224000.0,
+      "p90_cost": 1547700.0,
+      "avg_cost": 611570.0,
+      "terrain": 1.12
+    },
+    "BAHRAICH": {
+      "count": 109,
+      "median_cost": 1085675.0,
+      "p90_cost": 2249200.0,
+      "avg_cost": 1290696.0,
+      "terrain": 1.0
+    },
+    "BALAGHAT": {
+      "count": 169,
+      "median_cost": 247537.0,
+      "p90_cost": 2499946.0,
+      "avg_cost": 612324.0,
+      "terrain": 1.0
+    },
+    "BALASORE": {
+      "count": 123,
+      "median_cost": 250000.0,
+      "p90_cost": 500000.0,
+      "avg_cost": 293496.0,
+      "terrain": 1.12
+    },
+    "BALLIA": {
+      "count": 355,
+      "median_cost": 216400.0,
+      "p90_cost": 731769.0,
+      "avg_cost": 347338.0,
+      "terrain": 1.0
+    },
+    "BALURGHAT": {
+      "count": 141,
+      "median_cost": 400000.0,
+      "p90_cost": 927800.0,
+      "avg_cost": 596874.0,
+      "terrain": 1.12
+    },
+    "BANASKANTHA": {
+      "count": 168,
+      "median_cost": 500000.0,
+      "p90_cost": 500000.0,
+      "avg_cost": 461168.0,
+      "terrain": 1.0
+    },
+    "BANDA": {
+      "count": 442,
+      "median_cost": 226698.0,
+      "p90_cost": 586000.0,
+      "avg_cost": 286443.0,
+      "terrain": 1.0
+    },
+    "BANGALORECENTRAL": {
+      "count": 19,
+      "median_cost": 1000000.0,
+      "p90_cost": 2500000.0,
+      "avg_cost": 1364579.0,
+      "terrain": 1.0
+    },
+    "BANGALORENORTH": {
+      "count": 114,
+      "median_cost": 500000.0,
+      "p90_cost": 2425000.0,
+      "avg_cost": 1045279.0,
+      "terrain": 1.0
+    },
+    "BANGALORERURAL": {
+      "count": 250,
+      "median_cost": 500000.0,
+      "p90_cost": 506000.0,
+      "avg_cost": 477749.0,
+      "terrain": 1.0
+    },
+    "BANGALORESOUTH": {
+      "count": 117,
+      "median_cost": 500000.0,
+      "p90_cost": 2200000.0,
+      "avg_cost": 1070372.0,
+      "terrain": 1.0
+    },
+    "BANGAON": {
+      "count": 58,
+      "median_cost": 2100000.0,
+      "p90_cost": 2390000.0,
+      "avg_cost": 1817566.0,
+      "terrain": 1.12
+    },
+    "BANKA": {
+      "count": 120,
+      "median_cost": 999990.0,
+      "p90_cost": 2097395.0,
+      "avg_cost": 1143371.0,
+      "terrain": 1.0
+    },
+    "BANKURA": {
+      "count": 70,
+      "median_cost": 859512.0,
+      "p90_cost": 3010000.0,
+      "avg_cost": 1351799.0,
+      "terrain": 1.12
+    },
+    "BANSGAON": {
+      "count": 124,
+      "median_cost": 1081300.0,
+      "p90_cost": 1180000.0,
+      "avg_cost": 808983.0,
+      "terrain": 1.0
+    },
+    "BANSWARA": {
+      "count": 116,
+      "median_cost": 1000000.0,
+      "p90_cost": 2000000.0,
+      "avg_cost": 1112821.0,
+      "terrain": 1.0
+    },
+    "BAPATLA": {
+      "count": 124,
+      "median_cost": 540000.0,
+      "p90_cost": 2000000.0,
+      "avg_cost": 859745.0,
+      "terrain": 1.0
+    },
+    "BARABANKI": {
+      "count": 33,
+      "median_cost": 2218000.0,
+      "p90_cost": 10373240.0,
+      "avg_cost": 3741294.0,
+      "terrain": 1.0
+    },
+    "BARAMATI": {
+      "count": 126,
+      "median_cost": 700000.0,
+      "p90_cost": 1000000.0,
+      "avg_cost": 717762.0,
+      "terrain": 1.0
+    },
+    "BARAMULLAH": {
+      "count": 152,
+      "median_cost": 300000.0,
+      "p90_cost": 893000.0,
+      "avg_cost": 439448.0,
+      "terrain": 1.25
+    },
+    "BARASAT": {
+      "count": 174,
+      "median_cost": 388112.0,
+      "p90_cost": 1420000.0,
+      "avg_cost": 681332.0,
+      "terrain": 1.12
+    },
+    "BARDHAMANDURGAPUR": {
+      "count": 112,
+      "median_cost": 450000.0,
+      "p90_cost": 1498950.0,
+      "avg_cost": 808719.0,
+      "terrain": 1.12
+    },
+    "BARDHAMANPURBA": {
+      "count": 109,
+      "median_cost": 500000.0,
+      "p90_cost": 1340000.0,
+      "avg_cost": 779434.0,
+      "terrain": 1.12
+    },
+    "BARDOLI": {
+      "count": 284,
+      "median_cost": 272000.0,
+      "p90_cost": 500000.0,
+      "avg_cost": 343291.0,
+      "terrain": 1.0
+    },
+    "BAREILLY": {
+      "count": 184,
+      "median_cost": 351800.0,
+      "p90_cost": 906406.0,
+      "avg_cost": 611524.0,
+      "terrain": 1.0
+    },
+    "BARGARH": {
+      "count": 318,
+      "median_cost": 400000.0,
+      "p90_cost": 600000.0,
+      "avg_cost": 399164.0,
+      "terrain": 1.12
+    },
+    "BARMER": {
+      "count": 184,
+      "median_cost": 450000.0,
+      "p90_cost": 1000000.0,
+      "avg_cost": 593209.0,
+      "terrain": 1.0
+    },
+    "BARPETA": {
+      "count": 86,
+      "median_cost": 800000.0,
+      "p90_cost": 1999000.0,
+      "avg_cost": 1035209.0,
+      "terrain": 1.12
+    },
+    "BARRACKPUR": {
+      "count": 32,
+      "median_cost": 2450000.0,
+      "p90_cost": 7211500.0,
+      "avg_cost": 4415133.0,
+      "terrain": 1.12
+    },
+    "BASIRHAT": {
+      "count": 32,
+      "median_cost": 1025000.0,
+      "p90_cost": 2796500.0,
+      "avg_cost": 1515063.0,
+      "terrain": 1.12
+    },
+    "BASTAR": {
+      "count": 184,
+      "median_cost": 500000.0,
+      "p90_cost": 1000000.0,
+      "avg_cost": 594973.0,
+      "terrain": 1.0
+    },
+    "BASTI": {
+      "count": 124,
+      "median_cost": 1292205.0,
+      "p90_cost": 2801200.0,
+      "avg_cost": 1589776.0,
+      "terrain": 1.0
+    },
+    "BEED": {
+      "count": 100,
+      "median_cost": 1000000.0,
+      "p90_cost": 1000000.0,
+      "avg_cost": 994424.0,
+      "terrain": 1.0
+    },
+    "BEGUSARAI": {
+      "count": 67,
+      "median_cost": 1400000.0,
+      "p90_cost": 1400000.0,
+      "avg_cost": 1350250.0,
+      "terrain": 1.0
+    },
+    "BELGAUM": {
+      "count": 172,
+      "median_cost": 500000.0,
+      "p90_cost": 600000.0,
+      "avg_cost": 546510.0,
+      "terrain": 1.0
+    },
+    "BELLARY": {
+      "count": 91,
+      "median_cost": 700000.0,
+      "p90_cost": 2000000.0,
+      "avg_cost": 1076795.0,
+      "terrain": 1.0
+    },
+    "BERHAMPUR": {
+      "count": 111,
+      "median_cost": 300000.0,
+      "p90_cost": 900000.0,
+      "avg_cost": 422973.0,
+      "terrain": 1.12
+    },
+    "BETUL": {
+      "count": 498,
+      "median_cost": 259942.0,
+      "p90_cost": 338174.0,
+      "avg_cost": 288191.0,
+      "terrain": 1.0
+    },
+    "BHADOHI": {
+      "count": 543,
+      "median_cost": 118957.0,
+      "p90_cost": 119126.0,
+      "avg_cost": 177684.0,
+      "terrain": 1.0
+    },
+    "BHADRAK": {
+      "count": 200,
+      "median_cost": 500000.0,
+      "p90_cost": 710000.0,
+      "avg_cost": 451000.0,
+      "terrain": 1.12
+    },
+    "BHAGALPUR": {
+      "count": 74,
+      "median_cost": 1023999.0,
+      "p90_cost": 1494190.0,
+      "avg_cost": 1117858.0,
+      "terrain": 1.0
+    },
+    "BHANDARAGONDIYA": {
+      "count": 152,
+      "median_cost": 1000000.0,
+      "p90_cost": 1000000.0,
+      "avg_cost": 887448.0,
+      "terrain": 1.0
+    },
+    "BHARATPUR": {
+      "count": 242,
+      "median_cost": 499961.0,
+      "p90_cost": 1000000.0,
+      "avg_cost": 538166.0,
+      "terrain": 1.0
+    },
+    "BHARUCH": {
+      "count": 389,
+      "median_cost": 200000.0,
+      "p90_cost": 500000.0,
+      "avg_cost": 307257.0,
+      "terrain": 1.0
+    },
+    "BHATINDA": {
+      "count": 292,
+      "median_cost": 340000.0,
+      "p90_cost": 800000.0,
+      "avg_cost": 412834.0,
+      "terrain": 1.0
+    },
+    "BHAVNAGAR": {
+      "count": 85,
+      "median_cost": 500000.0,
+      "p90_cost": 2000000.0,
+      "avg_cost": 972449.0,
+      "terrain": 1.0
+    },
+    "BHILWARA": {
+      "count": 239,
+      "median_cost": 499006.0,
+      "p90_cost": 500000.0,
+      "avg_cost": 428189.0,
+      "terrain": 1.0
+    },
+    "BHIND": {
+      "count": 129,
+      "median_cost": 500000.0,
+      "p90_cost": 1000000.0,
+      "avg_cost": 540059.0,
+      "terrain": 1.0
+    },
+    "BHIWANDI": {
+      "count": 164,
+      "median_cost": 500000.0,
+      "p90_cost": 1500000.0,
+      "avg_cost": 894825.0,
+      "terrain": 1.0
+    },
+    "BHIWANIMAHENDRAGARH": {
+      "count": 186,
+      "median_cost": 380000.0,
+      "p90_cost": 1000000.0,
+      "avg_cost": 492611.0,
+      "terrain": 1.0
+    },
+    "BHONGIR": {
+      "count": 214,
+      "median_cost": 297813.0,
+      "p90_cost": 500000.0,
+      "avg_cost": 312479.0,
+      "terrain": 1.0
+    },
+    "BHOPAL": {
+      "count": 90,
+      "median_cost": 1000000.0,
+      "p90_cost": 2500000.0,
+      "avg_cost": 1405672.0,
+      "terrain": 1.0
+    },
+    "BHUBANESWAR": {
+      "count": 277,
+      "median_cost": 300000.0,
+      "p90_cost": 1000000.0,
+      "avg_cost": 366440.0,
+      "terrain": 1.12
+    },
+    "BIDAR": {
+      "count": 178,
+      "median_cost": 499000.0,
+      "p90_cost": 500000.0,
+      "avg_cost": 538664.0,
+      "terrain": 1.0
+    },
+    "BIJAPUR": {
+      "count": 361,
+      "median_cost": 300000.0,
+      "p90_cost": 500000.0,
+      "avg_cost": 391651.0,
+      "terrain": 1.0
+    },
+    "BIJNOR": {
+      "count": 115,
+      "median_cost": 934000.0,
+      "p90_cost": 1172480.0,
+      "avg_cost": 831980.0,
+      "terrain": 1.0
+    },
+    "BIKANER": {
+      "count": 78,
+      "median_cost": 1000000.0,
+      "p90_cost": 2000000.0,
+      "avg_cost": 1237890.0,
+      "terrain": 1.0
+    },
+    "BILASPUR": {
+      "count": 130,
+      "median_cost": 500000.0,
+      "p90_cost": 1500000.0,
+      "avg_cost": 782714.0,
+      "terrain": 1.0
+    },
+    "BIRBHUM": {
+      "count": 95,
+      "median_cost": 369363.0,
+      "p90_cost": 1279780.0,
+      "avg_cost": 758034.0,
+      "terrain": 1.12
+    },
+    "BISHNUPUR": {
+      "count": 82,
+      "median_cost": 887280.0,
+      "p90_cost": 2681900.0,
+      "avg_cost": 1179313.0,
+      "terrain": 1.12
+    },
+    "BOLANGIR": {
+      "count": 228,
+      "median_cost": 300000.0,
+      "p90_cost": 500000.0,
+      "avg_cost": 348465.0,
+      "terrain": 1.12
+    },
+    "BOLPUR": {
+      "count": 202,
+      "median_cost": 578914.0,
+      "p90_cost": 3415244.0,
+      "avg_cost": 1202291.0,
+      "terrain": 1.12
+    },
+    "BULANDSHAHR": {
+      "count": 290,
+      "median_cost": 281100.0,
+      "p90_cost": 1282088.0,
+      "avg_cost": 463594.0,
+      "terrain": 1.0
+    },
+    "BULDHANA": {
+      "count": 68,
+      "median_cost": 700000.0,
+      "p90_cost": 965000.0,
+      "avg_cost": 736029.0,
+      "terrain": 1.0
+    },
+    "BUXAR": {
+      "count": 202,
+      "median_cost": 790478.0,
+      "p90_cost": 1500000.0,
+      "avg_cost": 911136.0,
+      "terrain": 1.0
+    },
+    "CHALAKUDY": {
+      "count": 171,
+      "median_cost": 225000.0,
+      "p90_cost": 2000000.0,
+      "avg_cost": 755663.0,
+      "terrain": 1.12
+    },
+    "CHAMARAJANAGAR": {
+      "count": 110,
+      "median_cost": 600000.0,
+      "p90_cost": 1000000.0,
+      "avg_cost": 832188.0,
+      "terrain": 1.0
+    },
+    "CHANDAULI": {
+      "count": 32,
+      "median_cost": 928272.0,
+      "p90_cost": 11554510.0,
+      "avg_cost": 3222979.0,
+      "terrain": 1.0
+    },
+    "CHANDIGARH": {
+      "count": 111,
+      "median_cost": 500000.0,
+      "p90_cost": 1100000.0,
+      "avg_cost": 700807.0,
+      "terrain": 1.0
+    },
+    "CHANDINICHOWK": {
+      "count": 66,
+      "median_cost": 744014.0,
+      "p90_cost": 1779537.0,
+      "avg_cost": 963121.0,
+      "terrain": 1.0
+    },
+    "CHANDRAPUR": {
+      "count": 77,
+      "median_cost": 1000000.0,
+      "p90_cost": 2000000.0,
+      "avg_cost": 1286258.0,
+      "terrain": 1.0
+    },
+    "CHATRA": {
+      "count": 509,
+      "median_cost": 200000.0,
+      "p90_cost": 299871.0,
+      "avg_cost": 206525.0,
+      "terrain": 1.0
+    },
+    "CHELVELLA": {
+      "count": 512,
+      "median_cost": 200000.0,
+      "p90_cost": 500000.0,
+      "avg_cost": 281493.0,
+      "terrain": 1.0
+    },
+    "CHENNAICENTRAL": {
+      "count": 12,
+      "median_cost": 7750000.0,
+      "p90_cost": 14493128.0,
+      "avg_cost": 8380728.0,
+      "terrain": 1.0
+    },
+    "CHENNAINORTH": {
+      "count": 99,
+      "median_cost": 990000.0,
+      "p90_cost": 1815000.0,
+      "avg_cost": 1476436.0,
+      "terrain": 1.0
+    },
+    "CHENNAISOUTH": {
+      "count": 31,
+      "median_cost": 1600000.0,
+      "p90_cost": 10000000.0,
+      "avg_cost": 3639802.0,
+      "terrain": 1.0
+    },
+    "CHHINDWARA": {
+      "count": 440,
+      "median_cost": 125000.0,
+      "p90_cost": 500000.0,
+      "avg_cost": 220455.0,
+      "terrain": 1.0
+    },
+    "CHHOTAUDAIPUR": {
+      "count": 452,
+      "median_cost": 150000.0,
+      "p90_cost": 500000.0,
+      "avg_cost": 288096.0,
+      "terrain": 1.0
+    },
+    "CHIDAMBARAM": {
+      "count": 80,
+      "median_cost": 900000.0,
+      "p90_cost": 2225489.0,
+      "avg_cost": 1209586.0,
+      "terrain": 1.0
+    },
+    "CHIKBALLAPUR": {
+      "count": 163,
+      "median_cost": 800000.0,
+      "p90_cost": 1000000.0,
+      "avg_cost": 653951.0,
+      "terrain": 1.0
+    },
+    "CHIKKODI": {
+      "count": 157,
+      "median_cost": 500000.0,
+      "p90_cost": 1000000.0,
+      "avg_cost": 577267.0,
+      "terrain": 1.0
+    },
+    "CHITRADURGA": {
+      "count": 225,
+      "median_cost": 500000.0,
+      "p90_cost": 800000.0,
+      "avg_cost": 533643.0,
+      "terrain": 1.0
+    },
+    "CHITTOOR": {
+      "count": 242,
+      "median_cost": 490592.0,
+      "p90_cost": 600000.0,
+      "avg_cost": 575480.0,
+      "terrain": 1.0
+    },
+    "CHITTORGARH": {
+      "count": 194,
+      "median_cost": 400000.0,
+      "p90_cost": 500000.0,
+      "avg_cost": 441409.0,
+      "terrain": 1.0
+    },
+    "CHURU": {
+      "count": 253,
+      "median_cost": 300000.0,
+      "p90_cost": 999999.0,
+      "avg_cost": 506881.0,
+      "terrain": 1.0
+    },
+    "COIMBATORE": {
+      "count": 107,
+      "median_cost": 625000.0,
+      "p90_cost": 2080000.0,
+      "avg_cost": 1154487.0,
+      "terrain": 1.0
+    },
+    "COOCHBEHAR": {
+      "count": 97,
+      "median_cost": 586716.0,
+      "p90_cost": 3272100.0,
+      "avg_cost": 1280983.0,
+      "terrain": 1.12
+    },
+    "CUDDALORE": {
+      "count": 117,
+      "median_cost": 625000.0,
+      "p90_cost": 1450000.0,
+      "avg_cost": 871393.0,
+      "terrain": 1.0
+    },
+    "CUTTACK": {
+      "count": 347,
+      "median_cost": 300000.0,
+      "p90_cost": 900000.0,
+      "avg_cost": 402703.0,
+      "terrain": 1.12
+    },
+    "DAHOD": {
+      "count": 414,
+      "median_cost": 250000.0,
+      "p90_cost": 500000.0,
+      "avg_cost": 318614.0,
+      "terrain": 1.0
+    },
+    "DAKSHINAKANNADA": {
+      "count": 206,
+      "median_cost": 499991.0,
+      "p90_cost": 500000.0,
+      "avg_cost": 461647.0,
+      "terrain": 1.0
+    },
+    "DAMANANDDIU": {
+      "count": 60,
+      "median_cost": 2450000.0,
+      "p90_cost": 8200000.0,
+      "avg_cost": 4021437.0,
+      "terrain": 1.0
+    },
+    "DAMOH": {
+      "count": 248,
+      "median_cost": 199604.0,
+      "p90_cost": 911540.0,
+      "avg_cost": 342309.0,
+      "terrain": 1.0
+    },
+    "DARBHANGA": {
+      "count": 176,
+      "median_cost": 495500.0,
+      "p90_cost": 495500.0,
+      "avg_cost": 494136.0,
+      "terrain": 1.0
+    },
+    "DARJEELING": {
+      "count": 169,
+      "median_cost": 499999.0,
+      "p90_cost": 1000000.0,
+      "avg_cost": 598724.0,
+      "terrain": 1.25
+    },
+    "DARRANGUDALGURI": {
+      "count": 230,
+      "median_cost": 300000.0,
+      "p90_cost": 400000.0,
+      "avg_cost": 321087.0,
+      "terrain": 1.12
+    },
+    "DAUSA": {
+      "count": 111,
+      "median_cost": 500000.0,
+      "p90_cost": 1000000.0,
+      "avg_cost": 699726.0,
+      "terrain": 1.0
+    },
+    "DAVANAGERE": {
+      "count": 93,
+      "median_cost": 1000000.0,
+      "p90_cost": 1500000.0,
+      "avg_cost": 976344.0,
+      "terrain": 1.0
+    },
+    "DEORIA": {
+      "count": 125,
+      "median_cost": 1036000.0,
+      "p90_cost": 1466803.0,
+      "avg_cost": 1022132.0,
+      "terrain": 1.0
+    },
+    "DEWAS": {
+      "count": 143,
+      "median_cost": 500000.0,
+      "p90_cost": 1500000.0,
+      "avg_cost": 759005.0,
+      "terrain": 1.0
+    },
+    "DHANBAD": {
+      "count": 416,
+      "median_cost": 350000.0,
+      "p90_cost": 450000.0,
+      "avg_cost": 350255.0,
+      "terrain": 1.0
+    },
+    "DHAR": {
+      "count": 339,
+      "median_cost": 250000.0,
+      "p90_cost": 1000000.0,
+      "avg_cost": 357049.0,
+      "terrain": 1.0
+    },
+    "DHARAMAPURI": {
+      "count": 373,
+      "median_cost": 200000.0,
+      "p90_cost": 775000.0,
+      "avg_cost": 431588.0,
+      "terrain": 1.0
+    },
+    "DHARWAD": {
+      "count": 204,
+      "median_cost": 500000.0,
+      "p90_cost": 500000.0,
+      "avg_cost": 471613.0,
+      "terrain": 1.0
+    },
+    "DHAURAHRA": {
+      "count": 184,
+      "median_cost": 173847.0,
+      "p90_cost": 1380367.0,
+      "avg_cost": 572229.0,
+      "terrain": 1.0
+    },
+    "DHENKANAL": {
+      "count": 81,
+      "median_cost": 700000.0,
+      "p90_cost": 1000000.0,
+      "avg_cost": 747617.0,
+      "terrain": 1.12
+    },
+    "DHUBRI": {
+      "count": 179,
+      "median_cost": 500000.0,
+      "p90_cost": 997200.0,
+      "avg_cost": 547483.0,
+      "terrain": 1.12
+    },
+    "DHULE": {
+      "count": 91,
+      "median_cost": 1000000.0,
+      "p90_cost": 1500000.0,
+      "avg_cost": 1097909.0,
+      "terrain": 1.0
+    },
+    "DIAMONDHARBOUR": {
+      "count": 306,
+      "median_cost": 256940.0,
+      "p90_cost": 499944.0,
+      "avg_cost": 308627.0,
+      "terrain": 1.12
+    },
+    "DIBRUGARH": {
+      "count": 87,
+      "median_cost": 1000000.0,
+      "p90_cost": 2000000.0,
+      "avg_cost": 1080951.0,
+      "terrain": 1.12
+    },
+    "DINDIGUL": {
+      "count": 134,
+      "median_cost": 999967.0,
+      "p90_cost": 1724500.0,
+      "avg_cost": 1094843.0,
+      "terrain": 1.0
+    },
+    "DINDORI": {
+      "count": 121,
+      "median_cost": 900000.0,
+      "p90_cost": 1000000.0,
+      "avg_cost": 831872.0,
+      "terrain": 1.0
+    },
+    "DIPHU": {
+      "count": 93,
+      "median_cost": 500000.0,
+      "p90_cost": 2000000.0,
+      "avg_cost": 1046928.0,
+      "terrain": 1.12
+    },
+    "DOMARIYAGANJ": {
+      "count": 75,
+      "median_cost": 875000.0,
+      "p90_cost": 1310000.0,
+      "avg_cost": 1293980.0,
+      "terrain": 1.0
+    },
+    "DUMDUM": {
+      "count": 52,
+      "median_cost": 805330.0,
+      "p90_cost": 1535100.0,
+      "avg_cost": 1095056.0,
+      "terrain": 1.12
+    },
+    "DUMKA": {
+      "count": 425,
+      "median_cost": 300000.0,
+      "p90_cost": 500000.0,
+      "avg_cost": 332151.0,
+      "terrain": 1.0
+    },
+    "DURG": {
+      "count": 217,
+      "median_cost": 500000.0,
+      "p90_cost": 1000000.0,
+      "avg_cost": 555703.0,
+      "terrain": 1.0
+    },
+    "EASTDELHI": {
+      "count": 113,
+      "median_cost": 545170.0,
+      "p90_cost": 1416809.0,
+      "avg_cost": 687236.0,
+      "terrain": 1.0
+    },
+    "ELURU": {
+      "count": 111,
+      "median_cost": 400000.0,
+      "p90_cost": 2500000.0,
+      "avg_cost": 1019536.0,
+      "terrain": 1.0
+    },
+    "ERNAKULAM": {
+      "count": 109,
+      "median_cost": 529000.0,
+      "p90_cost": 3065866.0,
+      "avg_cost": 1279700.0,
+      "terrain": 1.12
+    },
+    "ERODE": {
+      "count": 233,
+      "median_cost": 400000.0,
+      "p90_cost": 1400000.0,
+      "avg_cost": 546405.0,
+      "terrain": 1.0
+    },
+    "ETAH": {
+      "count": 339,
+      "median_cost": 240915.0,
+      "p90_cost": 241000.0,
+      "avg_cost": 289172.0,
+      "terrain": 1.0
+    },
+    "ETAWAH": {
+      "count": 514,
+      "median_cost": 270000.0,
+      "p90_cost": 562964.0,
+      "avg_cost": 338013.0,
+      "terrain": 1.0
+    },
+    "FAIZABAD": {
+      "count": 200,
+      "median_cost": 245311.0,
+      "p90_cost": 1620679.0,
+      "avg_cost": 662120.0,
+      "terrain": 1.0
+    },
+    "FARIDABAD": {
+      "count": 79,
+      "median_cost": 700000.0,
+      "p90_cost": 1723200.0,
+      "avg_cost": 857395.0,
+      "terrain": 1.0
+    },
+    "FARIDKOT": {
+      "count": 504,
+      "median_cost": 200000.0,
+      "p90_cost": 300000.0,
+      "avg_cost": 237786.0,
+      "terrain": 1.0
+    },
+    "FARRUKHABAD": {
+      "count": 306,
+      "median_cost": 222921.0,
+      "p90_cost": 876000.0,
+      "avg_cost": 478838.0,
+      "terrain": 1.0
+    },
+    "FATEHGARHSAHIB": {
+      "count": 316,
+      "median_cost": 300000.0,
+      "p90_cost": 500000.0,
+      "avg_cost": 347526.0,
+      "terrain": 1.0
+    },
+    "FATEHPUR": {
+      "count": 81,
+      "median_cost": 915000.0,
+      "p90_cost": 1451000.0,
+      "avg_cost": 942975.0,
+      "terrain": 1.0
+    },
+    "FATEHPURSIKRI": {
+      "count": 50,
+      "median_cost": 2488002.0,
+      "p90_cost": 3489730.0,
+      "avg_cost": 2139542.0,
+      "terrain": 1.0
+    },
+    "FIROZABAD": {
+      "count": 43,
+      "median_cost": 1747395.0,
+      "p90_cost": 4375105.0,
+      "avg_cost": 2269972.0,
+      "terrain": 1.0
+    },
+    "FIROZPUR": {
+      "count": 479,
+      "median_cost": 238099.0,
+      "p90_cost": 243000.0,
+      "avg_cost": 252172.0,
+      "terrain": 1.0
+    },
+    "GADCHIROLICHIMUR": {
+      "count": 166,
+      "median_cost": 1000000.0,
+      "p90_cost": 1088092.0,
+      "avg_cost": 816399.0,
+      "terrain": 1.0
+    },
+    "GANDHINAGAR": {
+      "count": 118,
+      "median_cost": 200000.0,
+      "p90_cost": 600000.0,
+      "avg_cost": 450485.0,
+      "terrain": 1.0
+    },
+    "GANGANAGAR": {
+      "count": 89,
+      "median_cost": 800000.0,
+      "p90_cost": 1200000.0,
+      "avg_cost": 784156.0,
+      "terrain": 1.0
+    },
+    "GARHWAL": {
+      "count": 12,
+      "median_cost": 800000.0,
+      "p90_cost": 1924500.0,
+      "avg_cost": 1099583.0,
+      "terrain": 1.25
+    },
+    "GAUTAMBUDDHANAGAR": {
+      "count": 173,
+      "median_cost": 899000.0,
+      "p90_cost": 1178000.0,
+      "avg_cost": 860180.0,
+      "terrain": 1.0
+    },
+    "GAYA": {
+      "count": 91,
+      "median_cost": 750000.0,
+      "p90_cost": 1493076.0,
+      "avg_cost": 911499.0,
+      "terrain": 1.0
+    },
+    "GHATAL": {
+      "count": 205,
+      "median_cost": 349867.0,
+      "p90_cost": 2884000.0,
+      "avg_cost": 933145.0,
+      "terrain": 1.12
+    },
+    "GHAZIABAD": {
+      "count": 77,
+      "median_cost": 976619.0,
+      "p90_cost": 1049480.0,
+      "avg_cost": 935134.0,
+      "terrain": 1.0
+    },
+    "GHAZIPUR": {
+      "count": 422,
+      "median_cost": 400000.0,
+      "p90_cost": 791065.0,
+      "avg_cost": 470225.0,
+      "terrain": 1.0
+    },
+    "GHOSI": {
+      "count": 272,
+      "median_cost": 212074.0,
+      "p90_cost": 1043536.0,
+      "avg_cost": 389258.0,
+      "terrain": 1.0
+    },
+    "GIRIDIH": {
+      "count": 375,
+      "median_cost": 299365.0,
+      "p90_cost": 480000.0,
+      "avg_cost": 291081.0,
+      "terrain": 1.0
+    },
+    "GONDA": {
+      "count": 152,
+      "median_cost": 547500.0,
+      "p90_cost": 1025800.0,
+      "avg_cost": 664866.0,
+      "terrain": 1.0
+    },
+    "GOPALGANJ": {
+      "count": 155,
+      "median_cost": 995000.0,
+      "p90_cost": 1500000.0,
+      "avg_cost": 886133.0,
+      "terrain": 1.0
+    },
+    "GORAKHPUR": {
+      "count": 95,
+      "median_cost": 415000.0,
+      "p90_cost": 1730260.0,
+      "avg_cost": 960024.0,
+      "terrain": 1.0
+    },
+    "GULBARGA": {
+      "count": 29,
+      "median_cost": 3000000.0,
+      "p90_cost": 6600000.0,
+      "avg_cost": 3379310.0,
+      "terrain": 1.0
+    },
+    "GUNA": {
+      "count": 62,
+      "median_cost": 999779.0,
+      "p90_cost": 1450000.0,
+      "avg_cost": 1448535.0,
+      "terrain": 1.0
+    },
+    "GUNTUR": {
+      "count": 96,
+      "median_cost": 630500.0,
+      "p90_cost": 2000000.0,
+      "avg_cost": 990644.0,
+      "terrain": 1.0
+    },
+    "GURDASPUR": {
+      "count": 245,
+      "median_cost": 480000.0,
+      "p90_cost": 860000.0,
+      "avg_cost": 483737.0,
+      "terrain": 1.0
+    },
+    "GURGAON": {
+      "count": 43,
+      "median_cost": 1000000.0,
+      "p90_cost": 1499957.0,
+      "avg_cost": 1062279.0,
+      "terrain": 1.0
+    },
+    "GUWAHATI": {
+      "count": 150,
+      "median_cost": 500000.0,
+      "p90_cost": 2500000.0,
+      "avg_cost": 943667.0,
+      "terrain": 1.12
+    },
+    "GWALIOR": {
+      "count": 125,
+      "median_cost": 500000.0,
+      "p90_cost": 1185206.0,
+      "avg_cost": 656516.0,
+      "terrain": 1.0
+    },
+    "HAJIPUR": {
+      "count": 113,
+      "median_cost": 1000000.0,
+      "p90_cost": 1000000.0,
+      "avg_cost": 972708.0,
+      "terrain": 1.0
+    },
+    "HAMIRPUR": {
+      "count": 365,
+      "median_cost": 300000.0,
+      "p90_cost": 960000.0,
+      "avg_cost": 469630.0,
+      "terrain": 1.25
+    },
+    "HARDOI": {
+      "count": 24,
+      "median_cost": 3222212.0,
+      "p90_cost": 8675760.0,
+      "avg_cost": 4040662.0,
+      "terrain": 1.0
+    },
+    "HARDWAR": {
+      "count": 41,
+      "median_cost": 730000.0,
+      "p90_cost": 2090000.0,
+      "avg_cost": 901585.0,
+      "terrain": 1.25
+    },
+    "HASSAN": {
+      "count": 202,
+      "median_cost": 497092.0,
+      "p90_cost": 1000000.0,
+      "avg_cost": 517276.0,
+      "terrain": 1.0
+    },
+    "HATHRAS": {
+      "count": 106,
+      "median_cost": 1370717.0,
+      "p90_cost": 2088500.0,
+      "avg_cost": 1385561.0,
+      "terrain": 1.0
+    },
+    "HATKANANGLE": {
+      "count": 17,
+      "median_cost": 1000000.0,
+      "p90_cost": 1700000.0,
+      "avg_cost": 1236424.0,
+      "terrain": 1.0
+    },
+    "HAVERI": {
+      "count": 161,
+      "median_cost": 500000.0,
+      "p90_cost": 1000000.0,
+      "avg_cost": 611180.0,
+      "terrain": 1.0
+    },
+    "HAZARIBAGH": {
+      "count": 164,
+      "median_cost": 500000.0,
+      "p90_cost": 500000.0,
+      "avg_cost": 497031.0,
+      "terrain": 1.0
+    },
+    "HINDUPUR": {
+      "count": 91,
+      "median_cost": 499981.0,
+      "p90_cost": 1500000.0,
+      "avg_cost": 868878.0,
+      "terrain": 1.0
+    },
+    "HINGOLI": {
+      "count": 104,
+      "median_cost": 1000000.0,
+      "p90_cost": 2000000.0,
+      "avg_cost": 1203343.0,
+      "terrain": 1.0
+    },
+    "HISAR": {
+      "count": 392,
+      "median_cost": 173078.0,
+      "p90_cost": 800000.0,
+      "avg_cost": 364176.0,
+      "terrain": 1.0
+    },
+    "HOOGHLY": {
+      "count": 101,
+      "median_cost": 376955.0,
+      "p90_cost": 1482934.0,
+      "avg_cost": 965756.0,
+      "terrain": 1.12
+    },
+    "HOSHANGABAD": {
+      "count": 352,
+      "median_cost": 150000.0,
+      "p90_cost": 300000.0,
+      "avg_cost": 174414.0,
+      "terrain": 1.0
+    },
+    "HOSHIARPUR": {
+      "count": 276,
+      "median_cost": 300000.0,
+      "p90_cost": 600000.0,
+      "avg_cost": 416141.0,
+      "terrain": 1.0
+    },
+    "HOWRAH": {
+      "count": 227,
+      "median_cost": 150000.0,
+      "p90_cost": 1098525.0,
+      "avg_cost": 454564.0,
+      "terrain": 1.12
+    },
+    "HYDERABAD": {
+      "count": 19,
+      "median_cost": 630000.0,
+      "p90_cost": 7029722.0,
+      "avg_cost": 2860736.0,
+      "terrain": 1.0
+    },
+    "IDUKKI": {
+      "count": 188,
+      "median_cost": 230000.0,
+      "p90_cost": 1700000.0,
+      "avg_cost": 689830.0,
+      "terrain": 1.12
+    },
+    "INDORE": {
+      "count": 301,
+      "median_cost": 429448.0,
+      "p90_cost": 500000.0,
+      "avg_cost": 406198.0,
+      "terrain": 1.0
+    },
+    "INNERMANIPUR": {
+      "count": 48,
+      "median_cost": 1475000.0,
+      "p90_cost": 4994151.0,
+      "avg_cost": 2244579.0,
+      "terrain": 1.25
+    },
+    "JABALPUR": {
+      "count": 345,
+      "median_cost": 250000.0,
+      "p90_cost": 250000.0,
+      "avg_cost": 261239.0,
+      "terrain": 1.0
+    },
+    "JADAVPUR": {
+      "count": 173,
+      "median_cost": 429139.0,
+      "p90_cost": 858072.0,
+      "avg_cost": 484284.0,
+      "terrain": 1.12
+    },
+    "JAGATSINGHPUR": {
+      "count": 344,
+      "median_cost": 300000.0,
+      "p90_cost": 735000.0,
+      "avg_cost": 397644.0,
+      "terrain": 1.12
+    },
+    "JAHANABAD": {
+      "count": 198,
+      "median_cost": 400000.0,
+      "p90_cost": 798554.0,
+      "avg_cost": 579410.0,
+      "terrain": 1.0
+    },
+    "JAIPUR": {
+      "count": 69,
+      "median_cost": 1300000.0,
+      "p90_cost": 2500000.0,
+      "avg_cost": 1562956.0,
+      "terrain": 1.0
+    },
+    "JAIPURRURAL": {
+      "count": 68,
+      "median_cost": 1000000.0,
+      "p90_cost": 1220000.0,
+      "avg_cost": 918232.0,
+      "terrain": 1.0
+    },
+    "JAJPUR": {
+      "count": 193,
+      "median_cost": 500000.0,
+      "p90_cost": 1000000.0,
+      "avg_cost": 472849.0,
+      "terrain": 1.12
+    },
+    "JALANDHAR": {
+      "count": 185,
+      "median_cost": 200000.0,
+      "p90_cost": 499960.0,
+      "avg_cost": 280036.0,
+      "terrain": 1.0
+    },
+    "JALAUN": {
+      "count": 367,
+      "median_cost": 243000.0,
+      "p90_cost": 800000.0,
+      "avg_cost": 337101.0,
+      "terrain": 1.0
+    },
+    "JALGAON": {
+      "count": 10,
+      "median_cost": 1749366.0,
+      "p90_cost": 2535673.0,
+      "avg_cost": 1603068.0,
+      "terrain": 1.0
+    },
+    "JALNA": {
+      "count": 61,
+      "median_cost": 1000000.0,
+      "p90_cost": 1492450.0,
+      "avg_cost": 983750.0,
+      "terrain": 1.0
+    },
+    "JALORE": {
+      "count": 172,
+      "median_cost": 499754.0,
+      "p90_cost": 999576.0,
+      "avg_cost": 535871.0,
+      "terrain": 1.0
+    },
+    "JALPAIGURI": {
+      "count": 19,
+      "median_cost": 1881124.0,
+      "p90_cost": 2716768.0,
+      "avg_cost": 1715948.0,
+      "terrain": 1.12
+    },
+    "JAMMU": {
+      "count": 205,
+      "median_cost": 395000.0,
+      "p90_cost": 1000000.0,
+      "avg_cost": 527586.0,
+      "terrain": 1.25
+    },
+    "JAMNAGAR": {
+      "count": 178,
+      "median_cost": 497345.0,
+      "p90_cost": 500000.0,
+      "avg_cost": 474902.0,
+      "terrain": 1.0
+    },
+    "JAMSHEDPUR": {
+      "count": 177,
+      "median_cost": 570500.0,
+      "p90_cost": 685000.0,
+      "avg_cost": 566431.0,
+      "terrain": 1.0
+    },
+    "JAMUI": {
+      "count": 328,
+      "median_cost": 249990.0,
+      "p90_cost": 1498464.0,
+      "avg_cost": 449487.0,
+      "terrain": 1.0
+    },
+    "JANGIPUR": {
+      "count": 107,
+      "median_cost": 250000.0,
+      "p90_cost": 1350000.0,
+      "avg_cost": 732433.0,
+      "terrain": 1.12
+    },
+    "JANJGIRCHAMPA": {
+      "count": 250,
+      "median_cost": 250000.0,
+      "p90_cost": 1000000.0,
+      "avg_cost": 450687.0,
+      "terrain": 1.0
+    },
+    "JAUNPUR": {
+      "count": 93,
+      "median_cost": 786000.0,
+      "p90_cost": 1391800.0,
+      "avg_cost": 925984.0,
+      "terrain": 1.0
+    },
+    "JHALAWARBARAN": {
+      "count": 196,
+      "median_cost": 300000.0,
+      "p90_cost": 1000000.0,
+      "avg_cost": 405607.0,
+      "terrain": 1.0
+    },
+    "JHANJHARPUR": {
+      "count": 156,
+      "median_cost": 1040000.0,
+      "p90_cost": 1205000.0,
+      "avg_cost": 954822.0,
+      "terrain": 1.0
+    },
+    "JHANSI": {
+      "count": 162,
+      "median_cost": 500000.0,
+      "p90_cost": 954353.0,
+      "avg_cost": 569868.0,
+      "terrain": 1.0
+    },
+    "JHARGRAM": {
+      "count": 63,
+      "median_cost": 1440000.0,
+      "p90_cost": 3114368.0,
+      "avg_cost": 1801544.0,
+      "terrain": 1.12
+    },
+    "JHUNJHUNU": {
+      "count": 156,
+      "median_cost": 499736.0,
+      "p90_cost": 815500.0,
+      "avg_cost": 518679.0,
+      "terrain": 1.0
+    },
+    "JODHPUR": {
+      "count": 32,
+      "median_cost": 600000.0,
+      "p90_cost": 1593500.0,
+      "avg_cost": 899656.0,
+      "terrain": 1.0
+    },
+    "JORHAT": {
+      "count": 468,
+      "median_cost": 200000.0,
+      "p90_cost": 250000.0,
+      "avg_cost": 222459.0,
+      "terrain": 1.12
+    },
+    "JOYNAGAR": {
+      "count": 222,
+      "median_cost": 349644.0,
+      "p90_cost": 785717.0,
+      "avg_cost": 439518.0,
+      "terrain": 1.12
+    },
+    "JUNAGADH": {
+      "count": 354,
+      "median_cost": 299484.0,
+      "p90_cost": 500000.0,
+      "avg_cost": 328096.0,
+      "terrain": 1.0
+    },
+    "KACHCHH": {
+      "count": 363,
+      "median_cost": 400000.0,
+      "p90_cost": 500000.0,
+      "avg_cost": 400026.0,
+      "terrain": 1.0
+    },
+    "KADAPA": {
+      "count": 313,
+      "median_cost": 400000.0,
+      "p90_cost": 499000.0,
+      "avg_cost": 404232.0,
+      "terrain": 1.0
+    },
+    "KAIRANA": {
+      "count": 91,
+      "median_cost": 847209.0,
+      "p90_cost": 1390196.0,
+      "avg_cost": 848818.0,
+      "terrain": 1.0
+    },
+    "KAISERGANJ": {
+      "count": 108,
+      "median_cost": 1309748.0,
+      "p90_cost": 1822700.0,
+      "avg_cost": 1313749.0,
+      "terrain": 1.0
+    },
+    "KAKINADA": {
+      "count": 22,
+      "median_cost": 796582.0,
+      "p90_cost": 4900000.0,
+      "avg_cost": 1791465.0,
+      "terrain": 1.0
+    },
+    "KALAHANDI": {
+      "count": 257,
+      "median_cost": 400000.0,
+      "p90_cost": 500000.0,
+      "avg_cost": 386155.0,
+      "terrain": 1.12
+    },
+    "KALLAKURICHI": {
+      "count": 384,
+      "median_cost": 373126.0,
+      "p90_cost": 979751.0,
+      "avg_cost": 456779.0,
+      "terrain": 1.0
+    },
+    "KANCHEEPURAM": {
+      "count": 239,
+      "median_cost": 600000.0,
+      "p90_cost": 1125000.0,
+      "avg_cost": 716510.0,
+      "terrain": 1.0
+    },
+    "KANDHAMAL": {
+      "count": 334,
+      "median_cost": 210000.0,
+      "p90_cost": 500000.0,
+      "avg_cost": 319499.0,
+      "terrain": 1.12
+    },
+    "KANGRA": {
+      "count": 581,
+      "median_cost": 200000.0,
+      "p90_cost": 496137.0,
+      "avg_cost": 292499.0,
+      "terrain": 1.25
+    },
+    "KANKER": {
+      "count": 87,
+      "median_cost": 500000.0,
+      "p90_cost": 1000000.0,
+      "avg_cost": 746908.0,
+      "terrain": 1.0
+    },
+    "KANNAUJ": {
+      "count": 111,
+      "median_cost": 976000.0,
+      "p90_cost": 2320000.0,
+      "avg_cost": 1178542.0,
+      "terrain": 1.0
+    },
+    "KANNIYAKUMARI": {
+      "count": 100,
+      "median_cost": 775000.0,
+      "p90_cost": 2000000.0,
+      "avg_cost": 1183048.0,
+      "terrain": 1.0
+    },
+    "KANNUR": {
+      "count": 293,
+      "median_cost": 300000.0,
+      "p90_cost": 958039.0,
+      "avg_cost": 388637.0,
+      "terrain": 1.12
+    },
+    "KANPUR": {
+      "count": 140,
+      "median_cost": 353000.0,
+      "p90_cost": 1691110.0,
+      "avg_cost": 723445.0,
+      "terrain": 1.0
+    },
+    "KANTHI": {
+      "count": 69,
+      "median_cost": 1148896.0,
+      "p90_cost": 2699447.0,
+      "avg_cost": 1388920.0,
+      "terrain": 1.12
+    },
+    "KARAKAT": {
+      "count": 249,
+      "median_cost": 500000.0,
+      "p90_cost": 881088.0,
+      "avg_cost": 556943.0,
+      "terrain": 1.0
+    },
+    "KARAULIDHOLPUR": {
+      "count": 52,
+      "median_cost": 700000.0,
+      "p90_cost": 1180000.0,
+      "avg_cost": 770921.0,
+      "terrain": 1.0
+    },
+    "KARIMGANJ": {
+      "count": 83,
+      "median_cost": 1800000.0,
+      "p90_cost": 2000000.0,
+      "avg_cost": 1668193.0,
+      "terrain": 1.12
+    },
+    "KARIMNAGAR": {
+      "count": 608,
+      "median_cost": 200000.0,
+      "p90_cost": 500000.0,
+      "avg_cost": 268822.0,
+      "terrain": 1.0
+    },
+    "KARNAL": {
+      "count": 19,
+      "median_cost": 898000.0,
+      "p90_cost": 2754994.0,
+      "avg_cost": 1606224.0,
+      "terrain": 1.0
+    },
+    "KARUR": {
+      "count": 176,
+      "median_cost": 200000.0,
+      "p90_cost": 2000000.0,
+      "avg_cost": 819676.0,
+      "terrain": 1.0
+    },
+    "KASARAGOD": {
+      "count": 203,
+      "median_cost": 230000.0,
+      "p90_cost": 530038.0,
+      "avg_cost": 357138.0,
+      "terrain": 1.12
+    },
+    "KATIHAR": {
+      "count": 86,
+      "median_cost": 970000.0,
+      "p90_cost": 994740.0,
+      "avg_cost": 973547.0,
+      "terrain": 1.0
+    },
+    "KAUSHAMBI": {
+      "count": 24,
+      "median_cost": 996500.0,
+      "p90_cost": 1355600.0,
+      "avg_cost": 925648.0,
+      "terrain": 1.0
+    },
+    "KAZIRANGA": {
+      "count": 88,
+      "median_cost": 800000.0,
+      "p90_cost": 1500000.0,
+      "avg_cost": 1003625.0,
+      "terrain": 1.12
+    },
+    "KENDRAPARA": {
+      "count": 56,
+      "median_cost": 1000000.0,
+      "p90_cost": 3000000.0,
+      "avg_cost": 1587287.0,
+      "terrain": 1.12
+    },
+    "KEONJHAR": {
+      "count": 342,
+      "median_cost": 400000.0,
+      "p90_cost": 500000.0,
+      "avg_cost": 400307.0,
+      "terrain": 1.12
+    },
+    "KHAGARIA": {
+      "count": 76,
+      "median_cost": 998640.0,
+      "p90_cost": 1434630.0,
+      "avg_cost": 1077046.0,
+      "terrain": 1.0
+    },
+    "KHAJURAHO": {
+      "count": 131,
+      "median_cost": 500000.0,
+      "p90_cost": 1500000.0,
+      "avg_cost": 814757.0,
+      "terrain": 1.0
+    },
+    "KHAMMAM": {
+      "count": 149,
+      "median_cost": 500000.0,
+      "p90_cost": 500000.0,
+      "avg_cost": 468600.0,
+      "terrain": 1.0
+    },
+    "KHANDWA": {
+      "count": 367,
+      "median_cost": 327000.0,
+      "p90_cost": 500000.0,
+      "avg_cost": 325498.0,
+      "terrain": 1.0
+    },
+    "KHARGONE": {
+      "count": 323,
+      "median_cost": 200000.0,
+      "p90_cost": 556927.0,
+      "avg_cost": 341014.0,
+      "terrain": 1.0
+    },
+    "KHEDA": {
+      "count": 520,
+      "median_cost": 200000.0,
+      "p90_cost": 448880.0,
+      "avg_cost": 239687.0,
+      "terrain": 1.0
+    },
+    "KHERI": {
+      "count": 360,
+      "median_cost": 166033.0,
+      "p90_cost": 166050.0,
+      "avg_cost": 269162.0,
+      "terrain": 1.0
+    },
+    "KHUNTI": {
+      "count": 305,
+      "median_cost": 400000.0,
+      "p90_cost": 797200.0,
+      "avg_cost": 389610.0,
+      "terrain": 1.0
+    },
+    "KISHANGANJ": {
+      "count": 209,
+      "median_cost": 649100.0,
+      "p90_cost": 750000.0,
+      "avg_cost": 659549.0,
+      "terrain": 1.0
+    },
+    "KODARMA": {
+      "count": 386,
+      "median_cost": 300000.0,
+      "p90_cost": 400000.0,
+      "avg_cost": 311245.0,
+      "terrain": 1.0
+    },
+    "KOKRAJHAR": {
+      "count": 129,
+      "median_cost": 1000000.0,
+      "p90_cost": 1800000.0,
+      "avg_cost": 1136428.0,
+      "terrain": 1.12
+    },
+    "KOLAR": {
+      "count": 76,
+      "median_cost": 495000.0,
+      "p90_cost": 1036000.0,
+      "avg_cost": 659040.0,
+      "terrain": 1.0
+    },
+    "KOLHAPUR": {
+      "count": 101,
+      "median_cost": 1000000.0,
+      "p90_cost": 1500000.0,
+      "avg_cost": 968600.0,
+      "terrain": 1.0
+    },
+    "KOLKATADAKSHIN": {
+      "count": 74,
+      "median_cost": 987500.0,
+      "p90_cost": 2000000.0,
+      "avg_cost": 1289330.0,
+      "terrain": 1.12
+    },
+    "KOLKATAUTTAR": {
+      "count": 37,
+      "median_cost": 1500000.0,
+      "p90_cost": 4673408.0,
+      "avg_cost": 2147996.0,
+      "terrain": 1.12
+    },
+    "KOLLAM": {
+      "count": 189,
+      "median_cost": 442000.0,
+      "p90_cost": 1378447.0,
+      "avg_cost": 701923.0,
+      "terrain": 1.12
+    },
+    "KOPPAL": {
+      "count": 189,
+      "median_cost": 500000.0,
+      "p90_cost": 1000000.0,
+      "avg_cost": 552771.0,
+      "terrain": 1.0
+    },
+    "KORAPUT": {
+      "count": 568,
+      "median_cost": 250000.0,
+      "p90_cost": 500000.0,
+      "avg_cost": 323534.0,
+      "terrain": 1.12
+    },
+    "KORBA": {
+      "count": 309,
+      "median_cost": 300000.0,
+      "p90_cost": 500000.0,
+      "avg_cost": 370995.0,
+      "terrain": 1.0
+    },
+    "KOTA": {
+      "count": 61,
+      "median_cost": 963000.0,
+      "p90_cost": 1096283.0,
+      "avg_cost": 826006.0,
+      "terrain": 1.0
+    },
+    "KOTTAYAM": {
+      "count": 348,
+      "median_cost": 400000.0,
+      "p90_cost": 1000000.0,
+      "avg_cost": 517812.0,
+      "terrain": 1.12
+    },
+    "KOZHIKODE": {
+      "count": 264,
+      "median_cost": 400000.0,
+      "p90_cost": 500000.0,
+      "avg_cost": 357619.0,
+      "terrain": 1.12
+    },
+    "KRISHNAGIRI": {
+      "count": 96,
+      "median_cost": 680000.0,
+      "p90_cost": 1000000.0,
+      "avg_cost": 899338.0,
+      "terrain": 1.0
+    },
+    "KRISHNANAGAR": {
+      "count": 50,
+      "median_cost": 1045836.0,
+      "p90_cost": 6440244.0,
+      "avg_cost": 2217004.0,
+      "terrain": 1.12
+    },
+    "KURNOOL": {
+      "count": 208,
+      "median_cost": 199998.0,
+      "p90_cost": 500000.0,
+      "avg_cost": 394391.0,
+      "terrain": 1.0
+    },
+    "KURUKSHETRA": {
+      "count": 189,
+      "median_cost": 293218.0,
+      "p90_cost": 1000000.0,
+      "avg_cost": 440853.0,
+      "terrain": 1.0
+    },
+    "KUSHINAGAR": {
+      "count": 239,
+      "median_cost": 360102.0,
+      "p90_cost": 1058785.0,
+      "avg_cost": 570687.0,
+      "terrain": 1.0
+    },
+    "LADAKH": {
+      "count": 55,
+      "median_cost": 800000.0,
+      "p90_cost": 2240000.0,
+      "avg_cost": 991236.0,
+      "terrain": 1.4
+    },
+    "LAKHIMPUR": {
+      "count": 148,
+      "median_cost": 499705.0,
+      "p90_cost": 1000000.0,
+      "avg_cost": 540641.0,
+      "terrain": 1.12
+    },
+    "LAKSHADWEEP": {
+      "count": 20,
+      "median_cost": 933960.0,
+      "p90_cost": 5239100.0,
+      "avg_cost": 4552183.0,
+      "terrain": 1.4
+    },
+    "LALGANJ": {
+      "count": 293,
+      "median_cost": 272000.0,
+      "p90_cost": 496000.0,
+      "avg_cost": 326230.0,
+      "terrain": 1.0
+    },
+    "LATUR": {
+      "count": 117,
+      "median_cost": 800000.0,
+      "p90_cost": 1000000.0,
+      "avg_cost": 791157.0,
+      "terrain": 1.0
+    },
+    "LOHARDAGA": {
+      "count": 284,
+      "median_cost": 400000.0,
+      "p90_cost": 1000000.0,
+      "avg_cost": 559379.0,
+      "terrain": 1.0
+    },
+    "LUCKNOW": {
+      "count": 102,
+      "median_cost": 999783.0,
+      "p90_cost": 1628000.0,
+      "avg_cost": 1036472.0,
+      "terrain": 1.0
+    },
+    "LUDHIANA": {
+      "count": 225,
+      "median_cost": 350000.0,
+      "p90_cost": 693804.0,
+      "avg_cost": 410582.0,
+      "terrain": 1.0
+    },
+    "MACHHLISHAHR": {
+      "count": 144,
+      "median_cost": 500000.0,
+      "p90_cost": 1528000.0,
+      "avg_cost": 715758.0,
+      "terrain": 1.0
+    },
+    "MACHILIPATNAM": {
+      "count": 60,
+      "median_cost": 500000.0,
+      "p90_cost": 1000000.0,
+      "avg_cost": 631146.0,
+      "terrain": 1.0
+    },
+    "MADHA": {
+      "count": 259,
+      "median_cost": 220000.0,
+      "p90_cost": 1000000.0,
+      "avg_cost": 367060.0,
+      "terrain": 1.0
+    },
+    "MADHEPURA": {
+      "count": 155,
+      "median_cost": 697000.0,
+      "p90_cost": 1249000.0,
+      "avg_cost": 833150.0,
+      "terrain": 1.0
+    },
+    "MADHUBANI": {
+      "count": 188,
+      "median_cost": 495000.0,
+      "p90_cost": 940000.0,
+      "avg_cost": 570067.0,
+      "terrain": 1.0
+    },
+    "MADURAI": {
+      "count": 126,
+      "median_cost": 436898.0,
+      "p90_cost": 1499484.0,
+      "avg_cost": 686753.0,
+      "terrain": 1.0
+    },
+    "MAHABUBABAD": {
+      "count": 296,
+      "median_cost": 247249.0,
+      "p90_cost": 500000.0,
+      "avg_cost": 313665.0,
+      "terrain": 1.0
+    },
+    "MAHABUBNAGAR": {
+      "count": 323,
+      "median_cost": 250000.0,
+      "p90_cost": 700000.0,
+      "avg_cost": 348013.0,
+      "terrain": 1.0
+    },
+    "MAHARAJGANJ": {
+      "count": 123,
+      "median_cost": 1276416.0,
+      "p90_cost": 2452866.0,
+      "avg_cost": 1493572.0,
+      "terrain": 1.0
+    },
+    "MAHASAMUND": {
+      "count": 179,
+      "median_cost": 500000.0,
+      "p90_cost": 1000000.0,
+      "avg_cost": 650195.0,
+      "terrain": 1.0
+    },
+    "MAHESANA": {
+      "count": 555,
+      "median_cost": 150000.0,
+      "p90_cost": 300000.0,
+      "avg_cost": 208129.0,
+      "terrain": 1.0
+    },
+    "MAINPURI": {
+      "count": 120,
+      "median_cost": 1050000.0,
+      "p90_cost": 1754350.0,
+      "avg_cost": 1097334.0,
+      "terrain": 1.0
+    },
+    "MALAPPURAM": {
+      "count": 190,
+      "median_cost": 306083.0,
+      "p90_cost": 1000000.0,
+      "avg_cost": 513344.0,
+      "terrain": 1.12
+    },
+    "MALDAHADAKSHIN": {
+      "count": 123,
+      "median_cost": 295204.0,
+      "p90_cost": 579995.0,
+      "avg_cost": 445934.0,
+      "terrain": 1.12
+    },
+    "MALDAHAUTTAR": {
+      "count": 30,
+      "median_cost": 699986.0,
+      "p90_cost": 2240000.0,
+      "avg_cost": 1361237.0,
+      "terrain": 1.12
+    },
+    "MALKAJGIRI": {
+      "count": 299,
+      "median_cost": 577500.0,
+      "p90_cost": 1500000.0,
+      "avg_cost": 807491.0,
+      "terrain": 1.0
+    },
+    "MANDI": {
+      "count": 298,
+      "median_cost": 200000.0,
+      "p90_cost": 630000.0,
+      "avg_cost": 310510.0,
+      "terrain": 1.25
+    },
+    "MANDLA": {
+      "count": 291,
+      "median_cost": 200000.0,
+      "p90_cost": 500000.0,
+      "avg_cost": 320550.0,
+      "terrain": 1.0
+    },
+    "MANDSOUR": {
+      "count": 223,
+      "median_cost": 150000.0,
+      "p90_cost": 300000.0,
+      "avg_cost": 187777.0,
+      "terrain": 1.0
+    },
+    "MANDYA": {
+      "count": 147,
+      "median_cost": 500000.0,
+      "p90_cost": 1000000.0,
+      "avg_cost": 649660.0,
+      "terrain": 1.0
+    },
+    "MATHURA": {
+      "count": 69,
+      "median_cost": 960000.0,
+      "p90_cost": 1690243.0,
+      "avg_cost": 1009855.0,
+      "terrain": 1.0
+    },
+    "MATHURAPUR": {
+      "count": 169,
+      "median_cost": 400000.0,
+      "p90_cost": 999112.0,
+      "avg_cost": 483655.0,
+      "terrain": 1.12
+    },
+    "MAVAL": {
+      "count": 111,
+      "median_cost": 1000000.0,
+      "p90_cost": 1500000.0,
+      "avg_cost": 1017539.0,
+      "terrain": 1.0
+    },
+    "MAVELIKKARA": {
+      "count": 190,
+      "median_cost": 275000.0,
+      "p90_cost": 1526078.0,
+      "avg_cost": 665916.0,
+      "terrain": 1.12
+    },
+    "MAYILADUTHURAI": {
+      "count": 149,
+      "median_cost": 700000.0,
+      "p90_cost": 900000.0,
+      "avg_cost": 645707.0,
+      "terrain": 1.0
+    },
+    "MAYURBHANJ": {
+      "count": 220,
+      "median_cost": 500000.0,
+      "p90_cost": 1000000.0,
+      "avg_cost": 600836.0,
+      "terrain": 1.12
+    },
+    "MEDAK": {
+      "count": 181,
+      "median_cost": 500000.0,
+      "p90_cost": 1000000.0,
+      "avg_cost": 618749.0,
+      "terrain": 1.0
+    },
+    "MEDINIPUR": {
+      "count": 31,
+      "median_cost": 2488755.0,
+      "p90_cost": 5970760.0,
+      "avg_cost": 3112824.0,
+      "terrain": 1.12
+    },
+    "MEERUT": {
+      "count": 232,
+      "median_cost": 173000.0,
+      "p90_cost": 998565.0,
+      "avg_cost": 464010.0,
+      "terrain": 1.0
+    },
+    "MIRZAPUR": {
+      "count": 10,
+      "median_cost": 3771500.0,
+      "p90_cost": 19985670.0,
+      "avg_cost": 7122800.0,
+      "terrain": 1.0
+    },
+    "MISRIKH": {
+      "count": 5,
+      "median_cost": 28310620.0,
+      "p90_cost": 48832819.0,
+      "avg_cost": 29355341.0,
+      "terrain": 1.0
+    },
+    "MIZORAM": {
+      "count": 265,
+      "median_cost": 250000.0,
+      "p90_cost": 1000000.0,
+      "avg_cost": 465450.0,
+      "terrain": 1.25
+    },
+    "MOHANLALGANJ": {
+      "count": 87,
+      "median_cost": 107985.0,
+      "p90_cost": 2904600.0,
+      "avg_cost": 847737.0,
+      "terrain": 1.0
+    },
+    "MORADABAD": {
+      "count": 273,
+      "median_cost": 173600.0,
+      "p90_cost": 173600.0,
+      "avg_cost": 238028.0,
+      "terrain": 1.0
+    },
+    "MORENA": {
+      "count": 66,
+      "median_cost": 749966.0,
+      "p90_cost": 1000000.0,
+      "avg_cost": 587458.0,
+      "terrain": 1.0
+    },
+    "MUMBAINORTH": {
+      "count": 49,
+      "median_cost": 2000000.0,
+      "p90_cost": 2600000.0,
+      "avg_cost": 2000000.0,
+      "terrain": 1.0
+    },
+    "MUMBAINORTHCENTRAL": {
+      "count": 57,
+      "median_cost": 1850000.0,
+      "p90_cost": 2500000.0,
+      "avg_cost": 1719298.0,
+      "terrain": 1.0
+    },
+    "MUMBAINORTHEAST": {
+      "count": 40,
+      "median_cost": 2000000.0,
+      "p90_cost": 3550000.0,
+      "avg_cost": 2187500.0,
+      "terrain": 1.0
+    },
+    "MUMBAINORTHWEST": {
+      "count": 67,
+      "median_cost": 2000000.0,
+      "p90_cost": 3000000.0,
+      "avg_cost": 2194030.0,
+      "terrain": 1.0
+    },
+    "MUMBAISOUTH": {
+      "count": 60,
+      "median_cost": 1800000.0,
+      "p90_cost": 2500000.0,
+      "avg_cost": 1836214.0,
+      "terrain": 1.0
+    },
+    "MUMBAISOUTHCENTRAL": {
+      "count": 34,
+      "median_cost": 2500000.0,
+      "p90_cost": 3350000.0,
+      "avg_cost": 2435294.0,
+      "terrain": 1.0
+    },
+    "MURSHIDABAD": {
+      "count": 328,
+      "median_cost": 157278.0,
+      "p90_cost": 639500.0,
+      "avg_cost": 299093.0,
+      "terrain": 1.12
+    },
+    "MUZAFFARNAGAR": {
+      "count": 183,
+      "median_cost": 499000.0,
+      "p90_cost": 1000000.0,
+      "avg_cost": 577931.0,
+      "terrain": 1.0
+    },
+    "MUZAFFARPUR": {
+      "count": 130,
+      "median_cost": 1000000.0,
+      "p90_cost": 1486647.0,
+      "avg_cost": 1104395.0,
+      "terrain": 1.0
+    },
+    "MYSORE": {
+      "count": 180,
+      "median_cost": 500000.0,
+      "p90_cost": 1000000.0,
+      "avg_cost": 638333.0,
+      "terrain": 1.0
+    },
+    "NABARANGPUR": {
+      "count": 220,
+      "median_cost": 500000.0,
+      "p90_cost": 530000.0,
+      "avg_cost": 445212.0,
+      "terrain": 1.12
+    },
+    "NAGALAND": {
+      "count": 56,
+      "median_cost": 600000.0,
+      "p90_cost": 9200000.0,
+      "avg_cost": 2625000.0,
+      "terrain": 1.25
+    },
+    "NAGAPATTINAM": {
+      "count": 84,
+      "median_cost": 699773.0,
+      "p90_cost": 2911684.0,
+      "avg_cost": 1075007.0,
+      "terrain": 1.0
+    },
+    "NAGARKURNOOL": {
+      "count": 206,
+      "median_cost": 208316.0,
+      "p90_cost": 500000.0,
+      "avg_cost": 449567.0,
+      "terrain": 1.0
+    },
+    "NAGAUR": {
+      "count": 153,
+      "median_cost": 499709.0,
+      "p90_cost": 1360464.0,
+      "avg_cost": 594856.0,
+      "terrain": 1.0
+    },
+    "NAGINA": {
+      "count": 497,
+      "median_cost": 106900.0,
+      "p90_cost": 189869.0,
+      "avg_cost": 184216.0,
+      "terrain": 1.0
+    },
+    "NAGPUR": {
+      "count": 67,
+      "median_cost": 1000000.0,
+      "p90_cost": 5000000.0,
+      "avg_cost": 2078023.0,
+      "terrain": 1.0
+    },
+    "NAINITALUDHAMSINGHNA": {
+      "count": 459,
+      "median_cost": 250000.0,
+      "p90_cost": 494144.0,
+      "avg_cost": 261841.0,
+      "terrain": 1.25
+    },
+    "NALANDA": {
+      "count": 170,
+      "median_cost": 399034.0,
+      "p90_cost": 500000.0,
+      "avg_cost": 463030.0,
+      "terrain": 1.0
+    },
+    "NALGONDA": {
+      "count": 29,
+      "median_cost": 500000.0,
+      "p90_cost": 1600000.0,
+      "avg_cost": 826463.0,
+      "terrain": 1.0
+    },
+    "NAMAKKAL": {
+      "count": 205,
+      "median_cost": 379967.0,
+      "p90_cost": 1619008.0,
+      "avg_cost": 663575.0,
+      "terrain": 1.0
+    },
+    "NANDED": {
+      "count": 140,
+      "median_cost": 700000.0,
+      "p90_cost": 1210000.0,
+      "avg_cost": 800633.0,
+      "terrain": 1.0
+    },
+    "NANDURBAR": {
+      "count": 279,
+      "median_cost": 169530.0,
+      "p90_cost": 750000.0,
+      "avg_cost": 315581.0,
+      "terrain": 1.0
+    },
+    "NANDYAL": {
+      "count": 193,
+      "median_cost": 500000.0,
+      "p90_cost": 500000.0,
+      "avg_cost": 494769.0,
+      "terrain": 1.0
+    },
+    "NARASARAOPET": {
+      "count": 129,
+      "median_cost": 400000.0,
+      "p90_cost": 1000000.0,
+      "avg_cost": 569506.0,
+      "terrain": 1.0
+    },
+    "NASHIK": {
+      "count": 110,
+      "median_cost": 982882.0,
+      "p90_cost": 1042158.0,
+      "avg_cost": 979010.0,
+      "terrain": 1.0
+    },
+    "NAVSARI": {
+      "count": 358,
+      "median_cost": 300000.0,
+      "p90_cost": 500000.0,
+      "avg_cost": 355669.0,
+      "terrain": 1.0
+    },
+    "NAWADA": {
+      "count": 85,
+      "median_cost": 900000.0,
+      "p90_cost": 1469500.0,
+      "avg_cost": 997211.0,
+      "terrain": 1.0
+    },
+    "NELLORE": {
+      "count": 153,
+      "median_cost": 499182.0,
+      "p90_cost": 956277.0,
+      "avg_cost": 615061.0,
+      "terrain": 1.0
+    },
+    "NEWDELHI": {
+      "count": 108,
+      "median_cost": 497750.0,
+      "p90_cost": 1138190.0,
+      "avg_cost": 586128.0,
+      "terrain": 1.0
+    },
+    "NILGIRIS": {
+      "count": 113,
+      "median_cost": 600000.0,
+      "p90_cost": 1500000.0,
+      "avg_cost": 837684.0,
+      "terrain": 1.0
+    },
+    "NIZAMABAD": {
+      "count": 910,
+      "median_cost": 300000.0,
+      "p90_cost": 459307.0,
+      "avg_cost": 291182.0,
+      "terrain": 1.0
+    },
+    "NOMINATEDRAJYASABHA": {
+      "count": 909,
+      "median_cost": 300000.0,
+      "p90_cost": 2000000.0,
+      "avg_cost": 958211.0,
+      "terrain": 1.0
+    },
+    "NORTHEASTDELHI": {
+      "count": 23,
+      "median_cost": 1500000.0,
+      "p90_cost": 10000000.0,
+      "avg_cost": 4366386.0,
+      "terrain": 1.0
+    },
+    "NORTHGOA": {
+      "count": 101,
+      "median_cost": 880574.0,
+      "p90_cost": 3108723.0,
+      "avg_cost": 1384412.0,
+      "terrain": 1.12
+    },
+    "NORTHWESTDELHI": {
+      "count": 59,
+      "median_cost": 541257.0,
+      "p90_cost": 1589720.0,
+      "avg_cost": 780673.0,
+      "terrain": 1.0
+    },
+    "NOWGONG": {
+      "count": 215,
+      "median_cost": 400000.0,
+      "p90_cost": 700000.0,
+      "avg_cost": 452970.0,
+      "terrain": 1.12
+    },
+    "ONGOLE": {
+      "count": 19,
+      "median_cost": 900000.0,
+      "p90_cost": 2540000.0,
+      "avg_cost": 1188705.0,
+      "terrain": 1.0
+    },
+    "OSMANABAD": {
+      "count": 189,
+      "median_cost": 700000.0,
+      "p90_cost": 1000000.0,
+      "avg_cost": 698922.0,
+      "terrain": 1.0
+    },
+    "OUTERMANIPUR": {
+      "count": 36,
+      "median_cost": 1879510.0,
+      "p90_cost": 7500000.0,
+      "avg_cost": 3045888.0,
+      "terrain": 1.25
+    },
+    "PALAKKAD": {
+      "count": 205,
+      "median_cost": 200000.0,
+      "p90_cost": 1000000.0,
+      "avg_cost": 436723.0,
+      "terrain": 1.12
+    },
+    "PALAMU": {
+      "count": 271,
+      "median_cost": 449600.0,
+      "p90_cost": 500000.0,
+      "avg_cost": 425537.0,
+      "terrain": 1.0
+    },
+    "PALGHAR": {
+      "count": 85,
+      "median_cost": 1000000.0,
+      "p90_cost": 1000000.0,
+      "avg_cost": 961652.0,
+      "terrain": 1.0
+    },
+    "PALI": {
+      "count": 44,
+      "median_cost": 700000.0,
+      "p90_cost": 1000000.0,
+      "avg_cost": 768010.0,
+      "terrain": 1.0
+    },
+    "PANCHMAHAL": {
+      "count": 492,
+      "median_cost": 200000.0,
+      "p90_cost": 300000.0,
+      "avg_cost": 217968.0,
+      "terrain": 1.0
+    },
+    "PARBHANI": {
+      "count": 83,
+      "median_cost": 899000.0,
+      "p90_cost": 1000000.0,
+      "avg_cost": 951259.0,
+      "terrain": 1.0
+    },
+    "PATAN": {
+      "count": 331,
+      "median_cost": 349550.0,
+      "p90_cost": 500000.0,
+      "avg_cost": 370367.0,
+      "terrain": 1.0
+    },
+    "PATHANAMTHITTA": {
+      "count": 347,
+      "median_cost": 250000.0,
+      "p90_cost": 819100.0,
+      "avg_cost": 412830.0,
+      "terrain": 1.12
+    },
+    "PATIALA": {
+      "count": 348,
+      "median_cost": 293405.0,
+      "p90_cost": 400000.0,
+      "avg_cost": 284882.0,
+      "terrain": 1.0
+    },
+    "PATNASAHIB": {
+      "count": 78,
+      "median_cost": 989818.0,
+      "p90_cost": 1484130.0,
+      "avg_cost": 895014.0,
+      "terrain": 1.0
+    },
+    "PEDDAPALLE": {
+      "count": 71,
+      "median_cost": 220000.0,
+      "p90_cost": 500000.0,
+      "avg_cost": 646333.0,
+      "terrain": 1.0
+    },
+    "PERAMBALUR": {
+      "count": 81,
+      "median_cost": 890000.0,
+      "p90_cost": 2560740.0,
+      "avg_cost": 1329950.0,
+      "terrain": 1.0
+    },
+    "PHULPUR": {
+      "count": 23,
+      "median_cost": 2214000.0,
+      "p90_cost": 9807301.0,
+      "avg_cost": 4246643.0,
+      "terrain": 1.0
+    },
+    "PILIBHIT": {
+      "count": 59,
+      "median_cost": 1150000.0,
+      "p90_cost": 2497000.0,
+      "avg_cost": 1371016.0,
+      "terrain": 1.0
+    },
+    "POLLACHI": {
+      "count": 81,
+      "median_cost": 1000000.0,
+      "p90_cost": 2000000.0,
+      "avg_cost": 1165806.0,
+      "terrain": 1.0
+    },
+    "PONNANI": {
+      "count": 324,
+      "median_cost": 300000.0,
+      "p90_cost": 875000.0,
+      "avg_cost": 462235.0,
+      "terrain": 1.12
+    },
+    "PORBANDAR": {
+      "count": 300,
+      "median_cost": 300000.0,
+      "p90_cost": 526736.0,
+      "avg_cost": 467663.0,
+      "terrain": 1.0
+    },
+    "PRATAPGARH": {
+      "count": 354,
+      "median_cost": 300000.0,
+      "p90_cost": 419400.0,
+      "avg_cost": 276098.0,
+      "terrain": 1.0
+    },
+    "PUDUCHERRY": {
+      "count": 75,
+      "median_cost": 1850000.0,
+      "p90_cost": 3287010.0,
+      "avg_cost": 2032727.0,
+      "terrain": 1.0
+    },
+    "PUNE": {
+      "count": 99,
+      "median_cost": 1000000.0,
+      "p90_cost": 2500000.0,
+      "avg_cost": 1479764.0,
+      "terrain": 1.0
+    },
+    "PURI": {
+      "count": 201,
+      "median_cost": 500000.0,
+      "p90_cost": 750000.0,
+      "avg_cost": 491448.0,
+      "terrain": 1.12
+    },
+    "PURNEA": {
+      "count": 171,
+      "median_cost": 821000.0,
+      "p90_cost": 850000.0,
+      "avg_cost": 849398.0,
+      "terrain": 1.0
+    },
+    "PURULIA": {
+      "count": 107,
+      "median_cost": 377801.0,
+      "p90_cost": 1204757.0,
+      "avg_cost": 666362.0,
+      "terrain": 1.12
+    },
+    "PURVICHAMPARAN": {
+      "count": 121,
+      "median_cost": 1250000.0,
+      "p90_cost": 1499500.0,
+      "avg_cost": 1072359.0,
+      "terrain": 1.0
+    },
+    "RAEBARELI": {
+      "count": 109,
+      "median_cost": 500000.0,
+      "p90_cost": 1515700.0,
+      "avg_cost": 699125.0,
+      "terrain": 1.0
+    },
+    "RAICHUR": {
+      "count": 126,
+      "median_cost": 500000.0,
+      "p90_cost": 1500000.0,
+      "avg_cost": 756949.0,
+      "terrain": 1.0
+    },
+    "RAIGAD": {
+      "count": 62,
+      "median_cost": 1500000.0,
+      "p90_cost": 2500000.0,
+      "avg_cost": 1569215.0,
+      "terrain": 1.0
+    },
+    "RAIGANJ": {
+      "count": 408,
+      "median_cost": 250000.0,
+      "p90_cost": 500000.0,
+      "avg_cost": 403035.0,
+      "terrain": 1.12
+    },
+    "RAIGARH": {
+      "count": 137,
+      "median_cost": 700000.0,
+      "p90_cost": 1199919.0,
+      "avg_cost": 713073.0,
+      "terrain": 1.0
+    },
+    "RAIPUR": {
+      "count": 164,
+      "median_cost": 600000.0,
+      "p90_cost": 1000000.0,
+      "avg_cost": 770392.0,
+      "terrain": 1.0
+    },
+    "RAJAHMUNDRY": {
+      "count": 37,
+      "median_cost": 2500000.0,
+      "p90_cost": 5000000.0,
+      "avg_cost": 2878081.0,
+      "terrain": 1.0
+    },
+    "RAJAMPET": {
+      "count": 400,
+      "median_cost": 300000.0,
+      "p90_cost": 500000.0,
+      "avg_cost": 370666.0,
+      "terrain": 1.0
+    },
+    "RAJGARH": {
+      "count": 333,
+      "median_cost": 127270.0,
+      "p90_cost": 999965.0,
+      "avg_cost": 434981.0,
+      "terrain": 1.0
+    },
+    "RAJKOT": {
+      "count": 284,
+      "median_cost": 500000.0,
+      "p90_cost": 596996.0,
+      "avg_cost": 489973.0,
+      "terrain": 1.0
+    },
+    "RAJMAHAL": {
+      "count": 468,
+      "median_cost": 201000.0,
+      "p90_cost": 201000.0,
+      "avg_cost": 196536.0,
+      "terrain": 1.0
+    },
+    "RAJNANDGAON": {
+      "count": 176,
+      "median_cost": 499800.0,
+      "p90_cost": 700000.0,
+      "avg_cost": 488144.0,
+      "terrain": 1.0
+    },
+    "RAJSAMAND": {
+      "count": 134,
+      "median_cost": 600000.0,
+      "p90_cost": 1500000.0,
+      "avg_cost": 827465.0,
+      "terrain": 1.0
+    },
+    "RAMANATHAPURAM": {
+      "count": 110,
+      "median_cost": 499998.0,
+      "p90_cost": 999410.0,
+      "avg_cost": 679041.0,
+      "terrain": 1.0
+    },
+    "RAMPUR": {
+      "count": 336,
+      "median_cost": 174200.0,
+      "p90_cost": 200502.0,
+      "avg_cost": 234652.0,
+      "terrain": 1.0
+    },
+    "RAMTEK": {
+      "count": 34,
+      "median_cost": 1000000.0,
+      "p90_cost": 1500000.0,
+      "avg_cost": 1105331.0,
+      "terrain": 1.0
+    },
+    "RANAGHAT": {
+      "count": 219,
+      "median_cost": 375770.0,
+      "p90_cost": 997037.0,
+      "avg_cost": 514210.0,
+      "terrain": 1.12
+    },
+    "RANCHI": {
+      "count": 150,
+      "median_cost": 506600.0,
+      "p90_cost": 1300600.0,
+      "avg_cost": 651951.0,
+      "terrain": 1.0
+    },
+    "RATLAM": {
+      "count": 202,
+      "median_cost": 250000.0,
+      "p90_cost": 949437.0,
+      "avg_cost": 434933.0,
+      "terrain": 1.0
+    },
+    "RATNAGIRISINDHUDURG": {
+      "count": 95,
+      "median_cost": 999798.0,
+      "p90_cost": 1376415.0,
+      "avg_cost": 909950.0,
+      "terrain": 1.0
+    },
+    "RAVER": {
+      "count": 10,
+      "median_cost": 1991260.0,
+      "p90_cost": 3000000.0,
+      "avg_cost": 1900197.0,
+      "terrain": 1.0
+    },
+    "REWA": {
+      "count": 104,
+      "median_cost": 670422.0,
+      "p90_cost": 2928163.0,
+      "avg_cost": 1317032.0,
+      "terrain": 1.0
+    },
+    "ROBERTSGANJ": {
+      "count": 319,
+      "median_cost": 260000.0,
+      "p90_cost": 700000.0,
+      "avg_cost": 400019.0,
+      "terrain": 1.0
+    },
+    "ROHTAK": {
+      "count": 177,
+      "median_cost": 500000.0,
+      "p90_cost": 1100000.0,
+      "avg_cost": 678429.0,
+      "terrain": 1.0
+    },
+    "SABARKANTHA": {
+      "count": 278,
+      "median_cost": 300000.0,
+      "p90_cost": 500000.0,
+      "avg_cost": 361047.0,
+      "terrain": 1.0
+    },
+    "SAGAR": {
+      "count": 233,
+      "median_cost": 500000.0,
+      "p90_cost": 1000000.0,
+      "avg_cost": 629498.0,
+      "terrain": 1.0
+    },
+    "SAHARANPUR": {
+      "count": 115,
+      "median_cost": 832702.0,
+      "p90_cost": 1469363.0,
+      "avg_cost": 873210.0,
+      "terrain": 1.0
+    },
+    "SALEM": {
+      "count": 16,
+      "median_cost": 1725000.0,
+      "p90_cost": 4485000.0,
+      "avg_cost": 2211250.0,
+      "terrain": 1.0
+    },
+    "SALEMPUR": {
+      "count": 314,
+      "median_cost": 315000.0,
+      "p90_cost": 800000.0,
+      "avg_cost": 488877.0,
+      "terrain": 1.0
+    },
+    "SAMASTIPUR": {
+      "count": 127,
+      "median_cost": 699100.0,
+      "p90_cost": 999971.0,
+      "avg_cost": 697146.0,
+      "terrain": 1.0
+    },
+    "SAMBALPUR": {
+      "count": 115,
+      "median_cost": 700000.0,
+      "p90_cost": 1000000.0,
+      "avg_cost": 795243.0,
+      "terrain": 1.12
+    },
+    "SAMBHAL": {
+      "count": 324,
+      "median_cost": 141000.0,
+      "p90_cost": 403000.0,
+      "avg_cost": 285196.0,
+      "terrain": 1.0
+    },
+    "SANGLI": {
+      "count": 84,
+      "median_cost": 1000000.0,
+      "p90_cost": 1250000.0,
+      "avg_cost": 1082071.0,
+      "terrain": 1.0
+    },
+    "SANGRUR": {
+      "count": 279,
+      "median_cost": 300000.0,
+      "p90_cost": 500000.0,
+      "avg_cost": 339295.0,
+      "terrain": 1.0
+    },
+    "SANTKABIRNAGAR": {
+      "count": 505,
+      "median_cost": 105695.0,
+      "p90_cost": 105695.0,
+      "avg_cost": 208996.0,
+      "terrain": 1.0
+    },
+    "SARAN": {
+      "count": 12,
+      "median_cost": 925000.0,
+      "p90_cost": 3242500.0,
+      "avg_cost": 9392917.0,
+      "terrain": 1.0
+    },
+    "SARGUJA": {
+      "count": 329,
+      "median_cost": 179997.0,
+      "p90_cost": 500000.0,
+      "avg_cost": 305849.0,
+      "terrain": 1.0
+    },
+    "SASARAM": {
+      "count": 194,
+      "median_cost": 642000.0,
+      "p90_cost": 1490000.0,
+      "avg_cost": 750412.0,
+      "terrain": 1.0
+    },
+    "SATARA": {
+      "count": 134,
+      "median_cost": 700000.0,
+      "p90_cost": 1000000.0,
+      "avg_cost": 722960.0,
+      "terrain": 1.0
+    },
+    "SATNA": {
+      "count": 257,
+      "median_cost": 189000.0,
+      "p90_cost": 500000.0,
+      "avg_cost": 261428.0,
+      "terrain": 1.0
+    },
+    "SECUNDERABAD": {
+      "count": 38,
+      "median_cost": 1200000.0,
+      "p90_cost": 3000000.0,
+      "avg_cost": 1542579.0,
+      "terrain": 1.0
+    },
+    "SHAHDOL": {
+      "count": 168,
+      "median_cost": 480118.0,
+      "p90_cost": 1423700.0,
+      "avg_cost": 686032.0,
+      "terrain": 1.0
+    },
+    "SHAHJAHANPUR": {
+      "count": 7,
+      "median_cost": 14533200.0,
+      "p90_cost": 38782800.0,
+      "avg_cost": 20839457.0,
+      "terrain": 1.0
+    },
+    "SHEOHAR": {
+      "count": 90,
+      "median_cost": 950000.0,
+      "p90_cost": 1500000.0,
+      "avg_cost": 944043.0,
+      "terrain": 1.0
+    },
+    "SHILLONG": {
+      "count": 235,
+      "median_cost": 400000.0,
+      "p90_cost": 750000.0,
+      "avg_cost": 415106.0,
+      "terrain": 1.25
+    },
+    "SHIMLA": {
+      "count": 505,
+      "median_cost": 200000.0,
+      "p90_cost": 400000.0,
+      "avg_cost": 222749.0,
+      "terrain": 1.25
+    },
+    "SHIMOGA": {
+      "count": 347,
+      "median_cost": 375000.0,
+      "p90_cost": 609600.0,
+      "avg_cost": 397370.0,
+      "terrain": 1.0
+    },
+    "SHIRDI": {
+      "count": 138,
+      "median_cost": 700000.0,
+      "p90_cost": 1000000.0,
+      "avg_cost": 719412.0,
+      "terrain": 1.0
+    },
+    "SHIRUR": {
+      "count": 111,
+      "median_cost": 1000000.0,
+      "p90_cost": 1000000.0,
+      "avg_cost": 954785.0,
+      "terrain": 1.0
+    },
+    "SHRAWASTI": {
+      "count": 241,
+      "median_cost": 222000.0,
+      "p90_cost": 222000.0,
+      "avg_cost": 252706.0,
+      "terrain": 1.0
+    },
+    "SIDHI": {
+      "count": 334,
+      "median_cost": 500000.0,
+      "p90_cost": 1195051.0,
+      "avg_cost": 706366.0,
+      "terrain": 1.0
+    },
+    "SIKAR": {
+      "count": 170,
+      "median_cost": 500000.0,
+      "p90_cost": 700000.0,
+      "avg_cost": 527775.0,
+      "terrain": 1.0
+    },
+    "SIKKIM": {
+      "count": 130,
+      "median_cost": 500000.0,
+      "p90_cost": 3000000.0,
+      "avg_cost": 1160117.0,
+      "terrain": 1.25
+    },
+    "SILCHAR": {
+      "count": 153,
+      "median_cost": 500000.0,
+      "p90_cost": 1000000.0,
+      "avg_cost": 645752.0,
+      "terrain": 1.12
+    },
+    "SINGHBHUM": {
+      "count": 117,
+      "median_cost": 651955.0,
+      "p90_cost": 815600.0,
+      "avg_cost": 667702.0,
+      "terrain": 1.0
+    },
+    "SIRSA": {
+      "count": 299,
+      "median_cost": 248500.0,
+      "p90_cost": 500000.0,
+      "avg_cost": 346755.0,
+      "terrain": 1.0
+    },
+    "SITAMARHI": {
+      "count": 188,
+      "median_cost": 360000.0,
+      "p90_cost": 1400000.0,
+      "avg_cost": 500006.0,
+      "terrain": 1.0
+    },
+    "SITAPUR": {
+      "count": 71,
+      "median_cost": 1259723.0,
+      "p90_cost": 3997981.0,
+      "avg_cost": 1956330.0,
+      "terrain": 1.0
+    },
+    "SITTINGRAJYASABHA": {
+      "count": 23074,
+      "median_cost": 500000.0,
+      "p90_cost": 1659792.0,
+      "avg_cost": 923101.0,
+      "terrain": 1.0
+    },
+    "SIVAGANGA": {
+      "count": 182,
+      "median_cost": 634192.0,
+      "p90_cost": 949930.0,
+      "avg_cost": 737027.0,
+      "terrain": 1.0
+    },
+    "SIWAN": {
+      "count": 153,
+      "median_cost": 962500.0,
+      "p90_cost": 992500.0,
+      "avg_cost": 935555.0,
+      "terrain": 1.0
+    },
+    "SOLAPUR": {
+      "count": 131,
+      "median_cost": 999993.0,
+      "p90_cost": 1000000.0,
+      "avg_cost": 903630.0,
+      "terrain": 1.0
+    },
+    "SONEPAT": {
+      "count": 222,
+      "median_cost": 500000.0,
+      "p90_cost": 1000000.0,
+      "avg_cost": 578135.0,
+      "terrain": 1.0
+    },
+    "SONITPUR": {
+      "count": 152,
+      "median_cost": 500000.0,
+      "p90_cost": 1000000.0,
+      "avg_cost": 799274.0,
+      "terrain": 1.12
+    },
+    "SOUTHDELHI": {
+      "count": 134,
+      "median_cost": 778748.0,
+      "p90_cost": 1499308.0,
+      "avg_cost": 962459.0,
+      "terrain": 1.0
+    },
+    "SOUTHGOA": {
+      "count": 119,
+      "median_cost": 700000.0,
+      "p90_cost": 2171132.0,
+      "avg_cost": 942922.0,
+      "terrain": 1.12
+    },
+    "SREERAMPUR": {
+      "count": 118,
+      "median_cost": 594400.0,
+      "p90_cost": 1294754.0,
+      "avg_cost": 807696.0,
+      "terrain": 1.12
+    },
+    "SRIKAKULAM": {
+      "count": 214,
+      "median_cost": 500000.0,
+      "p90_cost": 1000000.0,
+      "avg_cost": 647556.0,
+      "terrain": 1.0
+    },
+    "SRINAGAR": {
+      "count": 190,
+      "median_cost": 300000.0,
+      "p90_cost": 847269.0,
+      "avg_cost": 455527.0,
+      "terrain": 1.25
+    },
+    "SRIPERUMBUDUR": {
+      "count": 126,
+      "median_cost": 424635.0,
+      "p90_cost": 2750000.0,
+      "avg_cost": 1114483.0,
+      "terrain": 1.0
+    },
+    "SULTANPUR": {
+      "count": 61,
+      "median_cost": 372818.0,
+      "p90_cost": 9851072.0,
+      "avg_cost": 2388364.0,
+      "terrain": 1.0
+    },
+    "SUNDARGARH": {
+      "count": 200,
+      "median_cost": 500000.0,
+      "p90_cost": 990000.0,
+      "avg_cost": 591032.0,
+      "terrain": 1.12
+    },
+    "SUPAUL": {
+      "count": 131,
+      "median_cost": 921000.0,
+      "p90_cost": 2460000.0,
+      "avg_cost": 998597.0,
+      "terrain": 1.0
+    },
+    "SURAT": {
+      "count": 198,
+      "median_cost": 275880.0,
+      "p90_cost": 989750.0,
+      "avg_cost": 562203.0,
+      "terrain": 1.0
+    },
+    "SURENDRANAGAR": {
+      "count": 209,
+      "median_cost": 428854.0,
+      "p90_cost": 500000.0,
+      "avg_cost": 435852.0,
+      "terrain": 1.0
+    },
+    "TAMLUK": {
+      "count": 265,
+      "median_cost": 311366.0,
+      "p90_cost": 500000.0,
+      "avg_cost": 356959.0,
+      "terrain": 1.12
+    },
+    "TEHRIGARHWAL": {
+      "count": 228,
+      "median_cost": 250000.0,
+      "p90_cost": 550397.0,
+      "avg_cost": 423913.0,
+      "terrain": 1.25
+    },
+    "TENKASI": {
+      "count": 160,
+      "median_cost": 430000.0,
+      "p90_cost": 1528695.0,
+      "avg_cost": 759678.0,
+      "terrain": 1.0
+    },
+    "THANJAVUR": {
+      "count": 88,
+      "median_cost": 1348420.0,
+      "p90_cost": 2125433.0,
+      "avg_cost": 1490782.0,
+      "terrain": 1.0
+    },
+    "THENI": {
+      "count": 96,
+      "median_cost": 1000000.0,
+      "p90_cost": 2000000.0,
+      "avg_cost": 1208162.0,
+      "terrain": 1.0
+    },
+    "THIRUVANANTHAPURAM": {
+      "count": 114,
+      "median_cost": 500000.0,
+      "p90_cost": 1738749.0,
+      "avg_cost": 826701.0,
+      "terrain": 1.12
+    },
+    "THOOTHUKKUDI": {
+      "count": 53,
+      "median_cost": 1999892.0,
+      "p90_cost": 4000000.0,
+      "avg_cost": 2472239.0,
+      "terrain": 1.0
+    },
+    "THRISSUR": {
+      "count": 90,
+      "median_cost": 919394.0,
+      "p90_cost": 2365000.0,
+      "avg_cost": 1295846.0,
+      "terrain": 1.12
+    },
+    "TIKAMGARH": {
+      "count": 359,
+      "median_cost": 300000.0,
+      "p90_cost": 1000000.0,
+      "avg_cost": 383414.0,
+      "terrain": 1.0
+    },
+    "TIRUCHIRAPPALLI": {
+      "count": 80,
+      "median_cost": 998646.0,
+      "p90_cost": 1803203.0,
+      "avg_cost": 1275414.0,
+      "terrain": 1.0
+    },
+    "TIRUNELVELI": {
+      "count": 142,
+      "median_cost": 775000.0,
+      "p90_cost": 1703100.0,
+      "avg_cost": 919023.0,
+      "terrain": 1.0
+    },
+    "TIRUPATI": {
+      "count": 262,
+      "median_cost": 493442.0,
+      "p90_cost": 500000.0,
+      "avg_cost": 490593.0,
+      "terrain": 1.0
+    },
+    "TIRUPPUR": {
+      "count": 118,
+      "median_cost": 749000.0,
+      "p90_cost": 1934497.0,
+      "avg_cost": 1180101.0,
+      "terrain": 1.0
+    },
+    "TIRUVALLUR": {
+      "count": 176,
+      "median_cost": 434498.0,
+      "p90_cost": 1500000.0,
+      "avg_cost": 669897.0,
+      "terrain": 1.0
+    },
+    "TIRUVANNAMALAI": {
+      "count": 194,
+      "median_cost": 435000.0,
+      "p90_cost": 1000000.0,
+      "avg_cost": 508797.0,
+      "terrain": 1.0
+    },
+    "TRIPURAEAST": {
+      "count": 42,
+      "median_cost": 1000000.0,
+      "p90_cost": 5774279.0,
+      "avg_cost": 2268722.0,
+      "terrain": 1.25
+    },
+    "TRIPURAWEST": {
+      "count": 30,
+      "median_cost": 3157619.0,
+      "p90_cost": 7014970.0,
+      "avg_cost": 3675620.0,
+      "terrain": 1.25
+    },
+    "TUMKUR": {
+      "count": 61,
+      "median_cost": 1000000.0,
+      "p90_cost": 2220313.0,
+      "avg_cost": 1220730.0,
+      "terrain": 1.0
+    },
+    "TURA": {
+      "count": 338,
+      "median_cost": 200000.0,
+      "p90_cost": 500000.0,
+      "avg_cost": 414112.0,
+      "terrain": 1.25
+    },
+    "UDAIPUR": {
+      "count": 128,
+      "median_cost": 300000.0,
+      "p90_cost": 1495649.0,
+      "avg_cost": 571984.0,
+      "terrain": 1.0
+    },
+    "UDHAMPUR": {
+      "count": 323,
+      "median_cost": 210553.0,
+      "p90_cost": 400000.0,
+      "avg_cost": 316103.0,
+      "terrain": 1.25
+    },
+    "UDUPICHIKMAGALUR": {
+      "count": 319,
+      "median_cost": 400000.0,
+      "p90_cost": 500000.0,
+      "avg_cost": 383319.0,
+      "terrain": 1.0
+    },
+    "UJJAIN": {
+      "count": 218,
+      "median_cost": 160761.0,
+      "p90_cost": 1000000.0,
+      "avg_cost": 445077.0,
+      "terrain": 1.0
+    },
+    "UJJARPUR": {
+      "count": 88,
+      "median_cost": 650000.0,
+      "p90_cost": 850000.0,
+      "avg_cost": 599557.0,
+      "terrain": 1.0
+    },
+    "ULUBERIA": {
+      "count": 166,
+      "median_cost": 416668.0,
+      "p90_cost": 1098772.0,
+      "avg_cost": 569087.0,
+      "terrain": 1.12
+    },
+    "UNNAO": {
+      "count": 89,
+      "median_cost": 1026000.0,
+      "p90_cost": 2083559.0,
+      "avg_cost": 1200186.0,
+      "terrain": 1.0
+    },
+    "UTTARAKANNADA": {
+      "count": 143,
+      "median_cost": 600000.0,
+      "p90_cost": 1000000.0,
+      "avg_cost": 675524.0,
+      "terrain": 1.0
+    },
+    "VADAKARA": {
+      "count": 234,
+      "median_cost": 200000.0,
+      "p90_cost": 970000.0,
+      "avg_cost": 436276.0,
+      "terrain": 1.12
+    },
+    "VADODARA": {
+      "count": 203,
+      "median_cost": 500000.0,
+      "p90_cost": 984366.0,
+      "avg_cost": 593899.0,
+      "terrain": 1.0
+    },
+    "VAISHALI": {
+      "count": 59,
+      "median_cost": 2450000.0,
+      "p90_cost": 4968800.0,
+      "avg_cost": 2489164.0,
+      "terrain": 1.0
+    },
+    "VALMIKINAGAR": {
+      "count": 258,
+      "median_cost": 509352.0,
+      "p90_cost": 1195939.0,
+      "avg_cost": 560658.0,
+      "terrain": 1.0
+    },
+    "VALSAD": {
+      "count": 233,
+      "median_cost": 490900.0,
+      "p90_cost": 500000.0,
+      "avg_cost": 468285.0,
+      "terrain": 1.0
+    },
+    "VARANASI": {
+      "count": 210,
+      "median_cost": 441038.0,
+      "p90_cost": 807880.0,
+      "avg_cost": 477019.0,
+      "terrain": 1.0
+    },
+    "VELLORE": {
+      "count": 83,
+      "median_cost": 1100000.0,
+      "p90_cost": 1100000.0,
+      "avg_cost": 1169334.0,
+      "terrain": 1.0
+    },
+    "VIDISHA": {
+      "count": 106,
+      "median_cost": 500000.0,
+      "p90_cost": 1250000.0,
+      "avg_cost": 588614.0,
+      "terrain": 1.0
+    },
+    "VIJAYAWADA": {
+      "count": 28,
+      "median_cost": 1575000.0,
+      "p90_cost": 4446400.0,
+      "avg_cost": 2081215.0,
+      "terrain": 1.0
+    },
+    "VILUPPURAM": {
+      "count": 288,
+      "median_cost": 250000.0,
+      "p90_cost": 980000.0,
+      "avg_cost": 527866.0,
+      "terrain": 1.0
+    },
+    "VIRUDHUNAGAR": {
+      "count": 86,
+      "median_cost": 828497.0,
+      "p90_cost": 2497450.0,
+      "avg_cost": 1115627.0,
+      "terrain": 1.0
+    },
+    "VISAKHAPATNAM": {
+      "count": 40,
+      "median_cost": 1900000.0,
+      "p90_cost": 3550000.0,
+      "avg_cost": 2117875.0,
+      "terrain": 1.0
+    },
+    "VIZIANAGARAM": {
+      "count": 117,
+      "median_cost": 400000.0,
+      "p90_cost": 1000000.0,
+      "avg_cost": 543960.0,
+      "terrain": 1.0
+    },
+    "WARANGEL": {
+      "count": 210,
+      "median_cost": 300000.0,
+      "p90_cost": 931705.0,
+      "avg_cost": 418562.0,
+      "terrain": 1.0
+    },
+    "WARDHA": {
+      "count": 98,
+      "median_cost": 685402.0,
+      "p90_cost": 1000000.0,
+      "avg_cost": 673293.0,
+      "terrain": 1.0
+    },
+    "WAYANAD": {
+      "count": 96,
+      "median_cost": 1025754.0,
+      "p90_cost": 2300000.0,
+      "avg_cost": 1259980.0,
+      "terrain": 1.12
+    },
+    "WESTDELHI": {
+      "count": 65,
+      "median_cost": 434034.0,
+      "p90_cost": 1966928.0,
+      "avg_cost": 1360068.0,
+      "terrain": 1.0
+    },
+    "YAVATMALWASHIM": {
+      "count": 124,
+      "median_cost": 500000.0,
+      "p90_cost": 1000000.0,
+      "avg_cost": 683599.0,
+      "terrain": 1.0
+    },
+    "ZAHIRABAD": {
+      "count": 335,
+      "median_cost": 200000.0,
+      "p90_cost": 500000.0,
+      "avg_cost": 295273.0,
+      "terrain": 1.0
+    }
+  }
+}

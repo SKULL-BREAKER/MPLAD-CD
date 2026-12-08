@@ -5,7 +5,7 @@ import { appendEvidence } from '../../lib/modules/execution';
 import { revalidatePath } from 'next/cache';
 import PublicWorksList from './PublicWorksList';
 
-// N2 Fix: Public view must only show works in active/completed states — not PROPOSED
+// N2 Fix: Public view must only show works in active/completed states - not PROPOSED
 const PUBLIC_VISIBLE_STATES = ['SANCTIONED', 'IN-EXECUTION', 'COMPLETED', 'UTILISED'];
 
 const SECTOR_COLORS = {
@@ -52,7 +52,7 @@ async function handleUploadPublicEvidence(formData) {
 }
 
 export const metadata = {
-  title: 'Public Portal — MPLADS Works Transparency',
+  title: 'Public Portal - MPLADS Works Transparency',
   description: 'Read-only public view of all sanctioned MPLADS works with geo-tagged evidence and fund utilisation.',
 };
 

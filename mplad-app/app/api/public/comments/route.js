@@ -9,7 +9,7 @@ const clean = (s, max = 100) => String(s || '').trim().slice(0, max);
 // Validate work ID string format
 const validId = (id) => id && /^[A-Za-z0-9_-]{1,50}$/.test(id);
 
-// POST /api/public/works/comments — citizen comment
+// POST /api/public/works/comments - citizen comment
 export async function POST(request) {
   try {
     const ip = request.headers.get('x-forwarded-for')?.split(',')[0]?.trim() || 'unknown';

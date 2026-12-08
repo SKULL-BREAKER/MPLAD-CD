@@ -62,9 +62,11 @@ function parseYAML(raw) {
     // Item line: - {item_code: B-01, qty: "...", unit: cum}
     if (indent >= 4 && trimmed.startsWith('-')) {
       const inner = trimmed.slice(1).trim();
-      // Parse inline object: {key: val, key: val, ...}
+      // Strip inline comment after closing brace before parsing {key: val, ...}
+      const braceEnd = inner.indexOf('}');
+      const braceContent = braceEnd !== -1 ? inner.slice(0, braceEnd + 1) : inner;
       const obj = {};
-      const cleaned = inner.replace(/^\{|\}$/g, '');
+      const cleaned = braceContent.replace(/^\{|\}$/g, '');
       // Split on comma but not inside quotes
       const parts = [];
       let buf = '', inQ = false;

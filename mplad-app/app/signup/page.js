@@ -3,6 +3,7 @@ import { useSession } from 'next-auth/react';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
+import { EmblemIcon, MailIcon, AlertIcon, CheckIcon, EyeIcon, EyeOffIcon } from '../components/Icons';
 
 export default function SignupPage() {
   const { data: session, status } = useSession();
@@ -11,7 +12,9 @@ export default function SignupPage() {
   const [name, setName]         = useState('');
   const [email, setEmail]       = useState('');
   const [password, setPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
   const [role, setRole]         = useState('OFFICER');
+  const [districtId, setDistrictId] = useState('KAUSHAMBI');
   const [loading, setLoading]   = useState(false);
   const [error, setError]       = useState('');
   const [success, setSuccess]   = useState(false);
@@ -40,7 +43,7 @@ export default function SignupPage() {
         headers: {
           'Content-Type': 'application/json',
         },
-        body: JSON.stringify({ name, email, password, role }),
+        body: JSON.stringify({ name, email, password, role, district_id: districtId }),
       });
 
       const data = await res.json();
@@ -75,9 +78,9 @@ export default function SignupPage() {
           borderRadius: 10px; fontSize: 0.95rem; outline: none;
           transition: border-color 0.2s; background: #FAFAFA; boxSizing: border-box;
         }
-        .login-input:focus { border-color: #10B981; background: white; }
+        .login-input:focus { border-color: #D4AF37; box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.2); background: white; }
         .login-btn { transition: all 0.2s; }
-        .login-btn:hover:not(:disabled) { opacity: 0.9; transform: translateY(-1px); box-shadow: 0 4px 14px rgba(16,185,129,0.35); }
+        .login-btn:hover:not(:disabled) { opacity: 0.9; transform: translateY(-1px); box-shadow: 0 4px 14px rgba(42, 58, 49, 0.25); }
         .login-btn:active:not(:disabled) { transform: scale(0.98); }
       `}</style>
 
@@ -91,12 +94,12 @@ export default function SignupPage() {
         {/* Icon */}
         <div style={{
           width: 72, height: 72, borderRadius: '50%',
-          background: 'rgba(16, 185, 129, 0.1)', border: '2px solid rgba(16, 185, 129, 0.2)',
+          background: 'rgba(212, 175, 55, 0.1)', border: '2px solid rgba(212, 175, 55, 0.3)',
           display: 'flex', alignItems: 'center', justifyContent: 'center',
-          margin: '0 auto 24px', fontSize: 36,
-        }}>🇮🇳</div>
+          margin: '0 auto 24px',
+        }}><EmblemIcon size={44} /></div>
 
-        <h1 style={{ fontSize: '1.8rem', fontWeight: 900, color: 'var(--primary, #10B981)', margin: '0 0 6px', textAlign: 'center' }}>
+        <h1 style={{ fontSize: '1.8rem', fontWeight: 900, color: 'var(--accent, #1E2D24)', margin: '0 0 6px', textAlign: 'center' }}>
           Create Account
         </h1>
         <p style={{ color: 'var(--text-muted, #666)', fontSize: '0.85rem', margin: '0 0 32px', lineHeight: 1.5, textAlign: 'center' }}>
@@ -109,7 +112,7 @@ export default function SignupPage() {
             background: '#EFF6FF', border: '1px solid #BFDBFE', color: '#1E40AF',
             borderRadius: 10, padding: '14px', marginBottom: 20, fontSize: '0.85rem', textAlign: 'center', lineHeight: 1.6,
           }}>
-            📧 This email is already registered.<br />
+            <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, justifyContent: 'center' }}><MailIcon size={16} color="#1E40AF" /> This email address is already registered.</span><br />
             <Link href="/login" style={{ color: '#1D4ED8', fontWeight: 700, textDecoration: 'underline' }}>
               Sign in to your existing account →
             </Link>
@@ -122,7 +125,7 @@ export default function SignupPage() {
             background: '#FEF2F2', border: '1px solid #FECACA', color: '#991B1B',
             borderRadius: 10, padding: '12px', marginBottom: 20, fontSize: '0.85rem', textAlign: 'center',
           }}>
-            ⚠️ {error}
+            <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, justifyContent: 'center' }}><AlertIcon size={16} color="#991B1B" /> {error}</span>
           </div>
         )}
         
@@ -132,7 +135,7 @@ export default function SignupPage() {
             background: '#ECFDF5', border: '1px solid #A7F3D0', color: '#065F46',
             borderRadius: 10, padding: '12px', marginBottom: 20, fontSize: '0.85rem', textAlign: 'center',
           }}>
-            ✅ Account created successfully! Redirecting to login...
+            <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, justifyContent: 'center' }}><CheckIcon size={16} color="#15803D" /> Account created successfully! Redirecting to login...</span>
           </div>
         )}
 
@@ -176,25 +179,68 @@ export default function SignupPage() {
               onChange={e => setRole(e.target.value)}
               required
             >
-              <option value="OFFICER">District Officer</option>
+              <option value="OFFICER">District Planning Officer</option>
               <option value="MP">Member of Parliament</option>
-              <option value="ADMIN">Administrator</option>
+              <option value="ADMIN">Central Administrator</option>
             </select>
           </div>
+
+          {(role === 'OFFICER' || role === 'MP') && (
+            <div>
+              <label style={{ fontSize: '0.82rem', fontWeight: 600, color: '#374151', display: 'block', marginBottom: 6 }}>
+                Assigned District Jurisdiction
+              </label>
+              <select
+                id="signup-district"
+                className="login-input"
+                value={districtId}
+                onChange={e => setDistrictId(e.target.value)}
+                required
+              >
+                <option value="KAUSHAMBI">KAUSHAMBI (Uttar Pradesh - Benchmark: 2,584 Works)</option>
+                <option value="VARANASI">VARANASI (Uttar Pradesh - 216 Works)</option>
+                <option value="MACHHLISHAHR">MACHHLISHAHR (Uttar Pradesh - 1,396 Works)</option>
+                <option value="SHRAWASTI">SHRAWASTI (Uttar Pradesh - 1,357 Works)</option>
+                <option value="NIZAMABAD">NIZAMABAD (Telangana - 916 Works)</option>
+                <option value="PURI">PURI (Odisha - 730 Works)</option>
+                <option value="CHITTOOR">CHITTOOR (Andhra Pradesh)</option>
+                <option value="KADAPA">KADAPA (Andhra Pradesh)</option>
+                <option value="GHAZIABAD">GHAZIABAD (Uttar Pradesh)</option>
+                <option value="PATNA">PATNA (Bihar)</option>
+              </select>
+            </div>
+          )}
+
           <div>
             <label style={{ fontSize: '0.82rem', fontWeight: 600, color: '#374151', display: 'block', marginBottom: 6 }}>
               Password
             </label>
-            <input
-              id="signup-password"
-              type="password"
-              className="login-input"
-              value={password}
-              onChange={e => setPassword(e.target.value)}
-              placeholder="••••••••"
-              required
-              minLength={6}
-            />
+            <div style={{ position: 'relative' }}>
+              <input
+                id="signup-password"
+                type={showPassword ? 'text' : 'password'}
+                className="login-input"
+                value={password}
+                onChange={e => setPassword(e.target.value)}
+                placeholder="At least 6 characters"
+                required
+                minLength={6}
+                style={{ paddingRight: 42 }}
+              />
+              <button
+                type="button"
+                onClick={() => setShowPassword(s => !s)}
+                style={{
+                  position: 'absolute', right: 12, top: '50%', transform: 'translateY(-50%)',
+                  background: 'none', border: 'none', cursor: 'pointer', padding: 4,
+                  display: 'flex', alignItems: 'center', color: '#6B7280'
+                }}
+                title={showPassword ? 'Hide password' : 'Show password'}
+                aria-label={showPassword ? 'Hide password' : 'Show password'}
+              >
+                {showPassword ? <EyeOffIcon size={18} color="#6B7280" /> : <EyeIcon size={18} color="#6B7280" />}
+              </button>
+            </div>
           </div>
           
           <button
@@ -204,7 +250,7 @@ export default function SignupPage() {
             className="login-btn"
             style={{
               width: '100%', padding: '14px', marginTop: 4,
-              background: (loading || success) ? '#9CA3AF' : 'linear-gradient(135deg, #10B981, #059669)',
+              background: (loading || success) ? '#9CA3AF' : '#1E2D24',
               color: 'white', border: 'none', borderRadius: 12,
               cursor: (loading || success) ? 'not-allowed' : 'pointer',
               fontWeight: 700, fontSize: '1rem', letterSpacing: '0.3px',

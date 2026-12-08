@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server';
 import db from '../../../lib/db';
 import { signToken } from '../../../lib/auth';
 
-// POST /api/auth — Officer login
+// POST /api/auth - Officer login
 export async function POST(request) {
   try {
     const { officerId } = await request.json();
@@ -41,7 +41,7 @@ export async function POST(request) {
   }
 }
 
-// GET /api/auth — Check if server is up (ping)
+// GET /api/auth - Check if server is up (ping)
 export async function GET() {
   return NextResponse.json({ status: 'ok', message: 'MPLADS Auth API' });
 }

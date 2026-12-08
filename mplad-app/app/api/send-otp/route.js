@@ -68,7 +68,7 @@ export async function POST(request) {
     const info = await transporter.sendMail({
       from: `"MPLAD Secure Portal" <${process.env.SMTP_USER || 'no-reply@mplad.gov.in'}>`,
       to: normalised,
-      subject: 'Your Secure Login OTP — MPLAD Portal',
+      subject: 'Your Secure Login OTP - MPLAD Portal',
       html: `
         <div style="font-family:Arial,sans-serif;max-width:500px;margin:0 auto;padding:20px;border:1px solid #e2e8f0;border-radius:12px">
           <h2 style="color:#10B981;margin-bottom:24px">Secure Portal Access</h2>

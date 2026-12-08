@@ -4,8 +4,10 @@
   "private": true,
   "scripts": {
     "dev": "next dev --webpack",
+    "prebuild": "node scripts/unpack-db.js",
     "build": "next build",
     "postbuild": "node scripts/postbuild.js",
+    "prestart": "node scripts/unpack-db.js",
     "start": "next start",
     "start:next": "next start",
     "seed": "node ../mplad_ai/synthetic_data_generator.js --seed 42 --out ../data",

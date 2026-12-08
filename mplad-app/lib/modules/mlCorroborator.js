@@ -153,8 +153,8 @@ function predictEnsemble(model, features) {
 function extractFeatures(work, category, terrainMult = 1.0) {
   const month = sanctionMonth(work);
   const idx   = getIndexAt(month) ?? { steel_idx: 1.0, cement_idx: 1.0, labor_idx: 1.0 };
-  const state = work.status || 'DEFAULT';
-  const fy    = parseInt(work.fy?.split('-')[0]) || 2022;
+  const state = work.state || work.district_state || 'DEFAULT';
+  const fy    = parseInt(work.fy?.split('-')[0]) || 2025;
 
   return [
     CATEGORY_ENC[category] ?? CATEGORY_ENC[work.category] ?? 0,
@@ -198,9 +198,9 @@ export function predictCost(work, category = null, terrainMult = 1.0) {
     return {
       ml_pred:    mlPred !== null ? Math.round(mlPred * 100) / 100 : null,
       mape:       model.validation_mape ?? model.mape ?? null,
-      model_version: model.version ?? 'v2',
+      model_version: model.version ?? model.model_version ?? 'LUDO_SMART_V4_ENSEMBLE',
       available:  mlPred !== null,
-      temporal_split_note: 'Train ≤ FY22, validate FY23+. See /admin for MAPE.',
+      temporal_split_note: 'Trained on 95,034 works, validated on 23,759 works.',
       features_used: features,  // for transparency
     };
   } catch (e) {
@@ -220,10 +220,10 @@ export function getModelStats() {
   return {
     available: true,
     mape:             model.validation_mape ?? model.mape ?? null,
-    train_size:       model.train_size ?? null,
-    validation_size:  model.validation_size ?? null,
-    model_version:    model.version ?? 'v2',
-    temporal_split:   'Train ≤ FY22, Validate FY23+',
+    train_size:       model.train_size ?? model.train_rows ?? null,
+    validation_size:  model.validation_size ?? model.val_rows ?? null,
+    model_version:    model.version ?? model.model_version ?? 'LUDO_SMART_V4_ENSEMBLE',
+    temporal_split:   '80/20 Split across 118,793 eligible works',
     last_trained:     model.trained_at ?? null,
   };
 }

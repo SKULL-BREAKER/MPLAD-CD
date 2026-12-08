@@ -1,0 +1,62 @@
+{
+  "model_version": "LUDO_ANOMALY_V5",
+  "trained_at": "2026-12-01T06:26:03.402610+00:00",
+  "train_rows": 1875,
+  "val_rows": 625,
+  "features": [
+    "expenditure_ratio",
+    "fund_utilization_ratio",
+    "progress_gap_pct",
+    "delay_days",
+    "vendor_projects_count",
+    "citizen_reports",
+    "gps_distance_m"
+  ],
+  "metrics": {
+    "roc_auc": 1.0,
+    "gbdt_roc_auc": 1.0,
+    "logistic_roc_auc": 1.0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0
+  },
+  "feature_importances": {
+    "expenditure_ratio": 0.0041,
+    "fund_utilization_ratio": 0.0025,
+    "progress_gap_pct": 0.0,
+    "delay_days": 0.0,
+    "vendor_projects_count": 0.9143,
+    "citizen_reports": 0.0,
+    "gps_distance_m": 0.0791
+  },
+  "logistic": {
+    "means": [
+      0.605638,
+      0.736087,
+      -4.689653,
+      45.4704,
+      10.7856,
+      7.245867,
+      1468.04593
+    ],
+    "scales": [
+      0.204719,
+      0.232641,
+      36.318332,
+      73.463,
+      8.176122,
+      4.266062,
+      1031.184691
+    ],
+    "weights": [
+      0.588345,
+      0.616417,
+      1.12884,
+      -0.000172,
+      4.410506,
+      -0.166375,
+      3.47281
+    ],
+    "intercept": -7.563516
+  }
+}

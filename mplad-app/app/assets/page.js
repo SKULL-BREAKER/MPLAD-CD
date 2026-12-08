@@ -9,8 +9,8 @@ const SECTOR_COLORS = {
 };
 
 export const metadata = {
-  title: 'Public Asset Register — MPLADS Portal',
-  description: 'Durable community assets created under MPLADS — read-only public register of completed works.',
+  title: 'Public Asset Register - MPLADS Portal',
+  description: 'Durable community assets created under MPLADS - read-only public register of completed works.',
 };
 
 export default async function AssetRegister({ searchParams }) {
@@ -60,7 +60,7 @@ export default async function AssetRegister({ searchParams }) {
         </div>
         <h1 style={{ fontSize: '2rem', fontWeight: 800, marginBottom: '8px' }}>Community Asset Register</h1>
         <p style={{ color: 'var(--text-muted)', fontSize: '0.9rem', maxWidth: '600px' }}>
-          Durable community assets created under MPLADS — completed and utilised works visible to the general public
+          Durable community assets created under MPLADS - completed and utilised works visible to the general public
           per transparency guidelines. All geo-tagged evidence is immutable.
         </p>
       </header>
@@ -163,7 +163,7 @@ export default async function AssetRegister({ searchParams }) {
                         </span>
                       </td>
                       <td style={{ fontSize: '0.85rem' }}>
-                        {a.area_type || '—'}
+                        {a.area_type || '-'}
                         {isSC && <span className="sc-badge" style={{ marginLeft: '6px' }}>SC</span>}
                         {isST && <span className="st-badge" style={{ marginLeft: '6px' }}>ST</span>}
                       </td>

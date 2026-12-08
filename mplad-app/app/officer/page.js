@@ -7,6 +7,8 @@ import { cookies } from 'next/headers';
 import { verifyToken } from '../../lib/auth';
 import { redirect } from 'next/navigation';
 import Link from 'next/link';
+import { getServerSession } from 'next-auth';
+import { authOptions } from '../../lib/authOptions';
 
 // Canonical state transition chain
 const NEXT_STATE = {
@@ -104,18 +106,33 @@ const formatEvidence = (jsonStr) => {
 };
 
 export default async function OfficerView() {
-  const cookieStore = await cookies();
-  const token = cookieStore.get('officer_token')?.value;
-  if (!token) redirect('/login');
-  
-  const officer = await verifyToken(token);
+  let session = null;
+  try { session = await getServerSession(authOptions); } catch {}
+
+  let officer = null;
+  if (session?.user && (session.user.role === 'OFFICER' || session.user.role === 'ADMIN')) {
+    officer = {
+      district_id: session.user.district_id || null,
+      name: session.user.name || 'Field Officer',
+      email: session.user.email,
+      id: session.user.id,
+      role: session.user.role,
+    };
+  } else {
+    const cookieStore = await cookies();
+    const token = cookieStore.get('officer_token')?.value;
+    if (token) {
+      officer = await verifyToken(token);
+    }
+  }
+
   if (!officer) redirect('/login');
 
   // Include COMPLETED so officer can advance to UTILISED; include full evidence
   const works = await db.work.findMany({ take: 100,
     where: { 
       status: { in: ['SANCTIONED', 'IN-EXECUTION', 'COMPLETED', 'sanctioned', 'in-execution', 'completed'] },
-      district_id: officer.district_id 
+      ...(officer.district_id ? { district_id: officer.district_id } : {})
     },
     orderBy: { id: 'asc' },
   });

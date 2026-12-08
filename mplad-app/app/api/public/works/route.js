@@ -10,7 +10,7 @@ const PAGE_MAX = 50;
  * GET /api/public/works
  * Query params: constituency_id, status, page (1-based), limit (max 50)
  *
- * Summary stats use a single SQL aggregate — never loads all rows into memory.
+ * Summary stats use a single SQL aggregate - never loads all rows into memory.
  */
 export async function GET(request) {
   try {
@@ -44,7 +44,7 @@ export async function GET(request) {
         },
       }),
       db.work.count({ where }),
-      // Single aggregate — never loads 131k rows into JS
+      // Single aggregate - never loads 131k rows into JS
       db.work.aggregate({
         _count: { _all: true },
         _sum: { sanctioned_amount: true, expenditure: true },

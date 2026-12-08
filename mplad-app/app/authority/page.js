@@ -1,11 +1,12 @@
 import db from '../../lib/db';
+import { LocationIcon } from '../components/Icons';
 import { sanctionProposal, rejectProposal } from '../../lib/modules/scrutiny';
 import { revalidatePath } from 'next/cache';
 import Link from 'next/link';
 import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
 
-// ── Server Actions (module-level — no closures) ───────────────────────────────
+// ── Server Actions (module-level - no closures) ───────────────────────────────
 async function handleSanction(formData) {
   'use server';
   const proposal_id = formData.get('proposal_id')?.toString();
@@ -33,28 +34,28 @@ async function handleReject(formData) {
 
 import LogoutButton from '../components/LogoutButton';
 
-// ── AI Support — read-only eligibility signal ─────────────────────────────────
+// ── AI Support - read-only eligibility signal ─────────────────────────────────
 function getEligibilitySignal(utility_term) {
   const lower = utility_term.toLowerCase();
   if (lower.includes('individual') || lower.includes('personal') || lower.includes('private')) {
-    return { label: ' Possible individual benefit — DISQUALIFIED', color: 'var(--danger)', ok: false };
+    return { label: ' Possible individual benefit - DISQUALIFIED', color: 'var(--danger)', ok: false };
   }
   if (lower.includes('drinking water') || lower.includes('road') || lower.includes('health') ||
       lower.includes('school') || lower.includes('education') || lower.includes('sanitation')) {
-    return { label: ' Priority sector — Eligible', color: 'var(--success)', ok: true };
+    return { label: ' Priority sector - Eligible', color: 'var(--success)', ok: true };
   }
-  return { label: '~ Community public utility — Review feasibility', color: 'var(--warning)', ok: true };
+  return { label: '~ Community public utility - Review feasibility', color: 'var(--warning)', ok: true };
 }
 
 function getCostSignal(amount) {
-  if (amount < 100_000) return { label: ' Below ₹1L minimum — will be rejected', color: 'var(--danger)' };
-  if (amount > 10_000_000) return { label: ' High value — verify cost-reasonableness', color: 'var(--warning)' };
+  if (amount < 100_000) return { label: ' Below ₹1L minimum - will be rejected', color: 'var(--danger)' };
+  if (amount > 10_000_000) return { label: ' High value - verify cost-reasonableness', color: 'var(--warning)' };
   return { label: ' Amount within reasonable band', color: 'var(--success)' };
 }
 
 const SECTOR_COLORS = {
   'Drinking Water': '#0EA5E9', 'Education': '#8B5CF6', 'Electricity': '#C48F37',
-  'Non-Conventional Energy': '#10B981', 'Healthcare & Sanitation': '#C55A5A',
+  'Non-Conventional Energy': '#15803D', 'Healthcare & Sanitation': '#C55A5A',
   'Irrigation': '#14B8A6', 'Railways/Roads/Bridges': '#6B7280', 'Sports': '#D97746',
   'Agriculture': '#84CC16', 'Self-Help Group': '#EC4899', 'Urban Development': '#62A4B0',
   'Other': '#94A3B8',
@@ -124,8 +125,8 @@ export default async function AuthorityView() {
       <header style={{ marginBottom: '32px', display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
         <div>
           {districtId && (
-            <div style={{ fontSize: '0.75rem', background: 'rgba(16,185,129,0.1)', color: '#10B981', border: '1px solid rgba(16,185,129,0.3)', borderRadius: 8, padding: '4px 10px', marginBottom: 8, display: 'inline-block' }}>
-              📍 Region: {districtId}
+            <div style={{ fontSize: '0.75rem', background: 'rgba(21,128,61,0.1)', color: '#10B981', border: '1px solid rgba(21,128,61,0.25)', borderRadius: 8, padding: '4px 10px', marginBottom: 8, display: 'inline-block' }}>
+              <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}><LocationIcon size={14} color="#15803D" /> Region: {districtId}</span>
             </div>
           )}
           <h1 style={{ fontSize: '1.8rem', fontWeight: 800, marginBottom: '6px' }}> Authority Scrutiny Board</h1>
@@ -272,7 +273,7 @@ export default async function AuthorityView() {
           ) : (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '12px', maxHeight: 'calc(100vh - 280px)', overflowY: 'auto', paddingRight: '12px' }}>
               {activeWorks.map(w => {
-                const sector = w.category || '—';
+                const sector = w.category || '-';
                 const color = SECTOR_COLORS[sector] || '#94A3B8';
                 const isSC = w.area_type?.toUpperCase().includes('SC-');
                 const isST = w.area_type?.toUpperCase().includes('ST-');

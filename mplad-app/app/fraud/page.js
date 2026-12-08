@@ -26,10 +26,14 @@ const MODULE_META = {
   RISK_FUSION:    { label: 'Risk Fusion',         icon: '', color: '#06B6D4' },
   D1: { label: 'D1: Duplicate', icon: '', color: '#A78BFA' },
   D2: { label: 'D2: Cost Anomaly', icon: '', color: '#C48F37' },
-  D3: { label: 'D3: Timeline Delay', icon: '⏱', color: '#C55A5A' },
+  D3: { label: 'D3: Timeline Delay', icon: '', color: '#C55A5A' },
+  D4: { label: 'D4: Q4 Fiscal Rush', icon: '', color: '#D97746' },
+  D5: { label: 'D5: Vendor Monopoly', icon: '', color: '#10B981' },
   D6: { label: 'D6: Geo-Conflict', icon: '', color: '#62A4B0' },
   D6_overlap: { label: 'D6_overlap: Spatial Cluster', icon: '', color: '#D97746' },
+  D7: { label: 'D7: Statutory Rule', icon: '', color: '#C55A5A' },
   D8: { label: 'D8: Monopoly', icon: '', color: '#10B981' },
+  D9: { label: 'D9: Materials & Vitals', icon: '', color: '#15803D' },
   ENSEMBLE: { label: 'AI Ensemble', icon: '', color: '#8B5CF6' },
 };
 
@@ -91,7 +95,7 @@ function SatellitePanel({ flag }) {
         display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
         <span style={{ color: '#A78BFA', fontWeight: 700, fontSize: '0.85rem' }}> Sentinel-2 Satellite Imagery</span>
         <span style={{ color: 'var(--text-muted)', fontSize: '0.7rem' }}>
-          {ev.demo_mode ? '(DEMO MODE — simulated change scores)' : 'Live Sentinel-2 NDBI Index'}
+          {ev.demo_mode ? '(DEMO MODE - simulated change scores)' : 'Live Sentinel-2 NDBI Index'}
         </span>
       </div>
       <div style={{ position: 'relative', height: 200, cursor: 'col-resize', userSelect: 'none' }}
@@ -99,14 +103,14 @@ function SatellitePanel({ flag }) {
           const rect = e.currentTarget.getBoundingClientRect();
           setSplit(Math.max(5, Math.min(95, ((e.clientX - rect.left) / rect.width) * 100)));
         }}>
-        {/* Before panel — static color to simulate "no change" */}
+        {/* Before panel - static color to simulate "no change" */}
         <div style={{ ...beforeStyle, background: 'linear-gradient(135deg, #1a2a1a 0%, #2d4a2d 100%)' }}>
           <div style={{ position: 'absolute', bottom: 8, left: 8, fontSize: '0.65rem', color: '#86efac',
             background: 'rgba(0,0,0,0.7)', borderRadius: 4, padding: '2px 6px' }}>
             BEFORE SANCTION
           </div>
         </div>
-        {/* After panel — same color (ghost work = no change) */}
+        {/* After panel - same color (ghost work = no change) */}
         <div style={{ ...afterStyle, background: ev.sub_type === 'GHOST_WORK'
           ? 'linear-gradient(135deg, #1a2a1a 0%, #2d4a2d 100%)'  // ghost: identical
           : 'linear-gradient(135deg, #e2e8f0 0%, #cbd5e1 100%)' }}>  // real: different
@@ -263,6 +267,8 @@ function formatEvidenceToText(moduleCode, ev) {
       return 'Spatial cluster overlap. This work clusters tightly with other works (' + (ev.cluster_members?.join(', ') || '') + ') in the same category (' + (ev.categories?.join(', ') || '') + '). Potential duplicate or overlapping billing.';
     case 'D8':
       return 'Contractor network anomaly. Agency ' + ev.agency_id + ' is operating across ' + ev.cross_districts + ' different districts simultaneously. Found ' + ev.dup_matches + ' overlapping matches with works like ' + (ev.matched_works?.join(', ') || '') + '.';
+    case 'D9':
+      return ev.message || ('Engineering vitals check (' + (ev.category || 'asset') + '): Sanctioned ' + fmtAmt(ev.sanctioned) + ' vs Engineering expected ' + fmtAmt(ev.engineering_expected) + ' (terrain ' + (ev.terrain_mult || 1) + 'x).');
     case 'ENSEMBLE':
       return 'The AI Ensemble model computed a high risk probability based on aggregate features: Cost log-variance (' + ev.feature_values?.log_amount?.toFixed(2) + '), Contractor monopoly share (' + fmtPct(ev.feature_values?.agency_share) + '), and Cluster density.';
     default:

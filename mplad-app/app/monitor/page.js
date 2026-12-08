@@ -39,8 +39,8 @@ const CONF_CFG = {
 
 const STATUS_CFG = {
   CRITICAL: { label: 'CRITICAL ISSUES DETECTED',    color: '#C55A5A', bg: 'rgba(239,68,68,0.12)',  border: 'rgba(239,68,68,0.30)',  pulse: true  },
-  WARNING:  { label: 'WARNING — ACTION REQUIRED',    color: '#D97746', bg: 'rgba(249,115,22,0.10)', border: 'rgba(249,115,22,0.28)', pulse: true  },
-  CAUTION:  { label: 'CAUTION — MINOR ISSUES',       color: '#C48F37', bg: 'rgba(245,158,11,0.08)', border: 'rgba(245,158,11,0.22)', pulse: false },
+  WARNING:  { label: 'WARNING - ACTION REQUIRED',    color: '#D97746', bg: 'rgba(249,115,22,0.10)', border: 'rgba(249,115,22,0.28)', pulse: true  },
+  CAUTION:  { label: 'CAUTION - MINOR ISSUES',       color: '#C48F37', bg: 'rgba(245,158,11,0.08)', border: 'rgba(245,158,11,0.22)', pulse: false },
   HEALTHY:  { label: 'ALL SYSTEMS HEALTHY',          color: '#10B981', bg: 'rgba(16,185,129,0.08)', border: 'rgba(16,185,129,0.22)', pulse: false },
   LOADING:  { label: 'SCANNING ALL DIMENSIONS…',    color: '#62A4B0', bg: 'rgba(56,189,248,0.08)', border: 'rgba(56,189,248,0.22)', pulse: true  },
 };
@@ -59,7 +59,7 @@ const CAT_LABEL = {
 
 // ── Mini sparkline (SVG) ──────────────────────────────────────────────────────
 function Sparkline({ data, color = '#62A4B0', width = 80, height = 32 }) {
-  if (!data || data.length < 2) return <span style={{ color: 'rgba(42, 58, 49, 0.1)', fontSize: '0.7rem' }}>—</span>;
+  if (!data || data.length < 2) return <span style={{ color: 'rgba(42, 58, 49, 0.1)', fontSize: '0.7rem' }}>-</span>;
   const max = Math.max(...data, 1);
   const min = Math.min(...data);
   const range = max - min || 1;
@@ -126,6 +126,8 @@ function formatEvidenceToText(moduleCode, evRaw) {
       return 'Spatial cluster overlap. This work clusters tightly with other works (' + (ev.cluster_members?.join(', ') || '') + ') in the same category (' + (ev.categories?.join(', ') || '') + '). Potential duplicate or overlapping billing.';
     case 'D8':
       return 'Contractor network anomaly. Agency ' + ev.agency_id + ' is operating across ' + ev.cross_districts + ' different districts simultaneously. Found ' + ev.dup_matches + ' overlapping matches with works like ' + (ev.matched_works?.join(', ') || '') + '.';
+    case 'D9':
+      return ev.message || ('Engineering vitals anomaly (' + (ev.category || 'asset') + '): Sanctioned ' + fmtAmt(ev.sanctioned) + ' vs Engineering expected ' + fmtAmt(ev.engineering_expected) + '.');
     case 'ENSEMBLE':
       return 'The AI Ensemble model computed a high risk probability based on aggregate features: Cost log-variance (' + ev.feature_values?.log_amount?.toFixed(2) + '), Contractor monopoly share (' + fmtPct(ev.feature_values?.agency_share) + '), and Cluster density.';
     default:
@@ -319,7 +321,7 @@ function ThresholdDrawer({ thresholds, onChange, onClose }) {
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '24px' }}>
         <div>
           <div style={{ fontWeight: 800, fontSize: '1rem', marginBottom: '4px' }}> Custom Thresholds</div>
-          <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)' }}>Your rules — override the defaults</div>
+          <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)' }}>Your rules - override the defaults</div>
         </div>
         <button onClick={onClose} style={{ background: 'rgba(42, 58, 49, 0.05)', border: '1px solid rgba(255,255,255,0.1)', borderRadius: '6px', color: 'var(--text-main)', padding: '5px 10px', cursor: 'pointer', fontSize: '0.8rem' }}> Close</button>
       </div>
@@ -502,7 +504,7 @@ export default function MonitorPage() {
                 <span style={{ background: 'linear-gradient(to right, #818CF8, #62A4B0, #10B981)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent' }}>Monitor</span>
               </h1>
               <p style={{ color: 'var(--text-muted)', fontSize: '0.85rem', maxWidth: '540px', lineHeight: 1.6 }}>
-                Analyses <span style={{ color: '#A78BFA' }}>historical patterns</span>, <span style={{ color: '#62A4B0' }}>current state</span>, and <span style={{ color: '#10B981' }}>future projections</span> — with your custom officer-defined thresholds.
+                Analyses <span style={{ color: '#A78BFA' }}>historical patterns</span>, <span style={{ color: '#62A4B0' }}>current state</span>, and <span style={{ color: '#10B981' }}>future projections</span> - with your custom officer-defined thresholds.
               </p>
             </div>
             <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexShrink: 0 }}>
@@ -597,7 +599,7 @@ export default function MonitorPage() {
           {loading ? (
             <div style={{ textAlign: 'center', padding: '60px 0', color: 'var(--text-muted)' }}>
               <div style={{ fontSize: '2.5rem', animation: 'spin 1.5s linear infinite', display: 'inline-block', marginBottom: '14px' }}>⟳</div>
-              <p style={{ fontSize: '0.88rem' }}>Running temporal AI scan — past, present & future…</p>
+              <p style={{ fontSize: '0.88rem' }}>Running temporal AI scan - past, present & future…</p>
             </div>
           ) : (
             <>
@@ -616,7 +618,7 @@ export default function MonitorPage() {
                 </div>
               )}
 
-              {/* FUTURE tab — forecast cards */}
+              {/* FUTURE tab - forecast cards */}
               {activeTab === 'FUTURE' && (
                 <div>
                   <h2 className="section-title" style={{ fontSize: '0.9rem', marginBottom: '20px' }}> Predictive Forecasts</h2>
@@ -632,7 +634,7 @@ export default function MonitorPage() {
                 </div>
               )}
 
-              {/* PAST tab — historical table + alerts */}
+              {/* PAST tab - historical table + alerts */}
               {activeTab === 'PAST' && (
                 <div>
                   <h2 className="section-title" style={{ fontSize: '0.9rem', marginBottom: '20px' }}> Year-by-Year Performance</h2>
@@ -664,7 +666,7 @@ export default function MonitorPage() {
 
         {/* ── Scope disclosure ── */}
         <section style={{ marginTop: '48px', padding: '20px 24px', background: 'rgba(79,70,229,0.04)', border: '1px solid rgba(79,70,229,0.10)', borderRadius: '12px' }}>
-          <h3 style={{ fontSize: '0.72rem', fontWeight: 700, color: '#818CF8', marginBottom: '12px', textTransform: 'uppercase', letterSpacing: '0.6px' }}> Temporal AI Monitor — Active Checks</h3>
+          <h3 style={{ fontSize: '0.72rem', fontWeight: 700, color: '#818CF8', marginBottom: '12px', textTransform: 'uppercase', letterSpacing: '0.6px' }}> Temporal AI Monitor - Active Checks</h3>
           <div className="grid-2" style={{ gap: '16px', fontSize: '0.75rem', color: 'var(--text-muted)', lineHeight: 1.7 }}>
             <div>
               <strong style={{ color: '#A78BFA' }}> Past (Historical):</strong>

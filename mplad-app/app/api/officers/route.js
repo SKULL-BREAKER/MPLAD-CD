@@ -5,7 +5,7 @@ import { verifyRequest } from '../../../lib/auth';
 
 export const dynamic = 'force-dynamic';
 
-// GET /api/officers — get current officer profile (requires JWT)
+// GET /api/officers - get current officer profile (requires JWT)
 export async function GET(request) {
   const payload = await verifyRequest(request);
   if (!payload) {
@@ -25,7 +25,7 @@ export async function GET(request) {
 }
 
 /**
- * POST /api/officers — create officer account
+ * POST /api/officers - create officer account
  * REQUIRES a valid existing officer JWT (admin-level officer only).
  * Removes the open unauthenticated creation endpoint.
  */
@@ -37,7 +37,7 @@ export async function POST(request) {
 
   // Only ADMIN-role officers can create other officers
   if (payload.role !== 'ADMIN') {
-    return NextResponse.json({ error: 'Forbidden — admin role required' }, { status: 403 });
+    return NextResponse.json({ error: 'Forbidden - admin role required' }, { status: 403 });
   }
 
   try {
@@ -48,7 +48,7 @@ export async function POST(request) {
       return NextResponse.json({ error: 'All fields required: username, password, display_name, constituency_id' }, { status: 400 });
     }
 
-    // Password strength check — minimum 8 chars
+    // Password strength check - minimum 8 chars
     if (password.length < 8) {
       return NextResponse.json({ error: 'Password must be at least 8 characters' }, { status: 400 });
     }

@@ -19,13 +19,13 @@ import Link from 'next/link';
 // Helpers
 // ─────────────────────────────────────────────────────────────────────────────
 function fmt(n) {
-  if (!n && n !== 0) return '—';
+  if (!n && n !== 0) return '-';
   if (n >= 10_000_000) return `₹${(n / 10_000_000).toFixed(2)} Cr`;
   if (n >= 100_000)    return `₹${(n / 100_000).toFixed(1)} L`;
   return `₹${Math.round(n).toLocaleString('en-IN')}`;
 }
 function pct(n) {
-  if (n === null || n === undefined) return '—';
+  if (n === null || n === undefined) return '-';
   return `${n >= 0 ? '+' : ''}${n.toFixed(1)}%`;
 }
 
@@ -355,17 +355,17 @@ export default function CostJustificationPage({ params }) {
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))', gap: 12, marginBottom: 8 }}>
           <div style={{ background: 'rgba(0,0,0,0.2)', borderRadius: 8, padding: '10px 14px' }}>
             <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)', fontWeight: 600, marginBottom: 4 }}>CATEGORY</div>
-            <div style={{ fontWeight: 700, textTransform: 'capitalize' }}>{spec?.category || '—'}</div>
+            <div style={{ fontWeight: 700, textTransform: 'capitalize' }}>{spec?.category || '-'}</div>
           </div>
           <div style={{ background: 'rgba(0,0,0,0.2)', borderRadius: 8, padding: '10px 14px' }}>
             <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)', fontWeight: 600, marginBottom: 4 }}>SOURCE</div>
             <div style={{ fontWeight: 700, color: spec?.source === 'officer_confirmed' ? '#10B981' : spec?.source === 'provided' ? '#62A4B0' : '#C48F37' }}>
-              {spec?.source || '—'}
+              {spec?.source || '-'}
             </div>
           </div>
           <div style={{ background: 'rgba(0,0,0,0.2)', borderRadius: 8, padding: '10px 14px' }}>
             <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)', fontWeight: 600, marginBottom: 4 }}>CONFIDENCE</div>
-            <div style={{ fontWeight: 700 }}>{spec?.confidence != null ? `${(spec.confidence * 100).toFixed(0)}%` : '—'}</div>
+            <div style={{ fontWeight: 700 }}>{spec?.confidence != null ? `${(spec.confidence * 100).toFixed(0)}%` : '-'}</div>
           </div>
           {spec?.specJson && Object.entries(spec.specJson).filter(([k]) => !k.startsWith('_')).map(([k, v]) => (
             <div key={k} style={{ background: 'rgba(0,0,0,0.2)', borderRadius: 8, padding: '10px 14px' }}>
@@ -396,7 +396,7 @@ export default function CostJustificationPage({ params }) {
             </div>
             <div style={{ marginBottom: 12 }}>
               <label style={{ fontSize: '0.8rem', color: 'var(--text-muted)', display: 'block', marginBottom: 4 }}>
-                Spec Variables (JSON — e.g. <code style={{ color: '#62A4B0' }}>{'{'}span_m: 15, width_m: 4.5{'}'}</code>)
+                Spec Variables (JSON - e.g. <code style={{ color: '#62A4B0' }}>{'{'}span_m: 15, width_m: 4.5{'}'}</code>)
               </label>
               <textarea
                 rows={3}
@@ -434,7 +434,7 @@ export default function CostJustificationPage({ params }) {
           { label: 'Norm Expected', value: fmt(data?.estimates?.norm?.expected_cost), color: '#62A4B0' },
           { label: 'Peer Median',   value: fmt(data?.estimates?.peer?.median), color: '#8B5CF6' },
           { label: 'ML Prediction', value: data?.estimates?.ml?.available ? fmt(data?.estimates?.ml?.prediction) : 'Not available', color: '#C48F37' },
-          { label: 'Unexplained Gap', value: data?.verdict?.gap_norm != null ? pct(data.verdict.gap_norm) : '—', color: verdict?.verdict === 'VERIFIED_CLEAN' || verdict?.verdict === 'NOT_FLAGGED' ? '#10B981' : '#C55A5A' },
+          { label: 'Unexplained Gap', value: data?.verdict?.gap_norm != null ? pct(data.verdict.gap_norm) : '-', color: verdict?.verdict === 'VERIFIED_CLEAN' || verdict?.verdict === 'NOT_FLAGGED' ? '#10B981' : '#C55A5A' },
         ].map(s => (
           <div key={s.label} className="stat-card">
             <div className="stat-label">{s.label}</div>
@@ -486,7 +486,7 @@ export default function CostJustificationPage({ params }) {
               <div style={{ textAlign: 'center', padding: 40, color: 'var(--text-muted)' }}>
                 {data?.estimates?.norm?.error
                   ? ` ${data.estimates.norm.error}`
-                  : 'Norm estimate not available — confirm spec above first.'}
+                  : 'Norm estimate not available - confirm spec above first.'}
               </div>
             )}
           </div>
@@ -561,7 +561,7 @@ export default function CostJustificationPage({ params }) {
                 </table>
               </div>
             ) : (
-              <div style={{ textAlign: 'center', padding: 40, color: 'var(--text-muted)' }}>No BoQ items — confirm spec above to generate estimate.</div>
+              <div style={{ textAlign: 'center', padding: 40, color: 'var(--text-muted)' }}>No BoQ items - confirm spec above to generate estimate.</div>
             )}
           </div>
         )}
@@ -623,14 +623,14 @@ export default function CostJustificationPage({ params }) {
               {[
                 { label: 'C3 Norm (Deterministic)', value: data?.estimates?.norm?.expected_cost, color: '#62A4B0', note: 'SSR/DSR rates + WPI adjustment. PRIMARY estimator.' },
                 { label: 'Peer Median (n peers)', value: data?.estimates?.peer?.median, color: '#8B5CF6',
-                  note: `${data?.estimates?.peer?.n || 0} comparable works, same type ±1yr. z=${data?.estimates?.peer?.z_score ?? '—'}` },
+                  note: `${data?.estimates?.peer?.n || 0} comparable works, same type ±1yr. z=${data?.estimates?.peer?.z_score ?? '-'}` },
                 { label: 'C4 ML (Corroborator)', value: data?.estimates?.ml?.prediction, color: '#C48F37',
                   note: data?.estimates?.ml?.available ? `MAPE: ${data.estimates.ml.mape ? (data.estimates.ml.mape * 100).toFixed(1) + '%' : 'N/A'} · ${data.estimates.ml.note}` : 'Model not loaded. Run mplad_ai/train2.js' },
                 { label: 'Sanctioned Amount', value: data?.sanctioned_amount, color: '#C55A5A', note: 'Actual amount sanctioned per record.' },
               ].map(s => (
                 <div key={s.label} style={{ background: 'rgba(0,0,0,0.2)', borderRadius: 10, padding: '12px 14px', borderLeft: `3px solid ${s.color}` }}>
                   <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)', fontWeight: 600, marginBottom: 6 }}>{s.label}</div>
-                  <div style={{ fontWeight: 800, color: s.color, fontSize: '1.1rem', marginBottom: 4 }}>{s.value != null ? fmt(s.value) : '—'}</div>
+                  <div style={{ fontWeight: 800, color: s.color, fontSize: '1.1rem', marginBottom: 4 }}>{s.value != null ? fmt(s.value) : '-'}</div>
                   <div style={{ fontSize: '0.72rem', color: '#475569', lineHeight: 1.4 }}>{s.note}</div>
                 </div>
               ))}
@@ -711,7 +711,7 @@ export default function CostJustificationPage({ params }) {
       {/* Footer note */}
       <div style={{ marginTop: 20, fontSize: '0.75rem', color: '#334155', display: 'flex', gap: 24, flexWrap: 'wrap' }}>
         <span> Source: CPWD DSR 2021 + WPI series (MoCI) + State Wage Notifications</span>
-        <span> V3 Deterministic — no flag raised by ML alone</span>
+        <span> V3 Deterministic - no flag raised by ML alone</span>
         <span> BoQ ratios require civil-background teammate verification before production</span>
       </div>
     </main>

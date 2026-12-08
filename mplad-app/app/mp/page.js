@@ -1,4 +1,5 @@
 import db from '../../lib/db';
+import { LocationIcon, LockIcon } from '../components/Icons';
 import { getEntitlementBalance, getSCSTUtilisation } from '../../lib/modules/entitlement';
 import { structureProposal } from '../../lib/modules/proposal';
 import { revalidatePath } from 'next/cache';
@@ -22,7 +23,7 @@ const PRIORITY_SECTORS = [
   'Other',
 ];
 
-// Canonical locality options — SC/ST-prefixed localities trigger earmarking tracking
+// Canonical locality options - SC/ST-prefixed localities trigger earmarking tracking
 const LOCALITY_OPTIONS = [
   { value: 'GENERAL-001', label: 'General Area' },
   { value: 'SC-WARD-001', label: 'SC Community Area (SC earmarking)' },
@@ -59,7 +60,7 @@ import LogoutButton from '../components/LogoutButton';
 // ── Sector colour map ─────────────────────────────────────────────────────────
 const SECTOR_COLORS = {
   'Drinking Water': '#0EA5E9', 'Education': '#8B5CF6', 'Electricity': '#C48F37',
-  'Non-Conventional Energy': '#10B981', 'Healthcare & Sanitation': '#C55A5A',
+  'Non-Conventional Energy': '#15803D', 'Healthcare & Sanitation': '#C55A5A',
   'Irrigation': '#14B8A6', 'Railways/Roads/Bridges': '#6B7280', 'Sports': '#D97746',
   'Agriculture': '#84CC16', 'Self-Help Group': '#EC4899', 'Urban Development': '#62A4B0',
   'Other': '#94A3B8',
@@ -106,8 +107,8 @@ export default async function MPView() {
               Member: {session.user.name} · {districtId ? `Region: ${districtId}` : 'All Regions'} · Year: {year_val}
             </div>
             {districtId && (
-              <div style={{ fontSize: '0.75rem', background: 'rgba(16,185,129,0.1)', color: '#10B981', border: '1px solid rgba(16,185,129,0.3)', borderRadius: 8, padding: '4px 10px', marginTop: 6, display: 'inline-block' }}>
-                📍 Viewing data for district: {districtId}
+              <div style={{ fontSize: '0.75rem', background: 'rgba(21,128,61,0.1)', color: '#10B981', border: '1px solid rgba(21,128,61,0.25)', borderRadius: 8, padding: '4px 10px', marginTop: 6, display: 'inline-block' }}>
+                <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}><LocationIcon size={14} color="#15803D" /> Viewing data for district: {districtId}</span>
               </div>
             )}
           </div>
@@ -250,7 +251,7 @@ export default async function MPView() {
             </div>
           </div>
           <div>
-            <label className="label">Requested Amount (₹) * — Minimum ₹1,00,000</label>
+            <label className="label">Requested Amount (₹) * - Minimum ₹1,00,000</label>
             <input
               name="amount"
               type="number"
@@ -265,7 +266,7 @@ export default async function MPView() {
              AI eligibility and duplication checks will run at the Authority scrutiny stage.
           </div>
           <div className="alert alert-ok" style={{ fontSize: '0.8rem', marginBottom: '16px' }}>
-             <strong>🔒 Strict Confidentiality:</strong> Your proposals remain securely hidden from the Public Portal until formally sanctioned by the District Authority, preventing external misuse or lobbying.
+             <strong style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}><LockIcon size={14} color="var(--success)" /> Strict Confidentiality:</strong> Your proposals remain securely hidden from the Public Portal until formally sanctioned by the District Authority, preventing external misuse or lobbying.
           </div>
           <button type="submit" className="btn">Submit Proposal →</button>
         </form>

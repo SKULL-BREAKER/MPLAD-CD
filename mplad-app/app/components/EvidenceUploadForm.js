@@ -1,4 +1,5 @@
 'use client';
+import { CheckIcon } from './Icons';
 
 import { useState, useRef } from 'react';
 import exifr from 'exifr';
@@ -191,8 +192,8 @@ export default function EvidenceUploadForm({ workId, authority, action }) {
           {geoLocating ? (
              <span style={{ fontSize: '0.75rem', color: '#9CA3AF' }}>Detecting location...</span>
           ) : coords ? (
-            <span style={{ fontSize: '0.75rem', color: '#10B981', fontWeight: 'bold' }}>
-              ✓ Location Verified
+            <span style={{ fontSize: '0.75rem', color: '#15803D', fontWeight: 'bold', display: 'inline-flex', alignItems: 'center', gap: 4 }}>
+              Location Verified
             </span>
           ) : (
              <span style={{ fontSize: '0.75rem', color: '#C55A5A' }}>

@@ -7,7 +7,7 @@ export const dynamic = 'force-dynamic';
 const MAX_B64 = 5 * 1024 * 1024; // 5 MB
 const validId = (id) => id && /^[A-Za-z0-9_-]{1,50}$/.test(id);
 
-// POST /api/public/photos — upload evidence photo (field officer or public)
+// POST /api/public/photos - upload evidence photo (field officer or public)
 export async function POST(request) {
   try {
     const ip = request.headers.get('x-forwarded-for')?.split(',')[0]?.trim() || 'unknown';
@@ -72,7 +72,7 @@ export async function GET(request) {
       orderBy: { created_at: 'desc' },
       take: 20,
       select: { id: true, submitted_by: true, caption: true, created_at: true },
-      // Note: media_data intentionally excluded from listing — use /api/public/photos/[id] for full data
+      // Note: media_data intentionally excluded from listing - use /api/public/photos/[id] for full data
     });
 
     return NextResponse.json({ photos });

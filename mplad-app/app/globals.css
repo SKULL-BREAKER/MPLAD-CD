@@ -11,7 +11,7 @@
   --text-muted: #5E7065;
   --accent: #2A3A31;
   --danger: #C55A5A;
-  --success: #10B981;
+  --success: #15803D;
   --warning: #C48F37;
   --border-color: rgba(42, 58, 49, 0.1);
   --glass-bg: #FDFBF7;
@@ -21,7 +21,7 @@
   --sector-water: #0EA5E9;
   --sector-education: #8B5CF6;
   --sector-electricity: #C48F37;
-  --sector-energy: #10B981;
+  --sector-energy: #15803D;
   --sector-health: #C55A5A;
   --sector-irrigation: #14B8A6;
   --sector-roads: #6B7280;
@@ -185,8 +185,8 @@ img { max-width: 100%; }
 }
 
 .pulse-success {
-  background: #10B981;
-  box-shadow: 0 0 6px #10B981;
+  background: #15803D;
+  box-shadow: 0 0 6px rgba(21, 128, 61, 0.5);
 }
 
 .pulse-danger {
@@ -255,51 +255,39 @@ img { max-width: 100%; }
   display: none;
 }
 
-/* ── GLASS CARD (Claymorphism) ─────────────────────────────────────────────────────────────── */
+/* ── INSTITUTIONAL CARD (Clean & Structured) ── */
 .glass-card {
   background: var(--surface-2);
-  border-radius: 28px;
-  padding: 32px;
-  box-shadow: 
-    16px 16px 32px rgba(42, 58, 49, 0.1),
-    inset 4px 4px 12px rgba(255, 255, 255, 0.8),
-    inset -4px -4px 12px rgba(42, 58, 49, 0.08);
-  transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.25s ease;
+  border-radius: 14px;
+  padding: 28px;
+  box-shadow: 0 4px 16px rgba(42, 58, 49, 0.06);
+  border: 1px solid var(--border-color);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
   position: relative;
   z-index: 1;
-  border: none;
 }
 
 .glass-card:hover {
-  transform: translateY(-6px);
-  box-shadow: 
-    20px 20px 40px rgba(42, 58, 49, 0.15),
-    inset 4px 4px 12px rgba(255, 255, 255, 0.9),
-    inset -4px -4px 12px rgba(42, 58, 49, 0.1);
+  transform: translateY(-2px);
+  box-shadow: 0 8px 24px rgba(42, 58, 49, 0.1);
 }
 
-/* ── STAT CARD (Claymorphism) ──────────────────────────────────────────────────────────────── */
+/* ── STAT CARD (Canonical Elevation) ── */
 .stat-card {
   background: var(--surface-2);
-  border-radius: 24px;
-  padding: 24px;
+  border-radius: 14px;
+  padding: 22px 24px;
   position: relative;
   overflow: hidden;
   z-index: 1;
-  box-shadow: 
-    10px 10px 20px rgba(42, 58, 49, 0.1),
-    inset 3px 3px 8px rgba(255, 255, 255, 0.8),
-    inset -3px -3px 8px rgba(42, 58, 49, 0.06);
-  transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.25s ease;
-  border: none;
+  border: 1px solid var(--border-color);
+  box-shadow: 0 4px 16px rgba(42, 58, 49, 0.06);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
 }
 
 .stat-card:hover {
-  transform: translateY(-4px);
-  box-shadow: 
-    14px 14px 28px rgba(42, 58, 49, 0.15),
-    inset 3px 3px 8px rgba(255, 255, 255, 0.9),
-    inset -3px -3px 8px rgba(42, 58, 49, 0.08);
+  transform: translateY(-2px);
+  box-shadow: 0 8px 24px rgba(42, 58, 49, 0.1);
 }
 
 .stat-card::before {
@@ -307,7 +295,7 @@ img { max-width: 100%; }
   position: absolute;
   top: 0; left: 0; right: 0;
   height: 3px;
-  background: linear-gradient(to right, var(--accent), var(--primary));
+  background: #D4AF37;
 }
 
 .stat-card .stat-value {
@@ -389,59 +377,70 @@ img { max-width: 100%; }
   font-weight: 700;
 }
 
-/* ── BUTTONS (Claymorphism) ─────────────────────────────────────────────────────────────────── */
+/* ── BUTTONS (Institutional Aesthetics) ── */
 .btn {
-  background: var(--primary);
-  color: var(--surface-2);
-  border: none;
-  padding: 14px 28px;
-  border-radius: 16px;
-  font-weight: 700;
-  font-size: 0.95rem;
-  box-shadow: 
-    6px 6px 12px rgba(42, 58, 49, 0.2),
-    inset 2px 2px 6px rgba(255, 255, 255, 0.4),
-    inset -3px -3px 6px rgba(0, 0, 0, 0.15);
-  transition: all 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
-  letter-spacing: 0.3px;
+  background: #1E2D24;
+  color: #FDFBF7;
+  border: 1px solid rgba(212, 175, 55, 0.3);
+  padding: 12px 24px;
+  border-radius: 10px;
+  font-weight: 600;
+  font-size: 0.92rem;
+  box-shadow: 0 2px 8px rgba(42, 58, 49, 0.12);
+  transition: background 0.2s ease, transform 0.15s ease, box-shadow 0.2s ease;
+  letter-spacing: 0.2px;
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 8px;
 }
 
 .btn:hover {
-  background: var(--primary-hover);
-  box-shadow: 
-    8px 8px 16px rgba(42, 58, 49, 0.25),
-    inset 2px 2px 6px rgba(255, 255, 255, 0.5),
-    inset -3px -3px 6px rgba(0, 0, 0, 0.2);
-  transform: translateY(-3px);
+  background: #2A3A31;
+  color: #D4AF37;
+  box-shadow: 0 4px 14px rgba(42, 58, 49, 0.18);
+  transform: translateY(-1px);
 }
 
 .btn:active { 
-  transform: scale(0.95) translateY(2px); 
-  box-shadow: 
-    inset 4px 4px 10px rgba(0, 0, 0, 0.2),
-    inset -2px -2px 5px rgba(255, 255, 255, 0.2);
+  transform: translateY(1px); 
+  box-shadow: 0 1px 4px rgba(42, 58, 49, 0.12);
 }
-.btn:disabled { opacity: 0.4; cursor: not-allowed; box-shadow: none; transform: none; }
+.btn:disabled { opacity: 0.5; cursor: not-allowed; box-shadow: none; transform: none; }
+
+.btn-primary {
+  background: #D4AF37;
+  color: #1E2D24;
+  font-weight: 700;
+  border: 1px solid #C49B2A;
+}
+.btn-primary:hover {
+  background: #C49B2A;
+  color: #1E2D24;
+}
 
 .btn-sm { padding: 6px 14px; font-size: 0.8rem; border-radius: 6px; }
 
 .btn-success {
-  background: var(--success);
+  background: #15803D;
+  color: #FFFFFF;
+  border: 1px solid #166534;
 }
 .btn-success:hover {
-  background: #059669;
-  box-shadow: 0 4px 20px rgba(16,185,129,0.35);
+  background: #166534;
+  color: #FFFFFF;
+  box-shadow: 0 4px 14px rgba(21, 128, 61, 0.25);
 }
 
 .btn-danger {
-  background: var(--danger);
+  background: #B91C1C;
+  color: #FFFFFF;
+  border: 1px solid #991B1B;
 }
 .btn-danger:hover {
-  background: #DC2626;
-  box-shadow: 0 4px 20px rgba(239,68,68,0.35);
+  background: #991B1B;
+  color: #FFFFFF;
+  box-shadow: 0 4px 14px rgba(185, 28, 28, 0.25);
 }
 
 .btn-ghost {
@@ -450,7 +449,7 @@ img { max-width: 100%; }
   color: var(--text-muted);
 }
 .btn-ghost:hover {
-  background: rgba(255,255,255,0.05);
+  background: rgba(42, 58, 49, 0.05);
   color: var(--text-main);
   box-shadow: none;
 }
@@ -491,21 +490,19 @@ img { max-width: 100%; }
   gap: 20px;
 }
 
-/* ── FORM ELEMENTS ───────────────────────────────────────────────────────────── */
+/* ── FORM ELEMENTS ── */
 .input-field, .select-field, .textarea-field {
   width: 100%;
   padding: 11px 16px;
-  background: var(--surface-2);
-  border: none;
-  border-radius: 12px;
+  background: #FFFFFF;
+  border: 1px solid var(--border-color);
+  border-radius: 10px;
   color: var(--text-main);
   margin-top: 6px;
   font-size: 0.9rem;
   font-family: 'Inter', sans-serif;
-  box-shadow: 
-    inset 4px 4px 8px rgba(42, 58, 49, 0.1),
-    inset -4px -4px 8px rgba(255, 255, 255, 0.9);
-  transition: box-shadow 0.2s;
+  box-shadow: 0 1px 3px rgba(42, 58, 49, 0.04);
+  transition: border-color 0.2s, box-shadow 0.2s;
 }
 
 .textarea-field {
@@ -516,13 +513,11 @@ img { max-width: 100%; }
 
 .input-field:focus, .select-field:focus, .textarea-field:focus {
   outline: none;
-  box-shadow: 
-    inset 4px 4px 8px rgba(42, 58, 49, 0.15),
-    inset -4px -4px 8px rgba(255, 255, 255, 0.9),
-    0 0 0 3px rgba(212, 175, 55, 0.3);
+  border-color: #D4AF37;
+  box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.2);
 }
 
-.select-field option { background: var(--surface-2); color: var(--text-main); }
+.select-field option { background: #FFFFFF; color: var(--text-main); }
 
 .label {
   font-size: 0.78rem;
@@ -559,12 +554,12 @@ img { max-width: 100%; }
   letter-spacing: 0.5px;
 }
 
-.tag.sanctioned  { background: rgba(16,185,129,0.15); color: var(--success); border: 1px solid rgba(16,185,129,0.25); }
+.tag.sanctioned  { background: rgba(21,128,61,0.12); color: #15803D; border: 1px solid rgba(21,128,61,0.25); }
 .tag.proposed    { background: rgba(56,189,248,0.15); color: var(--accent);  border: 1px solid rgba(56,189,248,0.25); }
 .tag.rejected    { background: rgba(239,68,68,0.15);  color: var(--danger);  border: 1px solid rgba(239,68,68,0.25); }
 .tag.executing   { background: rgba(245,158,11,0.15); color: var(--warning); border: 1px solid rgba(245,158,11,0.25); }
 .tag.completed   { background: rgba(79,70,229,0.15);  color: #818CF8;        border: 1px solid rgba(79,70,229,0.25); }
-.tag.utilised    { background: rgba(16,185,129,0.2);  color: #6EE7B7;        border: 1px solid rgba(16,185,129,0.3); }
+.tag.utilised    { background: rgba(21,128,61,0.15);  color: #15803D; border: 1px solid rgba(21,128,61,0.28); }
 
 /* ── SECTION HEADERS ─────────────────────────────────────────────────────────── */
 .section-title {
@@ -594,21 +589,19 @@ img { max-width: 100%; }
 .alert-error { background: rgba(239,68,68,0.1);   border-left: 3px solid var(--danger);  color: var(--danger); }
 .alert-ok    { background: rgba(16,185,129,0.1);  border-left: 3px solid var(--success); color: var(--success); }
 
-/* ── TABLE ───────────────────────────────────────────────────────────────────── */
+/* ── TABLE (Structured & High Legibility) ── */
 .data-table { 
   width: 100%; 
   border-collapse: separate; 
   border-spacing: 0;
   font-size: 0.875rem; 
   background: var(--surface-2);
-  border-radius: 24px;
-  box-shadow: 
-    16px 16px 32px rgba(42, 58, 49, 0.1),
-    inset 4px 4px 12px rgba(255, 255, 255, 0.8),
-    inset -4px -4px 12px rgba(42, 58, 49, 0.08);
+  border-radius: 14px;
+  border: 1px solid var(--border-color);
+  box-shadow: 0 4px 16px rgba(42, 58, 49, 0.06);
 }
 .data-table th { 
-  padding: 16px 20px; 
+  padding: 14px 18px; 
   text-align: left; 
   font-size: 0.75rem; 
   text-transform: uppercase; 
@@ -617,11 +610,11 @@ img { max-width: 100%; }
   border-bottom: 2px solid var(--border-color); 
   font-weight: 700; 
 }
-.data-table th:first-child { border-top-left-radius: 24px; }
-.data-table th:last-child { border-top-right-radius: 24px; }
+.data-table th:first-child { border-top-left-radius: 14px; }
+.data-table th:last-child { border-top-right-radius: 14px; }
 
 .data-table td { 
-  padding: 14px 20px; 
+  padding: 12px 18px; 
   border-bottom: 1px solid var(--border-color); 
   vertical-align: middle; 
 }
@@ -631,8 +624,8 @@ img { max-width: 100%; }
 .data-table tbody tr:last-child td { 
   border-bottom: none; 
 }
-.data-table tbody tr:last-child td:first-child { border-bottom-left-radius: 24px; }
-.data-table tbody tr:last-child td:last-child { border-bottom-right-radius: 24px; }
+.data-table tbody tr:last-child td:first-child { border-bottom-left-radius: 14px; }
+.data-table tbody tr:last-child td:last-child { border-bottom-right-radius: 14px; }
 
 /* ── SPINNER ─────────────────────────────────────────────────────────────────── */
 .spinner {
@@ -670,17 +663,14 @@ img { max-width: 100%; }
   border-radius: 8px;
 }
 
-/* ── COMMUNITY CARD (for public comments / photos) ───────────────────────────── */
+/* ── COMMUNITY CARD (for public comments / photos) ── */
 .community-card {
   background: var(--surface-2);
-  border: none;
-  border-radius: 16px;
+  border: 1px solid var(--border-color);
+  border-radius: 12px;
   padding: 16px;
   margin-bottom: 12px;
-  box-shadow: 
-    6px 6px 16px rgba(42, 58, 49, 0.08),
-    inset 2px 2px 6px rgba(255, 255, 255, 0.8),
-    inset -2px -2px 6px rgba(42, 58, 49, 0.05);
+  box-shadow: 0 2px 8px rgba(42, 58, 49, 0.05);
 }
 
 .community-card:last-child { margin-bottom: 0; }
@@ -710,7 +700,7 @@ img { max-width: 100%; }
   object-fit: cover;
   border-radius: 8px;
   margin-bottom: 8px;
-  border: 1px solid var(--glass-border);
+  border: 1px solid var(--border-color);
 }
 
 /* ── CONNECTIVITY BADGE ──────────────────────────────────────────────────────── */
@@ -803,18 +793,16 @@ img { max-width: 100%; }
   .main-content { padding: 12px; }
 }
 
-/* ── Claymorphism Form Elements ─────────────────────────────────────────────── */
+/* ── Structured Form Elements ── */
 .clay-input {
-  background: var(--surface-2);
-  border: none;
-  border-radius: 16px;
-  padding: 12px 20px;
+  background: #FFFFFF;
+  border: 1px solid var(--border-color);
+  border-radius: 10px;
+  padding: 11px 16px;
   color: var(--text-main);
   font-family: inherit;
   font-weight: 500;
-  box-shadow: 
-    inset 4px 4px 8px rgba(42, 58, 49, 0.08),
-    inset -4px -4px 8px rgba(255, 255, 255, 0.9);
+  box-shadow: 0 1px 3px rgba(42, 58, 49, 0.04);
   transition: all 0.2s ease;
   outline: none;
 }
@@ -823,42 +811,33 @@ img { max-width: 100%; }
   opacity: 0.7;
 }
 .clay-input:focus {
-  box-shadow: 
-    inset 6px 6px 12px rgba(42, 58, 49, 0.12),
-    inset -6px -6px 12px rgba(255, 255, 255, 1);
+  border-color: #D4AF37;
+  box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.2);
 }
 
 .clay-btn {
-  background: var(--surface-2);
-  color: var(--primary-hover);
-  border: none;
-  border-radius: 16px;
-  padding: 12px 24px;
-  font-weight: 700;
+  background: #1E2D24;
+  color: #FDFBF7;
+  border: 1px solid rgba(212, 175, 55, 0.3);
+  border-radius: 10px;
+  padding: 11px 20px;
+  font-weight: 600;
   cursor: pointer;
-  box-shadow: 
-    6px 6px 12px rgba(42, 58, 49, 0.1),
-    -6px -6px 12px rgba(255, 255, 255, 0.9),
-    inset 2px 2px 4px rgba(255, 255, 255, 0.8),
-    inset -2px -2px 4px rgba(42, 58, 49, 0.05);
-  transition: all 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+  box-shadow: 0 2px 8px rgba(42, 58, 49, 0.12);
+  transition: all 0.2s ease;
   display: flex;
   align-items: center;
   justify-content: center;
+  gap: 8px;
 }
 .clay-btn:hover {
-  transform: translateY(-2px);
-  box-shadow: 
-    8px 8px 16px rgba(42, 58, 49, 0.12),
-    -8px -8px 16px rgba(255, 255, 255, 1),
-    inset 2px 2px 4px rgba(255, 255, 255, 0.8),
-    inset -2px -2px 4px rgba(42, 58, 49, 0.05);
+  transform: translateY(-1px);
+  background: #2A3A31;
+  color: #D4AF37;
+  box-shadow: 0 4px 14px rgba(42, 58, 49, 0.18);
 }
 .clay-btn:active {
-  transform: scale(0.97) translateY(1px);
-  box-shadow: 
-    inset 4px 4px 8px rgba(42, 58, 49, 0.1),
-    inset -4px -4px 8px rgba(255, 255, 255, 0.8);
+  transform: translateY(1px);
 }
 .clay-btn:disabled {
   opacity: 0.5;
@@ -867,9 +846,9 @@ img { max-width: 100%; }
   box-shadow: none;
 }
 
-.clay-btn-primary { color: #3B82F6; }
-.clay-btn-success { color: #10B981; }
-.clay-btn-danger { color: #C55A5A; }
+.clay-btn-primary { background: #D4AF37; color: #1E2D24; border-color: #C49B2A; }
+.clay-btn-success { background: #15803D; color: #FFFFFF; }
+.clay-btn-danger  { background: #B91C1C; color: #FFFFFF; }
 
 /* LUDO CHATBOT */
 .chatbot-window {

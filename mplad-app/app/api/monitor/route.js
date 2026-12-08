@@ -4,14 +4,14 @@ import { runMonitorScan, DEFAULT_THRESHOLDS } from '../../../lib/modules/monitor
 /**
  * GET /api/monitor
  * Optional query params (all officer-overridable):
- *   minSanctionAmount      — custom minimum proposal amount floor
- *   fundBalanceWarnPct     — 0–1 fraction
- *   fundBalanceCriticalPct — 0–1 fraction
+ *   minSanctionAmount      - custom minimum proposal amount floor
+ *   fundBalanceWarnPct     - 0–1 fraction
+ *   fundBalanceCriticalPct - 0–1 fraction
  *   stalledExecutionDays
  *   unstartedSanctionDays
- *   lowUtilisationPct      — 0–1 fraction
- *   expenditureGapPct      — 0–1 fraction
- *   highRejectionRatePct   — 0–1 fraction
+ *   lowUtilisationPct      - 0–1 fraction
+ *   expenditureGapPct      - 0–1 fraction
+ *   highRejectionRatePct   - 0–1 fraction
  *   minWorksForTrend
  *
  * Returns { alerts, summary, insights, daysLeft, thresholdsUsed }

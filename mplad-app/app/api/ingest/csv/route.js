@@ -12,13 +12,13 @@ export const maxDuration = 60;
  * Body: multipart form with file field
  */
 export async function POST(request) {
-  // Require valid JWT — no plaintext token fallback
+  // Require valid JWT - no plaintext token fallback
   const payload = await verifyRequest(request);
   if (!payload) {
-    return NextResponse.json({ ok: false, error: 'Unauthorized — officer login required' }, { status: 401 });
+    return NextResponse.json({ ok: false, error: 'Unauthorized - officer login required' }, { status: 401 });
   }
   if (payload.role !== 'ADMIN') {
-    return NextResponse.json({ ok: false, error: 'Forbidden — admin role required for data ingestion' }, { status: 403 });
+    return NextResponse.json({ ok: false, error: 'Forbidden - admin role required for data ingestion' }, { status: 403 });
   }
 
   try {

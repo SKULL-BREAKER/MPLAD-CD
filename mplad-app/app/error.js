@@ -1,4 +1,5 @@
 'use client';
+import { AlertIcon } from './components/Icons';
 import { useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 
@@ -49,7 +50,7 @@ export default function Error({ error, reset }) {
         borderRadius: '24px', boxShadow: '0 20px 40px rgba(0,0,0,0.1)',
         maxWidth: '500px', width: '100%'
       }}>
-        <div style={{ fontSize: '48px', marginBottom: '20px' }}>⚠️</div>
+        <div style={{ marginBottom: '20px', display: 'flex', justifyContent: 'center' }}><AlertIcon size={48} color="#B91C1C" /></div>
         <h2 style={{ color: 'var(--danger, #EF4444)', marginBottom: '16px', fontSize: '1.5rem', fontWeight: 800 }}>
           System Error Encountered
         </h2>
@@ -59,7 +60,7 @@ export default function Error({ error, reset }) {
         <button
           onClick={() => reset()}
           style={{
-            background: 'var(--primary, #10B981)', color: 'white',
+            background: '#1E2D24', color: '#D4AF37', border: '1px solid #D4AF37',
             border: 'none', padding: '12px 24px', borderRadius: '12px',
             fontSize: '1rem', fontWeight: 700, cursor: 'pointer',
             transition: 'opacity 0.2s'

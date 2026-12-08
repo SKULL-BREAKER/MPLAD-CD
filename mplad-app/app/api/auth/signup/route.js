@@ -4,10 +4,14 @@ import db from '../../../../lib/db';
 
 export async function POST(req) {
   try {
-    const { name, email, password, role } = await req.json();
+    const { name, email, password, role, district_id } = await req.json();
 
     if (!name || !email || !password) {
-      return NextResponse.json({ error: 'Name, email, and password are required' }, { status: 400 });
+      return NextResponse.json({ error: 'Full name, official email address, and password are required.' }, { status: 400 });
+    }
+
+    if (password.length < 6) {
+      return NextResponse.json({ error: 'Password must comprise at least 6 characters.' }, { status: 400 });
     }
 
     const emailFormatted = email.toLowerCase().trim();
@@ -23,26 +27,36 @@ export async function POST(req) {
     const password_hash = await bcrypt.hash(password, 10);
     const userId = 'USR-' + Math.random().toString(36).substring(2, 10).toUpperCase();
     
-    let defaultDistrict = null;
-    if (role === 'OFFICER') {
-        defaultDistrict = 'D01';
-    } else if (role === 'MP') {
-        defaultDistrict = 'D01';
+    // Assign a valid constituency/district from the master database
+    let assignedDistrict = district_id ? district_id.trim().toUpperCase() : null;
+    if (!assignedDistrict) {
+      if (role === 'OFFICER' || role === 'MP') {
+        assignedDistrict = 'KAUSHAMBI'; // Default benchmark constituency with 2,584 real projects
+      }
     }
 
     const newUser = await db.user.create({
       data: {
         id: userId,
-        name,
+        name: name.trim(),
         email: emailFormatted,
         password_hash,
         role: role || 'OFFICER',
-        district_id: defaultDistrict,
+        district_id: assignedDistrict,
         created_at: new Date().toISOString(),
       },
     });
 
-    return NextResponse.json({ success: true, user: { id: newUser.id, email: newUser.email, name: newUser.name } });
+    return NextResponse.json({
+      success: true,
+      user: {
+        id: newUser.id,
+        email: newUser.email,
+        name: newUser.name,
+        role: newUser.role,
+        district_id: newUser.district_id,
+      },
+    });
   } catch (error) {
     console.error('Signup error:', error);
     return NextResponse.json({ error: `Server error: ${error?.message || error?.code || 'unknown'}` }, { status: 500 });

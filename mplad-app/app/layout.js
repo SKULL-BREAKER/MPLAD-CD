@@ -13,7 +13,7 @@ export const viewport = {
 };
 
 export const metadata = {
-  title: 'MPLADS Portal — Canonical Logic Architecture',
+  title: 'MPLADS Portal - Canonical Logic Architecture',
   description: 'MPLADS: Transparent, authority-separated management of constituency works, entitlements, proposals, geo-tagged evidence and immutable audit.',
 };
 

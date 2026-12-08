@@ -2,5 +2,16 @@ node_modules/
 .next/
 *.csv
 *.db
-!mplad-app/demo.db
+*.db-shm
+*.db-wal
 !mplad-app/data/app.db
+!mplad-app/demo.db.gz
+scratch_*.py
+scratch_*.js
+fix_*.js
+fix.js
+fix_metrics.js
+curl_results.txt
+gate_log.txt
+run[12].txt
+run_output.txt
