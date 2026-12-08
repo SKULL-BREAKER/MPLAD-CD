@@ -595,7 +595,7 @@ function classifyIntent(msg, context) {
   if (m.match(/\bd7\b|prohibited work|ineligibility|cost floor/)) return { type: 'detector_d7' };
   if (m.match(/\bd8\b|copy paste|network fraud|text redundancy/)) return { type: 'detector_d8' };
   if (m.match(/\bd9\b|engineering vitals|material.*vitals|cost_model/)) return { type: 'detector_d9' };
-  if (m.match(/training accuracy|model metrics|how smart is|deep intelligence|roc.?auc|mape|ludo ai.*train/)) return { type: 'model_metrics' };
+  if (m.match(/training accuracy|model metrics|how smart is|deep intelligence|roc.?auc|mape|(zudo|ludo)( ai)?.*train/)) return { type: 'model_metrics' };
   if (m.match(/satellite|sentinel-2|ndbi|ghost work/)) return { type: 'satellite_verification' };
   if (m.match(/how does the ai work|detection engine|ai monitor|algorithm|anomaly engine|explain.*detector/)) return { type: 'detectors_overview' };
 
@@ -647,7 +647,7 @@ function classifyIntent(msg, context) {
   if (m.match(/high risk|critical risk|flagged project|audit queue/)) return { type: 'high_risk_queue' };
   if (m.match(/alert|notification|compliance violation/)) return { type: 'alerts_queue' };
   if (m.match(/stat|overall summary|macro|total work|expenditure|how many works/)) return { type: 'scheme_stats' };
-  if (m.match(/who are you|introduce|identity|what is your role/)) return { type: 'identity' };
+  if (m.match(/who are you|introduce|identity|what is your role|what is your name|\bzudo\b/)) return { type: 'identity' };
   if (m.match(/^help$|what can you do|commands|options/)) return { type: 'help' };
 
   return { type: 'general_reasoning', query: msg };
@@ -1390,7 +1390,7 @@ Uncovers collusive contractor networks, synthetic estimate cloning, and coordina
   if (intent.type === 'detector_d9') {
     const summary = getDeepIntelligenceSummary();
     return {
-      reply: `### Detector D9: Smart Engineering, Materials & Vitals Engine (LUDO AI V5)
+      reply: `### Detector D9: Smart Engineering, Materials & Vitals Engine (ZUDO AI V5)
 
 #### Analytical Mandate:
 Detector D9 evaluates physical engineering feasibility, material tonnage, terrain complexity, and multi-year WPI economic shifts across **92,130 parametric work specifications** and **91,478 synthesized cost estimates** in the live repository.
@@ -1403,7 +1403,7 @@ Detector D9 evaluates physical engineering feasibility, material tonnage, terrai
       suggestions: [
         'Predict cost of a 2000m bridge vs 100m bridge',
         'Inspect Work #226015',
-        'View LUDO AI training metrics',
+        'View ZUDO AI training metrics',
         'View High Risk Queue',
       ],
     };
@@ -1412,7 +1412,7 @@ Detector D9 evaluates physical engineering feasibility, material tonnage, terrai
   if (intent.type === 'model_metrics') {
     const summary = getDeepIntelligenceSummary();
     return {
-      reply: `### LUDO AI V5 Deep Multi-Model Performance & Training Ledger
+      reply: `### ZUDO AI V5 Deep Multi-Model Performance & Training Ledger
 
 | Model / Engine Component | Training Corpus | Verified Validation Performance |
 |:---|:---|:---|
@@ -1893,9 +1893,9 @@ Alerts must be scrutinized by the designated District Authority within prescribe
   // 12. Identity & Greetings
   if (intent.type === 'identity') {
     return {
-      reply: `### Welcome to the PRAHARI Sentinel Assistant
+      reply: `### Welcome to ZUDO AI (MPLADS Sentinel Assistant)
 
-I am the **PRAHARI Sentinel Assistant**, an authoritative, analytical, and pedagogical intelligence companion for the **Members of Parliament Local Area Development Scheme (MPLADS)** portal.
+I am **ZUDO AI**, an authoritative, analytical, and pedagogical intelligence companion for the **Members of Parliament Local Area Development Scheme (MPLADS)** portal.
 
 I am equipped with complete analytical access to the official national database encompassing **131,158 real public works**, **733 parliamentary representatives**, **537 districts**, and **45,235 algorithmic compliance alerts**.
 
@@ -1998,7 +1998,7 @@ async function callGeminiIfAvailable(message, history, context, intent) {
       }
     }
 
-    const systemPrompt = `You are the PRAHARI Sentinel Assistant, a distinguished language educator and authoritative public finance analyst for the Government of India MPLADS Portal.
+    const systemPrompt = `You are ZUDO AI, a distinguished language educator and authoritative public finance analyst for the Government of India MPLADS Portal.
 STRICT RULES:
 1. NEVER USE ANY EMOJIS WHATSOEVER.
 2. NEVER USE DOUBLE DASHES (--) OR EM-DASHES (—). USE ONLY SINGLE HYPHENS (-) OR COLONS (:).

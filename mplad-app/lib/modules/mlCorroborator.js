@@ -198,7 +198,7 @@ export function predictCost(work, category = null, terrainMult = 1.0) {
     return {
       ml_pred:    mlPred !== null ? Math.round(mlPred * 100) / 100 : null,
       mape:       model.validation_mape ?? model.mape ?? null,
-      model_version: model.version ?? model.model_version ?? 'LUDO_SMART_V4_ENSEMBLE',
+      model_version: model.version ?? model.model_version ?? 'ZUDO_SMART_V4_ENSEMBLE',
       available:  mlPred !== null,
       temporal_split_note: 'Trained on 95,034 works, validated on 23,759 works.',
       features_used: features,  // for transparency
@@ -222,7 +222,7 @@ export function getModelStats() {
     mape:             model.validation_mape ?? model.mape ?? null,
     train_size:       model.train_size ?? model.train_rows ?? null,
     validation_size:  model.validation_size ?? model.val_rows ?? null,
-    model_version:    model.version ?? model.model_version ?? 'LUDO_SMART_V4_ENSEMBLE',
+    model_version:    model.version ?? model.model_version ?? 'ZUDO_SMART_V4_ENSEMBLE',
     temporal_split:   '80/20 Split across 118,793 eligible works',
     last_trained:     model.trained_at ?? null,
   };

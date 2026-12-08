@@ -447,7 +447,7 @@ export default function SmartPredictorPage() {
                 </div>
               </div>
 
-              {/* Trained LUDO AI V5 Deep Intelligence Strip */}
+              {/* Trained ZUDO AI V5 Deep Intelligence Strip */}
               {result.ml_intelligence?.supervised_anomaly && (
                 <div className="glass-card" style={{ padding: '14px 18px', borderLeft: '4px solid #2A3A31', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 12 }}>
                   <div>

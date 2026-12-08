@@ -1,5 +1,5 @@
 {
-  "model_version": "LUDO_ANOMALY_V5",
+  "model_version": "ZUDO_ANOMALY_V5",
   "trained_at": "2026-12-01T06:26:03.402610+00:00",
   "train_rows": 1875,
   "val_rows": 625,

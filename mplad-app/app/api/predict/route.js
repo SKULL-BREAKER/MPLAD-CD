@@ -196,7 +196,7 @@ export async function POST(request) {
 export async function GET() {
   return NextResponse.json({
     ok: true,
-    engine: 'PRAHARI Smart Engineering & Forensic Cost Predictor',
+    engine: 'ZUDO Smart Engineering & Forensic Cost Predictor',
     environments: Object.values(ENVIRONMENT_PROFILES),
   });
 }

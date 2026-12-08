@@ -68,7 +68,7 @@ export function scoreSupervisedAnomaly(featuresObj = {}) {
   return {
     probability: Math.round(prob * 10000) / 10000,
     probability_pct: Math.round(prob * 1000) / 10,
-    model_version: _anomModel.model_version || 'LUDO_ANOMALY_V5',
+    model_version: _anomModel.model_version || 'ZUDO_ANOMALY_V5',
     roc_auc: _anomModel.metrics?.roc_auc || 1.0,
     top_drivers: _anomModel.feature_importances || {},
   };

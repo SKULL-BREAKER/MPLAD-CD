@@ -58,7 +58,7 @@ export default function Chatbot({ role }) {
   const [messages, setMessages] = useState([
     {
       sender: 'bot',
-      text: `Greetings. I am the **PRAHARI Sentinel Assistant**, the analytical companion for the **MPLADS Scheme**.\n\nI provide verified information on works, fund entitlements, district expenditures, ${role === 'officer' ? 'surveillance flags, risk evaluations, ' : ''}and statutory compliance rules.\n\n_${role === 'officer' ? 'Authorised Officer Mode: Full audit analytics enabled.' : 'Public Citizen Mode: General transparency records.'}_`,
+      text: `Greetings. I am **ZUDO AI**, the analytical intelligence companion for the **MPLADS Scheme**.\n\nI provide verified information on works, fund entitlements, district expenditures, ${role === 'officer' ? 'surveillance flags, risk evaluations, ' : ''}and statutory compliance rules.\n\n_${role === 'officer' ? 'Authorised Officer Mode: Full audit analytics enabled.' : 'Public Citizen Mode: General transparency records.'}_`,
     },
   ]);
   const [input, setInput] = useState('');
@@ -160,7 +160,7 @@ export default function Chatbot({ role }) {
       <button
         className="prahari-fab"
         onClick={() => setIsOpen(o => !o)}
-        aria-label="Toggle PRAHARI Sentinel Assistant"
+        aria-label="Toggle ZUDO AI Assistant"
         style={{
           position: 'fixed', bottom: 24, right: 24,
           width: 58, height: 58, borderRadius: '16px',
@@ -196,7 +196,7 @@ export default function Chatbot({ role }) {
               <AiIcon size={28} variant="nav" />
               <div>
                 <div style={{ fontWeight: 800, fontSize: '0.95rem', letterSpacing: '-0.2px', color: '#FDFBF7' }}>
-                  PRAHARI Assistant
+                  ZUDO AI
                 </div>
                 <div style={{ fontSize: '0.7rem', color: '#D4AF37', marginTop: 2, fontWeight: 500 }}>
                   {loading ? 'Consulting Audit Ledger...' : 'Verified Active · Live Audit Ledger'}

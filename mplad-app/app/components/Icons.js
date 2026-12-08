@@ -47,7 +47,7 @@ export function AiIcon({ size = 32, variant = 'nav' }) {
   const img = (
     <img
       src="/ai-logo.png"
-      alt="PRAHARI AI"
+      alt="ZUDO AI"
       width={size}
       height={size}
       style={{
