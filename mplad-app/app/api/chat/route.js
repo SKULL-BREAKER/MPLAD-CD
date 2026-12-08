@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import db from '../../../lib/db';
 import { runSmartPrediction, parsePredictionPrompt, getDeepIntelligenceSummary } from '../../../lib/modules/smartPredictor';
 import { inferSpec } from '../../../lib/modules/boqSynthesizer';
+import { trySolveGeneralArithmeticOrLogic } from '../../../lib/modules/generalReasoning';
 
 export const dynamic = 'force-dynamic';
 
@@ -564,6 +565,19 @@ function classifyIntent(msg, context) {
       || (hasSmartPredictCue && m.match(/bridge|road|school|classroom|hall|water|cost|material|vital|scale/))
   )) {
     return { type: 'smart_prediction', prompt: msg };
+  }
+
+  // 0b. Deterministic Arithmetic & Logical Reasoning (before Work ID so math like "15% of 50000" never clashes with IDs)
+  const hasMpladsDomainCue = Boolean(
+    hasExplicitWorkId ||
+    knownDistricts.some(d => m.includes(d)) ||
+    knownStates.some(s => m.includes(s)) ||
+    mpNames.some(n => m.includes(n)) ||
+    m.match(/\b(work|works|project|projects|mplads?|annexure|benford|detector|authority|officer|sanction|sc|st)\b/)
+  );
+  if (!hasMpladsDomainCue) {
+    const generalSol = trySolveGeneralArithmeticOrLogic(msg);
+    if (generalSol) return { type: 'general_math_logic', solution: generalSol };
   }
 
   // 1. Direct Work ID or pronoun resolution
@@ -1877,6 +1891,10 @@ The portal provides an authority-separated architecture for parliamentary develo
     };
   }
 
+  if (intent.type === 'general_math_logic' && intent.solution) {
+    return intent.solution;
+  }
+
   // 11. High-Risk Works & Alerts Queues
   if (intent.type === 'high_risk_queue') {
     const risks = await getHighRiskQueue(5);
@@ -2263,8 +2281,10 @@ export async function POST(request) {
     // 2. Classify intent
     const intent = classifyIntent(message, context);
 
-    // 3. Attempt Gemini LLM with grounded RAG if API key is active
-    const geminiReply = await callGeminiIfAvailable(message, history, context, intent);
+    // 3. Attempt Gemini LLM with grounded RAG if API key is active (skip for exact deterministic math/logic)
+    const geminiReply = intent.type === 'general_math_logic'
+      ? null
+      : await callGeminiIfAvailable(message, history, context, intent);
     if (geminiReply) {
       return NextResponse.json({
         reply: geminiReply,
