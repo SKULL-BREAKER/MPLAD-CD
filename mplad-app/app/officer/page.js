@@ -1,5 +1,6 @@
+import { Fragment } from 'react';
 import db from '../../lib/db';
-import { updateExecutionState, appendEvidence } from '../../lib/modules/execution';
+import { updateExecutionState } from '../../lib/modules/execution';
 import { revalidatePath } from 'next/cache';
 import Chatbot from '../components/Chatbot';
 import EvidenceUploadForm from '../components/EvidenceUploadForm';
@@ -9,27 +10,28 @@ import { redirect } from 'next/navigation';
 import Link from 'next/link';
 import { getServerSession } from 'next-auth';
 import { authOptions } from '../../lib/authOptions';
+import { buildAlertSummary, explainDetection, sanitizeAlertText, fmtInr } from '../../lib/modules/alertExplain';
 
 // Canonical state transition chain
 const NEXT_STATE = {
-  SANCTIONED:    'IN-EXECUTION',
+  SANCTIONED: 'IN-EXECUTION',
   'IN-EXECUTION': 'COMPLETED',
-  COMPLETED:     'UTILISED',
+  COMPLETED: 'UTILISED',
 };
 
 const STATE_META = {
-  SANCTIONED:    { label: 'Sanctioned',   color: '#10B981', icon: '', tagClass: 'sanctioned' },
-  'IN-EXECUTION': { label: 'In Execution', color: '#C48F37', icon: '', tagClass: 'executing' },
-  COMPLETED:     { label: 'Completed',    color: '#818CF8', icon: '', tagClass: 'completed' },
-  UTILISED:      { label: 'Utilised',     color: '#6EE7B7', icon: '', tagClass: 'utilised' },
+  SANCTIONED: { label: 'Sanctioned', color: '#15803D', icon: '', tagClass: 'sanctioned' },
+  'IN-EXECUTION': { label: 'In Execution', color: '#9A6E14', icon: '', tagClass: 'executing' },
+  COMPLETED: { label: 'Completed', color: '#2A3A31', icon: '', tagClass: 'completed' },
+  UTILISED: { label: 'Utilised', color: '#15803D', icon: '', tagClass: 'utilised' },
 };
 
 const SECTOR_COLORS = {
-  'Drinking Water': '#0EA5E9', 'Education': '#8B5CF6', 'Electricity': '#C48F37',
-  'Non-Conventional Energy': '#10B981', 'Healthcare & Sanitation': '#C55A5A',
-  'Irrigation': '#14B8A6', 'Railways/Roads/Bridges': '#6B7280', 'Sports': '#D97746',
-  'Agriculture': '#84CC16', 'Self-Help Group': '#EC4899', 'Urban Development': '#62A4B0',
-  'Other': '#94A3B8',
+  'Drinking Water': '#1D6F72', 'Education': '#2A3A31', 'Electricity': '#C48F37',
+  'Non-Conventional Energy': '#15803D', 'Healthcare & Sanitation': '#C55A5A',
+  'Irrigation': '#0F766E', 'Railways/Roads/Bridges': '#5E7065', 'Sports': '#B45309',
+  'Agriculture': '#4D7C0F', 'Self-Help Group': '#9A6E14', 'Urban Development': '#3B5949',
+  'Normal/Others': '#2A3A31', 'Other': '#2A3A31',
 };
 
 // ── Server Actions ─────────────────────────────────────────────────────────────
@@ -48,41 +50,6 @@ async function handleUpdateState(formData) {
   revalidatePath('/officer');
 }
 
-async function handleUploadEvidence(formData) {
-  'use server';
-  const work_id = formData.get('work_id')?.toString();
-  const media_type = formData.get('media_type')?.toString() || 'PHOTO';
-  const lat = parseFloat(formData.get('latitude') || '28.6139');
-  const lng = parseFloat(formData.get('longitude') || '77.2090');
-  const authority = formData.get('authority')?.toString() || 'OFFICER';
-  if (!work_id) return;
-
-  const file = formData.get('evidence_photo');
-  let image_path = null;
-  if (file && file.size > 0) {
-    const buffer = Buffer.from(await file.arrayBuffer());
-    const crypto = require('crypto');
-    const fs = require('fs');
-    const path = require('path');
-    
-    const uploadDir = path.join(process.cwd(), 'public', 'uploads', work_id);
-    if (!fs.existsSync(uploadDir)) {
-      fs.mkdirSync(uploadDir, { recursive: true });
-    }
-    const filename = crypto.randomBytes(4).toString('hex') + '.jpg';
-    const filePath = path.join(uploadDir, filename);
-    fs.writeFileSync(filePath, buffer);
-    image_path = `/uploads/${work_id}/${filename}`;
-  }
-
-  try {
-    await appendEvidence(work_id, media_type, lat, lng, authority, image_path);
-  } catch (e) {
-    console.error('[Evidence Error]', e.message);
-  }
-  revalidatePath('/officer');
-}
-
 const formatEvidence = (jsonStr) => {
   if (!jsonStr) return 'No details available.';
   try {
@@ -91,13 +58,13 @@ const formatEvidence = (jsonStr) => {
     if (obj.scPct !== undefined) return `Target: ${obj.target}%, Current: ${obj.scPct}%, Deficit: ₹${(obj.deficit || 0).toLocaleString('en-IN')}`;
     if (obj.stPct !== undefined) return `Target: ${obj.target}%, Current: ${obj.stPct}%, Deficit: ₹${(obj.deficit || 0).toLocaleString('en-IN')}`;
     if (obj.matched_with) return `Duplicate candidate: ${obj.matched_with} (${(obj.similarity * 100).toFixed(1)}% match)`;
-    
+
     return Object.entries(obj)
-      .filter(([k,v]) => typeof v !== 'object')
-      .map(([k,v]) => {
-         let val = v;
-         if (typeof v === 'number' && !Number.isInteger(v)) val = v.toFixed(2);
-         return `${k.replace(/_/g, ' ')}: ${val}`;
+      .filter(([k, v]) => typeof v !== 'object')
+      .map(([k, v]) => {
+        let val = v;
+        if (typeof v === 'number' && !Number.isInteger(v)) val = v.toFixed(2);
+        return `${k.replace(/_/g, ' ')}: ${val}`;
       })
       .join(' · ');
   } catch (e) {
@@ -107,7 +74,7 @@ const formatEvidence = (jsonStr) => {
 
 export default async function OfficerView() {
   let session = null;
-  try { session = await getServerSession(authOptions); } catch {}
+  try { session = await getServerSession(authOptions); } catch { }
 
   let officer = null;
   if (session?.user && (session.user.role === 'OFFICER' || session.user.role === 'ADMIN')) {
@@ -128,49 +95,89 @@ export default async function OfficerView() {
 
   if (!officer) redirect('/login');
 
-  // Include COMPLETED so officer can advance to UTILISED; include full evidence
-  const works = await db.work.findMany({ take: 100,
-    where: { 
-      status: { in: ['SANCTIONED', 'IN-EXECUTION', 'COMPLETED', 'sanctioned', 'in-execution', 'completed'] },
-      ...(officer.district_id ? { district_id: officer.district_id } : {})
-    },
-    orderBy: { id: 'asc' },
-  });
+  const districtWhere = officer.district_id ? { district_id: officer.district_id } : {};
+  const officerStatuses = ['SANCTIONED', 'IN-EXECUTION', 'COMPLETED', 'sanctioned', 'in-execution', 'completed'];
 
-  const detectionResults = await db.detectionResult.findMany().catch(() => []);
-  const workRisks = await db.workRisk.findMany().catch(() => []);
+  // Parallel indexed queries: counts via SQL + bounded active works + bounded open alerts
+  const [works, statusCountRows, evidenceTotalRow, unresolvedFlags] = await Promise.all([
+    db.work.findMany({
+      take: 15,
+      where: { status: { in: officerStatuses }, ...districtWhere },
+      orderBy: { id: 'asc' },
+    }),
+    officer.district_id
+      ? db.$queryRaw`
+          SELECT UPPER(status) as st, COUNT(*) as cnt
+          FROM works
+          WHERE district_id = ${officer.district_id}
+            AND status IN ('SANCTIONED', 'IN-EXECUTION', 'COMPLETED', 'UTILISED', 'sanctioned', 'in-execution', 'completed', 'utilised')
+          GROUP BY UPPER(status)
+        `.catch(() => [])
+      : db.$queryRaw`
+          SELECT UPPER(status) as st, COUNT(*) as cnt
+          FROM works
+          WHERE status IN ('SANCTIONED', 'IN-EXECUTION', 'COMPLETED', 'UTILISED', 'sanctioned', 'in-execution', 'completed', 'utilised')
+          GROUP BY UPPER(status)
+        `.catch(() => []),
+    db.$queryRaw`SELECT COUNT(*) as cnt FROM evidence_submissions`.catch(() => [{ cnt: 0 }]),
+    db.alert.findMany({
+      where: { status: { not: 'RESOLVED' }, ...districtWhere },
+      orderBy: { created_at: 'desc' },
+      take: 15,
+    }).catch(() => []),
+  ]);
+
+  const workIds = works.map(w => w.id);
+  const alertWorkIds = [...new Set(unresolvedFlags.map(f => f.work_id).filter(Boolean))];
+  const allDetWorkIds = [...new Set([...workIds, ...alertWorkIds])];
+
+  // Scoped batch queries ONLY for displayed works & alerts (never full-table scans)
+  const [detections, workRisks, allEvidence, alertWorks] = await Promise.all([
+    allDetWorkIds.length > 0
+      ? db.detectionResult.findMany({
+        where: { work_id: { in: allDetWorkIds } },
+        orderBy: { score: 'desc' },
+      }).catch(() => [])
+      : Promise.resolve([]),
+    workIds.length > 0
+      ? db.workRisk.findMany({
+        where: { work_id: { in: workIds } },
+      }).catch(() => [])
+      : Promise.resolve([]),
+    workIds.length > 0
+      ? db.evidenceSubmission.findMany({
+        where: { work_id: { in: workIds } },
+        orderBy: { created_at: 'desc' },
+      }).catch(() => [])
+      : Promise.resolve([]),
+    alertWorkIds.length > 0
+      ? db.work.findMany({
+        where: { id: { in: alertWorkIds } },
+        select: { id: true, title: true, sanctioned_amount: true, category: true, status: true },
+      }).catch(() => [])
+      : Promise.resolve([]),
+  ]);
 
   const detectionMap = {};
-  detectionResults.forEach(d => {
+  detections.forEach(d => {
     detectionMap[d.work_id] = detectionMap[d.work_id] || [];
     detectionMap[d.work_id].push(d);
   });
-  
-  const riskMap = {};
-  workRisks.forEach(r => {
-    riskMap[r.work_id] = r;
-  });
 
-  const allEvidence = await db.evidenceSubmission.findMany({
-    orderBy: { created_at: 'desc' }
-  });
+  const riskMap = Object.fromEntries(workRisks.map(r => [r.work_id, r]));
   const evidenceMap = {};
   allEvidence.forEach(e => {
     evidenceMap[e.work_id] = evidenceMap[e.work_id] || [];
     evidenceMap[e.work_id].push(e);
   });
-  
+
   works.forEach(w => {
     w.evidence = evidenceMap[w.id] || [];
     w.detections = detectionMap[w.id] || [];
     w.risk = riskMap[w.id] || null;
   });
 
-  // Fetch unresolved flags for Alert Inbox
-  const unresolvedFlags = await db.alert.findMany({
-    where: { status: { not: 'RESOLVED' }, district_id: officer.district_id },
-    orderBy: { created_at: 'desc' }
-  }).catch(() => []);
+  const alertWorkMap = Object.fromEntries(alertWorks.map(aw => [aw.id, aw]));
 
   // Calculate SLAs
   const now = new Date();
@@ -180,27 +187,40 @@ export default async function OfficerView() {
     const deadline = new Date(created.getTime() + slaDays * 24 * 60 * 60 * 1000);
     const msLeft = deadline - now;
     const daysLeft = Math.ceil(msLeft / (1000 * 60 * 60 * 24));
-    return { ...f, daysLeft, breached: daysLeft < 0 };
+    const aw = f.work_id ? alertWorkMap[f.work_id] : null;
+    const wDets = f.work_id ? (detectionMap[f.work_id] || []) : [];
+    const summary = buildAlertSummary(f, wDets, aw);
+    return {
+      ...f,
+      daysLeft,
+      breached: daysLeft < 0,
+      displayTitle: sanitizeAlertText(f.title),
+      workTitle: aw?.title || null,
+      workAmount: aw?.sanctioned_amount ?? null,
+      summary,
+    };
   }).sort((a, b) => a.daysLeft - b.daysLeft);
 
-  // Summary counts
-  const counts = { SANCTIONED: 0, 'IN-EXECUTION': 0, COMPLETED: 0 };
-  works.forEach(w => counts[w.status] = (counts[w.status] || 0) + 1);
-  const totalEvidence = works.reduce((s, w) => s + w.evidence.length, 0);
+  // Summary counts across full district
+  const counts = { SANCTIONED: 0, 'IN-EXECUTION': 0, COMPLETED: 0, UTILISED: 0 };
+  statusCountRows.forEach(r => {
+    counts[r.st] = Number(r.cnt || 0);
+  });
+  const totalEvidence = Number(evidenceTotalRow?.[0]?.cnt || 0);
 
   const fmt = (n) => n >= 100_000 ? `₹${(n / 100_000).toFixed(1)} L` : `₹${(n || 0).toLocaleString()}`;
 
   return (
     <main className="main-content">
       {/* Header */}
-      <header style={{ marginBottom: '32px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+      <header style={{ marginBottom: '28px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '12px' }}>
         <div>
-          <h1 style={{ fontSize: '1.8rem', fontWeight: 800, marginBottom: '6px' }}> {officer.name} Dashboard</h1>
+          <h1 style={{ fontSize: 'clamp(1.35rem, 4.5vw, 1.8rem)', fontWeight: 800, marginBottom: '6px' }}> {officer.name} Dashboard</h1>
           <p className="text-muted" style={{ fontSize: '0.9rem' }}>
             Surveillance & Execution Dashboard for District: {officer.district_id}
           </p>
         </div>
-        <div style={{ display: 'flex', gap: '12px' }}>
+        <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
           <Link href="/officer/investigator" className="clay-btn" style={{ color: '#10B981', textDecoration: 'none', padding: '8px 16px', fontSize: '0.85rem', background: 'rgba(16, 185, 129, 0.1)' }}>Fraud Investigator</Link>
           <a href="/login" className="clay-btn" style={{ color: '#C55A5A', textDecoration: 'none', padding: '8px 16px', fontSize: '0.85rem' }}>Logout</a>
         </div>
@@ -231,37 +251,41 @@ export default async function OfficerView() {
       </div>
 
       {/* State Pipeline Visual */}
-      <div className="glass-card" style={{ marginBottom: '32px', padding: '20px 28px' }}>
+      <div className="glass-card" style={{ marginBottom: '32px', padding: '20px 24px' }}>
         <h3 style={{ fontSize: '0.85rem', fontWeight: 700, color: 'var(--text-muted)', marginBottom: '16px', letterSpacing: '0.5px' }}>
           CANONICAL STATE PIPELINE
         </h3>
-        <div style={{ display: 'flex', alignItems: 'center', gap: '0', overflowX: 'auto' }}>
+        <div className="pipeline-strip" style={{ display: 'flex', alignItems: 'stretch', gap: '4px', overflowX: 'auto', paddingBottom: '2px' }}>
           {['SANCTIONED', 'IN-EXECUTION', 'COMPLETED', 'UTILISED'].map((state, i, arr) => {
             const meta = STATE_META[state];
             const count = counts[state] || 0;
             return (
-              <div key={state} style={{ display: 'flex', alignItems: 'center', flex: 1 }}>
+              <Fragment key={state}>
                 <div style={{
-                  flex: 1,
+                  flex: '1 1 120px',
+                  minWidth: '110px',
+                  display: 'flex',
+                  flexDirection: 'column',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  minHeight: '72px',
                   textAlign: 'center',
-                  padding: '14px 10px',
+                  padding: '10px 8px',
                   background: count > 0 ? `${meta.color}15` : 'rgba(42, 58, 49, 0.05)',
-                  border: `1px solid ${count > 0 ? meta.color + '35' : 'rgba(42, 58, 49, 0.05)'}`,
-                  borderRadius: i === 0 ? '10px 0 0 10px' : i === arr.length - 1 ? '0 10px 10px 0' : '0',
-                  borderLeft: i > 0 ? 'none' : undefined,
+                  border: `1px solid ${count > 0 ? meta.color + '35' : 'rgba(42, 58, 49, 0.10)'}`,
+                  borderRadius: '10px',
                 }}>
-                  <div style={{ fontSize: '1.2rem', marginBottom: '3px' }}>{meta.icon}</div>
-                  <div style={{ fontSize: '0.75rem', fontWeight: 700, color: count > 0 ? meta.color : 'var(--text-muted)' }}>
+                  <div style={{ fontSize: '0.76rem', fontWeight: 700, color: count > 0 ? meta.color : 'var(--text-muted)', lineHeight: 1.25 }}>
                     {meta.label}
                   </div>
-                  {count > 0 && (
-                    <div style={{ fontSize: '1.1rem', fontWeight: 800, color: meta.color, marginTop: '2px' }}>{count}</div>
-                  )}
+                  <div style={{ fontSize: '1.15rem', fontWeight: 800, color: count > 0 ? meta.color : 'var(--text-muted)', marginTop: '4px', lineHeight: 1.1 }}>
+                    {count.toLocaleString()}
+                  </div>
                 </div>
                 {i < arr.length - 1 && (
-                  <div style={{ color: 'var(--text-muted)', fontSize: '1rem', padding: '0 2px', flexShrink: 0, zIndex: 1 }}>›</div>
+                  <div className="pipeline-arrow" style={{ display: 'flex', alignItems: 'center', color: 'var(--text-muted)', fontSize: '1rem', padding: '0 2px', flexShrink: 0 }}>›</div>
                 )}
-              </div>
+              </Fragment>
             );
           })}
         </div>
@@ -269,29 +293,88 @@ export default async function OfficerView() {
 
       {/* Alert Inbox */}
       {alertsWithSLA.length > 0 && (
-        <div style={{ marginBottom: '32px' }}>
-          <h2 style={{ fontSize: '1.1rem', fontWeight: 700, color: '#C55A5A', marginBottom: '12px' }}> Action Required: Alert Inbox</h2>
-          
+        <section
+          className="glass-card"
+          style={{
+            marginBottom: '32px',
+            padding: 'clamp(16px, 3vw, 24px)',
+            border: '1.5px solid rgba(185, 28, 28, 0.28)',
+            borderTop: '3px solid #B91C1C',
+            borderRadius: '16px',
+            background: 'var(--surface-2)',
+          }}
+        >
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '8px', marginBottom: '16px' }}>
+            <h2 style={{ fontSize: '1.1rem', fontWeight: 800, color: '#B91C1C', margin: 0 }}>
+              Action Required: Alert Inbox
+            </h2>
+            <span style={{ fontSize: '0.75rem', fontWeight: 700, color: '#B91C1C', background: 'rgba(185, 28, 28, 0.08)', border: '1px solid rgba(185, 28, 28, 0.22)', padding: '4px 10px', borderRadius: '99px' }}>
+              {alertsWithSLA.length} Open Alert{alertsWithSLA.length !== 1 ? 's' : ''}
+            </span>
+          </div>
+
           {alertsWithSLA.filter(a => a.severity === 'CRITICAL' || a.severity === 'HIGH').length > 0 && (
-            <div style={{ maxHeight: '450px', overflowY: 'auto', paddingRight: '8px', marginBottom: '16px' }} className="custom-scrollbar">
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(300px, 1fr))', gap: '16px' }}>
+            <div
+              className="custom-scrollbar"
+              style={{
+                maxHeight: '480px',
+                overflowY: 'auto',
+                padding: '14px',
+                marginBottom: '16px',
+                border: '1px solid rgba(42, 58, 49, 0.14)',
+                borderRadius: '14px',
+                background: 'rgba(42, 58, 49, 0.025)',
+              }}
+            >
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%, 275px), 1fr))', gap: '16px', alignItems: 'stretch' }}>
                 {alertsWithSLA.filter(a => a.severity === 'CRITICAL' || a.severity === 'HIGH').map(alert => (
-                  <div key={alert.id} className="glass-card" style={{ background: 'var(--surface-2)', border: `1px solid ${alert.breached ? '#C55A5A' : 'transparent'}`, borderRadius: '24px', padding: '20px', position: 'relative' }}>
-                    {alert.breached && <div style={{ position: 'absolute', top: '-6px', right: '-6px', background: '#C55A5A', color: 'white', fontSize: '0.65rem', padding: '4px 8px', borderRadius: '12px', fontWeight: 'bold', boxShadow: '0 4px 6px rgba(0,0,0,0.1)' }}>SLA BREACHED</div>}
-                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
-                      <span style={{ fontWeight: 800, color: alert.severity === 'CRITICAL' ? '#C55A5A' : '#D97746' }}>{alert.severity} ALERT</span>
-                      <span style={{ fontSize: '0.75rem', fontWeight: 700, color: alert.breached ? 'white' : '#10B981', background: alert.breached ? '#C55A5A' : 'rgba(16,185,129,0.15)', padding: '4px 8px', borderRadius: '6px', border: alert.breached ? 'none' : '1px solid rgba(16,185,129,0.3)' }}>
-                        {alert.breached ? `BREACHED BY ${Math.abs(alert.daysLeft)}d` : `${alert.daysLeft}d left`}
+                  <div
+                    key={alert.id}
+                    className="glass-card"
+                    style={{
+                      background: 'var(--surface-2)',
+                      border: `1px solid ${alert.breached ? '#B91C1C' : 'var(--border-color)'}`,
+                      borderRadius: '16px',
+                      padding: '18px',
+                      display: 'flex',
+                      flexDirection: 'column',
+                      height: '100%',
+                    }}
+                  >
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '6px', marginBottom: '10px' }}>
+                      <span style={{ fontWeight: 800, fontSize: '0.84rem', color: alert.severity === 'CRITICAL' ? '#B91C1C' : '#B45309' }}>
+                        {alert.severity} · {alert.summary?.primaryCode || 'ALERT'}
                       </span>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '5px', flexWrap: 'wrap' }}>
+                        {alert.breached && (
+                          <span style={{ background: '#7F1D1D', color: '#FDFBF7', fontSize: '0.62rem', padding: '3px 7px', borderRadius: '6px', fontWeight: 800, letterSpacing: '0.3px' }}>
+                            SLA BREACHED
+                          </span>
+                        )}
+                        <span style={{ fontSize: '0.72rem', fontWeight: 700, color: alert.breached ? '#FDFBF7' : '#15803D', background: alert.breached ? '#B91C1C' : 'rgba(21,128,61,0.12)', padding: '3px 8px', borderRadius: '6px', border: alert.breached ? 'none' : '1px solid rgba(21,128,61,0.28)' }}>
+                          {alert.breached ? `BREACHED BY ${Math.abs(alert.daysLeft)}d` : `${alert.daysLeft}d left`}
+                        </span>
+                      </div>
                     </div>
-                    <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)', marginBottom: '8px' }}>Work ID: {alert.work_id}</div>
-                    <div style={{ fontSize: '0.75rem', background: 'rgba(255,255,255,0.7)', padding: '8px', borderRadius: '4px', color: '#111827', lineHeight: 1.4, border: '1px solid rgba(0,0,0,0.05)' }}>
-                      <strong style={{ color: '#C55A5A', display: 'block', marginBottom: '2px' }}>{alert.title}</strong>
-                      {formatEvidence(alert.evidence_json)}
+                    <div style={{ fontSize: '0.84rem', fontWeight: 700, color: '#1E2D24', marginBottom: '4px' }}>
+                      Work #{alert.work_id} {alert.workAmount ? `· ${fmtInr(alert.workAmount)}` : ''}
                     </div>
-                    <button className="clay-btn" style={{ width: '100%', marginTop: '12px', padding: '8px', fontSize: '0.75rem', background: 'var(--surface-2)', color: 'var(--primary-hover)' }}>
-                      Take Action
-                    </button>
+                    {alert.workTitle && (
+                      <div style={{ fontSize: '0.76rem', color: 'var(--text-muted)', marginBottom: '10px', lineHeight: 1.38, minHeight: '32px' }}>
+                        {alert.workTitle.length > 90 ? `${alert.workTitle.slice(0, 90)}...` : alert.workTitle}
+                      </div>
+                    )}
+                    <div style={{ flex: 1, fontSize: '0.76rem', background: 'rgba(42, 58, 49, 0.04)', padding: '10px 12px', borderRadius: '8px', color: '#1E2D24', lineHeight: 1.48, border: '1px solid rgba(42, 58, 49, 0.10)', marginBottom: '14px' }}>
+                      <strong style={{ color: '#B91C1C', display: 'block', marginBottom: '4px' }}>{alert.summary?.headline || alert.displayTitle}</strong>
+                      {alert.summary?.reasonSummary || formatEvidence(alert.evidence_json)}
+                    </div>
+                    <Link
+                      href={`/work/${alert.work_id}?alert=${encodeURIComponent(alert.id)}`}
+                      className="clay-btn"
+                      style={{ width: '100%', marginTop: 'auto', padding: '10px 12px', fontSize: '0.78rem', fontWeight: 700, background: '#1E2D24', color: '#D4AF37', textDecoration: 'none', display: 'flex', justifyContent: 'center', alignItems: 'center', borderRadius: '10px' }}
+                    >
+                      Inspect Work &amp; Alert Reason ›
+                    </Link>
                   </div>
                 ))}
               </div>
@@ -301,31 +384,35 @@ export default async function OfficerView() {
           {alertsWithSLA.filter(a => a.severity === 'LOW' || a.severity === 'MEDIUM').length > 0 && (
             <details style={{ background: 'var(--surface-2)', padding: '16px', borderRadius: '16px', border: '1px solid var(--border-color)', cursor: 'pointer' }}>
               <summary style={{ fontWeight: 'bold', color: 'var(--text-main)', display: 'flex', alignItems: 'center', outline: 'none', fontSize: '1rem' }}>
-                 View Low / Medium Priority Alerts ({alertsWithSLA.filter(a => a.severity === 'LOW' || a.severity === 'MEDIUM').length})
+                View Low / Medium Priority Alerts ({alertsWithSLA.filter(a => a.severity === 'LOW' || a.severity === 'MEDIUM').length})
               </summary>
-              <div className="custom-scrollbar" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(300px, 1fr))', gap: '16px', marginTop: '16px', cursor: 'default', maxHeight: '450px', overflowY: 'auto', paddingRight: '8px' }}>
+              <div className="custom-scrollbar" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%, 275px), 1fr))', gap: '16px', alignItems: 'stretch', marginTop: '16px', cursor: 'default', maxHeight: '460px', overflowY: 'auto', padding: '4px 10px 8px 4px' }}>
                 {alertsWithSLA.filter(a => a.severity === 'LOW' || a.severity === 'MEDIUM').map(alert => (
-                  <div key={alert.id} className="glass-card" style={{ background: 'var(--surface-2)', border: `1px solid transparent`, borderRadius: '24px', padding: '20px', position: 'relative' }}>
-                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
-                      <span style={{ fontWeight: 800, color: alert.severity === 'MEDIUM' ? '#F59E0B' : '#6B7280' }}>{alert.severity} ALERT</span>
-                      <span style={{ fontSize: '0.75rem', fontWeight: 700, color: '#10B981', background: 'rgba(16,185,129,0.15)', padding: '4px 8px', borderRadius: '6px', border: '1px solid rgba(16,185,129,0.3)' }}>
+                  <div key={alert.id} className="glass-card" style={{ background: 'var(--surface-2)', border: '1px solid var(--border-color)', borderRadius: '16px', padding: '18px', display: 'flex', flexDirection: 'column', height: '100%' }}>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '6px', marginBottom: '10px' }}>
+                      <span style={{ fontWeight: 800, fontSize: '0.84rem', color: alert.severity === 'MEDIUM' ? '#8C6410' : '#5E7065' }}>{alert.severity} · {alert.summary?.primaryCode || 'ALERT'}</span>
+                      <span style={{ fontSize: '0.72rem', fontWeight: 700, color: '#15803D', background: 'rgba(21,128,61,0.12)', padding: '3px 8px', borderRadius: '6px', border: '1px solid rgba(21,128,61,0.28)' }}>
                         {alert.daysLeft}d left
                       </span>
                     </div>
-                    <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)', marginBottom: '8px' }}>Work ID: {alert.work_id}</div>
-                    <div style={{ fontSize: '0.75rem', background: 'rgba(255,255,255,0.7)', padding: '8px', borderRadius: '4px', color: '#111827', lineHeight: 1.4, border: '1px solid rgba(0,0,0,0.05)' }}>
-                      <strong style={{ color: '#4B5563', display: 'block', marginBottom: '2px' }}>{alert.title}</strong>
-                      {formatEvidence(alert.evidence_json)}
+                    <div style={{ fontSize: '0.84rem', fontWeight: 700, color: '#1E2D24', marginBottom: '8px' }}>Work #{alert.work_id}</div>
+                    <div style={{ flex: 1, fontSize: '0.76rem', background: 'rgba(42, 58, 49, 0.04)', padding: '10px 12px', borderRadius: '8px', color: '#1E2D24', lineHeight: 1.48, border: '1px solid rgba(42, 58, 49, 0.10)', marginBottom: '14px' }}>
+                      <strong style={{ color: '#8C6410', display: 'block', marginBottom: '4px' }}>{alert.summary?.headline || alert.displayTitle}</strong>
+                      {alert.summary?.reasonSummary || formatEvidence(alert.evidence_json)}
                     </div>
-                    <button className="clay-btn" style={{ width: '100%', marginTop: '12px', padding: '8px', fontSize: '0.75rem', background: 'var(--surface-2)', color: 'var(--primary-hover)' }}>
-                      Take Action
-                    </button>
+                    <Link
+                      href={`/work/${alert.work_id}?alert=${encodeURIComponent(alert.id)}`}
+                      className="clay-btn"
+                      style={{ width: '100%', marginTop: 'auto', padding: '10px 12px', fontSize: '0.78rem', fontWeight: 700, background: '#1E2D24', color: '#D4AF37', textDecoration: 'none', display: 'flex', justifyContent: 'center', alignItems: 'center', borderRadius: '10px' }}
+                    >
+                      Inspect Work &amp; Alert Reason ›
+                    </Link>
                   </div>
                 ))}
               </div>
             </details>
           )}
-        </div>
+        </section>
       )}
 
       {/* Works */}
@@ -347,8 +434,8 @@ export default async function OfficerView() {
               <div key={w.id} className="glass-card">
                 {/* Work header */}
                 <Link href={`/work/${w.id}`} style={{ display: 'block', textDecoration: 'none', color: 'inherit', marginBottom: '16px' }}>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '16px' }}>
-                    <div style={{ flex: 1 }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: '12px', marginBottom: '16px' }}>
+                    <div style={{ flex: '1 1 220px', minWidth: 0 }}>
                       <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '8px', flexWrap: 'wrap' }}>
                         <span className="sector-badge" style={{ color, background: `${color}15`, border: `1px solid ${color}25` }}>
                           {sector}
@@ -363,8 +450,8 @@ export default async function OfficerView() {
                       <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', fontFamily: 'monospace' }}>
                         Work #{w.id.slice(0, 10)}… · {w.fy}
                       </div>
-                      <div style={{ fontSize: '0.75rem', color: 'rgba(56,189,248,0.7)', marginTop: '2px' }}>
-                         {w.agency_id || 'Unknown Agency'}
+                      <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginTop: '2px' }}>
+                        {w.agency_id || 'Unknown Agency'}
                       </div>
                     </div>
                     <div style={{ textAlign: 'right', flexShrink: 0 }}>
@@ -375,22 +462,26 @@ export default async function OfficerView() {
 
                   {/* AI Monitoring Dashboard (Injected Risk Profile) */}
                   {w.risk && ['HIGH', 'CRITICAL'].includes(w.risk.tier?.toUpperCase()) && (
-                    <div className="glass-card" style={{ background: 'var(--surface-2)', padding: '16px', marginBottom: '16px', position: 'relative' }}>
-                      <div style={{ position: 'absolute', top: '-6px', right: '-6px', background: w.risk.tier?.toUpperCase() === 'CRITICAL' ? '#C55A5A' : '#F59E0B', color: 'white', fontSize: '0.65rem', padding: '4px 8px', borderRadius: '12px', fontWeight: 'bold', boxShadow: '0 4px 6px rgba(0,0,0,0.1)' }}>{w.risk.tier} RISK</div>
-                      <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '8px' }}>
-                        <span style={{ fontSize: '1.1rem' }}></span>
+                    <div className="glass-card" style={{ background: 'var(--surface-2)', padding: '16px', marginBottom: '16px' }}>
+                      <div style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: '8px', marginBottom: '8px' }}>
                         <strong style={{ color: w.risk.tier?.toUpperCase() === 'CRITICAL' ? '#C55A5A' : '#C48F37' }}>
                           AI Risk Assessment
                         </strong>
                         <span style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>(Score: {Number(w.risk.risk_score || 0).toFixed(2)})</span>
+                        <span style={{ marginLeft: 'auto', background: w.risk.tier?.toUpperCase() === 'CRITICAL' ? '#C55A5A' : '#B45309', color: 'white', fontSize: '0.65rem', padding: '3px 9px', borderRadius: '8px', fontWeight: 800 }}>
+                          {w.risk.tier} RISK
+                        </span>
                       </div>
                       <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
-                        {w.detections.map((d, i) => (
-                          <div key={i} style={{ fontSize: '0.8rem', display: 'flex', gap: '8px', alignItems: 'flex-start' }}>
-                            <span style={{ color: 'var(--text-muted)' }}>[{d.detector}]</span>
-                            <span>{formatEvidence(d.evidence_json)}</span>
-                          </div>
-                        ))}
+                        {w.detections.map((d, i) => {
+                          const exp = explainDetection(d.detector, d.evidence_json, w, d.score, d.tier);
+                          return (
+                            <div key={i} style={{ fontSize: '0.8rem', display: 'flex', gap: '8px', alignItems: 'flex-start' }}>
+                              <span style={{ color: '#B91C1C', fontWeight: 700, flexShrink: 0 }}>[{exp.code}]</span>
+                              <span>{exp.clearReason}</span>
+                            </div>
+                          );
+                        })}
                       </div>
                     </div>
                   )}
@@ -414,12 +505,13 @@ export default async function OfficerView() {
                     <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
                       {w.evidence.map(e => (
                         <div key={e.id} style={{ display: 'flex', flexDirection: 'column', gap: '6px', paddingBottom: '8px', borderBottom: '1px solid rgba(255,255,255,0.05)' }}>
-                          <div style={{ display: 'flex', gap: '12px', fontSize: '0.78rem', color: 'var(--text-muted)', alignItems: 'center' }}>
-                            <span style={{ color: 'var(--accent)' }}>{e.media_type_code === 'PHOTO' ? '' : ''} {e.media_type_code}</span>
-                            <span> {Number(e.lat || 0).toFixed(5)}, {Number(e.lon || 0).toFixed(5)}</span>
-                            <span style={{ background: e.capture_source === 'OFFICER' ? 'rgba(79,70,229,0.15)' : 'rgba(245,158,11,0.15)', color: e.capture_source === 'OFFICER' ? '#818CF8' : '#C48F37', padding: '1px 6px', borderRadius: '3px', fontSize: '0.7rem' }}>
+                          <div style={{ display: 'flex', gap: '10px', fontSize: '0.78rem', color: 'var(--text-muted)', alignItems: 'center', flexWrap: 'wrap' }}>
+                            <span style={{ color: 'var(--accent)', fontWeight: 700 }}>PHOTO</span>
+                            <span>{e.lat != null && e.lon != null ? `${Number(e.lat).toFixed(5)}, ${Number(e.lon).toFixed(5)}` : 'GPS Unverified'}</span>
+                            <span style={{ background: e.capture_source === 'OFFICER' ? 'rgba(42,58,49,0.1)' : 'rgba(212,175,55,0.16)', color: e.capture_source === 'OFFICER' ? '#1E2D24' : '#8C6410', padding: '1px 6px', borderRadius: '3px', fontSize: '0.7rem', fontWeight: 700 }}>
                               {e.capture_source || 'PUBLIC'}
                             </span>
+                            {e.phase_label && <span style={{ fontSize: '0.68rem', color: '#5E7065' }}>{e.phase_label.replace(/_/g, ' ')}</span>}
                             <span>{new Date(e.created_at || new Date()).toLocaleString('en-IN', { dateStyle: 'short', timeStyle: 'short' })}</span>
                           </div>
                           {e.image_path && (
@@ -432,24 +524,41 @@ export default async function OfficerView() {
                 )}
 
                 {/* Actions */}
-                <div style={{ display: 'flex', gap: '12px', flexWrap: 'wrap', paddingTop: '12px', borderTop: '1px solid var(--border-color)' }}>
-                  {/* State transition */}
-                  <form action={handleUpdateState} style={{ flexShrink: 0 }}>
-                    <input type="hidden" name="work_id" value={w.id} />
-                    <input type="hidden" name="current_state" value={w.status} />
-                    <button
-                      className="clay-btn clay-btn-primary"
-                      disabled={!nextState}
-                      style={{ minWidth: '180px' }}
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '10px', paddingTop: '12px', borderTop: '1px solid var(--border-color)' }}>
+                  <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap', alignItems: 'center' }}>
+                    {/* State transition */}
+                    <form action={handleUpdateState} style={{ flex: '1 1 180px' }}>
+                      <input type="hidden" name="work_id" value={w.id} />
+                      <input type="hidden" name="current_state" value={w.status} />
+                      <button
+                        className="clay-btn clay-btn-primary"
+                        disabled={!nextState}
+                        style={{ width: '100%' }}
+                      >
+                        {nextState
+                          ? `${nextMeta?.icon} Advance → ${nextMeta?.label}`
+                          : ' Fully Utilised'}
+                      </button>
+                    </form>
+                    <Link
+                      href={`/work/${w.id}`}
+                      className="clay-btn"
+                      style={{ flex: '1 1 150px', background: '#FDFBF7', color: '#1E2D24', border: '1px solid rgba(42,58,49,0.2)', textDecoration: 'none' }}
                     >
-                      {nextState
-                        ? `${nextMeta?.icon} Advance → ${nextMeta?.label}`
-                        : ' Fully Utilised'}
-                    </button>
-                  </form>
+                      View Work Dossier ›
+                    </Link>
+                  </div>
 
-                  {/* Evidence upload with geo inputs */}
-                  <EvidenceUploadForm workId={w.id} authority="OFFICER" action={handleUploadEvidence} />
+                  {/* Evidence upload disclosure */}
+                  <details style={{ background: 'rgba(42,58,49,0.03)', border: '1px solid var(--border-color)', borderRadius: '10px', padding: '10px 12px' }}>
+                    <summary className="disclosure-summary" style={{ fontSize: '0.82rem', fontWeight: 700, color: '#1E2D24', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                      <span>Upload Photo / GPS Evidence</span>
+                      <span style={{ fontSize: '0.72rem', color: 'var(--text-muted)' }}>Open Camera / File ▾</span>
+                    </summary>
+                    <div style={{ marginTop: '12px' }}>
+                      <EvidenceUploadForm workId={w.id} authority="OFFICER" />
+                    </div>
+                  </details>
                 </div>
               </div>
             );
@@ -458,8 +567,8 @@ export default async function OfficerView() {
       )}
 
       {/* Info banner */}
-      <div style={{ marginTop: '40px', padding: '16px 20px', background: 'rgba(79,70,229,0.05)', border: '1px solid rgba(79,70,229,0.15)', borderRadius: '12px', fontSize: '0.8rem', color: 'var(--text-muted)', lineHeight: 1.7 }}>
-        <strong style={{ color: '#818CF8' }}>Architecture Rules:</strong> State transitions are strictly linear (SANCTIONED → IN-EXECUTION → COMPLETED → UTILISED).
+      <div style={{ marginTop: '40px', padding: '16px 20px', background: 'rgba(42,58,49,0.06)', border: '1px solid rgba(42,58,49,0.16)', borderRadius: '12px', fontSize: '0.8rem', color: 'var(--text-muted)', lineHeight: 1.7 }}>
+        <strong style={{ color: 'var(--text-main)' }}>Architecture Rules:</strong> State transitions are strictly linear (SANCTIONED → IN-EXECUTION → COMPLETED → UTILISED).
         No skipping or reversal is permitted. Every transition appends an immutable audit entry.
         Evidence may be appended from SANCTIONED onward and is immutable at creation.
         PUBLIC-captured evidence is non-authoritative and creates no state change.

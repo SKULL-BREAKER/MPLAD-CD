@@ -23,35 +23,36 @@ import {
   ProhibitedIcon
 } from './components/Icons';
 
-// Sector colour map
+// Sector colour map (aligned to Deep Forest / Misty Gold / Emerald / Botanical Earth palette)
 const SECTOR_COLORS = {
-  'Drinking Water': '#0EA5E9',
-  'Education': '#8B5CF6',
+  'Drinking Water': '#1D6F72',
+  'Education': '#2A3A31',
   'Electricity': '#C48F37',
   'Non-Conventional Energy': '#15803D',
   'Healthcare & Sanitation': '#C55A5A',
-  'Irrigation': '#14B8A6',
-  'Railways/Roads/Bridges': '#6B7280',
-  'Sports': '#D97746',
-  'Agriculture': '#84CC16',
-  'Self-Help Group': '#EC4899',
-  'Urban Development': '#62A4B0',
-  'Other': '#94A3B8',
+  'Irrigation': '#0F766E',
+  'Railways/Roads/Bridges': '#5E7065',
+  'Sports': '#B45309',
+  'Agriculture': '#4D7C0F',
+  'Self-Help Group': '#9A6E14',
+  'Urban Development': '#3B5949',
+  'Normal/Others': '#2A3A31',
+  'Other': '#2A3A31',
 };
 
 // Permissible classification with dedicated SVG icon components
 const PERMISSIBLE = [
-  { sector: 'Drinking Water',          examples: 'Bore wells, overhead reservoirs, distribution pipelines, and community hand pumps', Icon: WaterIcon, color: '#0EA5E9' },
-  { sector: 'Education',               examples: 'School classrooms, digital libraries, science laboratories, and school grounds',     Icon: EducationIcon, color: '#8B5CF6' },
+  { sector: 'Drinking Water',          examples: 'Bore wells, overhead reservoirs, distribution pipelines, and community hand pumps', Icon: WaterIcon, color: '#1D6F72' },
+  { sector: 'Education',               examples: 'School classrooms, digital libraries, science laboratories, and school grounds',     Icon: EducationIcon, color: '#2A3A31' },
   { sector: 'Healthcare & Sanitation', examples: 'Primary Health Centres (PHC), community sanitary complexes, and drainage networks', Icon: HealthIcon, color: '#C55A5A' },
   { sector: 'Electricity',             examples: 'Solar-powered street lighting, rural electrification, and distribution transformers',Icon: ElectricityIcon, color: '#C48F37' },
   { sector: 'Non-Conventional Energy', examples: 'Rooftop solar installations, institutional biogas units, and micro-wind units',      Icon: RenewableIcon, color: '#15803D' },
-  { sector: 'Irrigation',              examples: 'Masonry field channels, minor lift irrigation, check dams, and rainwater harvesting',Icon: IrrigationIcon, color: '#14B8A6' },
-  { sector: 'Railways/Roads/Bridges',  examples: 'All-weather rural connecting roads, reinforced culverts, and pedestrian footbridges', Icon: RoadsIcon, color: '#6B7280' },
-  { sector: 'Sports',                  examples: 'Community athletic grounds, open-air gymnasiums, and public sports equipment',       Icon: SportsIcon, color: '#D97746' },
-  { sector: 'Agriculture',             examples: 'Seed storage banks, community godowns, and soil-testing utility centers',           Icon: AgriIcon, color: '#84CC16' },
-  { sector: 'Self-Help Group',         examples: 'Common work sheds, training centers, and collective marketing facility hubs',       Icon: ShgIcon, color: '#EC4899' },
-  { sector: 'Urban Development',       examples: 'Public recreational parks, community halls, and municipal solid waste structures',   Icon: UrbanIcon, color: '#62A4B0' },
+  { sector: 'Irrigation',              examples: 'Masonry field channels, minor lift irrigation, check dams, and rainwater harvesting',Icon: IrrigationIcon, color: '#0F766E' },
+  { sector: 'Railways/Roads/Bridges',  examples: 'All-weather rural connecting roads, reinforced culverts, and pedestrian footbridges', Icon: RoadsIcon, color: '#5E7065' },
+  { sector: 'Sports',                  examples: 'Community athletic grounds, open-air gymnasiums, and public sports equipment',       Icon: SportsIcon, color: '#B45309' },
+  { sector: 'Agriculture',             examples: 'Seed storage banks, community godowns, and soil-testing utility centers',           Icon: AgriIcon, color: '#4D7C0F' },
+  { sector: 'Self-Help Group',         examples: 'Common work sheds, training centers, and collective marketing facility hubs',       Icon: ShgIcon, color: '#9A6E14' },
+  { sector: 'Urban Development',       examples: 'Public recreational parks, community halls, and municipal solid waste structures',   Icon: UrbanIcon, color: '#3B5949' },
 ];
 
 const NON_PERMISSIBLE = [
@@ -94,7 +95,7 @@ export default async function Home() {
           LEFT JOIN mps ON works.mp_id = mps.id 
           GROUP BY cid 
           ORDER BY sanctioned DESC 
-          LIMIT 100`,
+          LIMIT 30`,
         db.$queryRaw`
           SELECT category as sector, SUM(sanctioned_amount) as amount
           FROM works 
@@ -221,20 +222,23 @@ export default async function Home() {
     <main className="main-content">
 
       {/* Hero Section */}
-      <section style={{ textAlign: 'center', padding: '48px 0 40px' }}>
-        <h1 style={{ fontSize: '3rem', fontWeight: 800, letterSpacing: '-1.5px', lineHeight: 1.15, marginBottom: '16px' }}>
-          Members of Parliament<br />
-          <span style={{ background: 'linear-gradient(to right, var(--accent), #D4AF37)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent' }}>
+      <section style={{ textAlign: 'center', padding: 'clamp(22px, 5vw, 48px) 0 clamp(24px, 4vw, 40px)' }}>
+        <h1 style={{ fontSize: 'clamp(1.65rem, 5.2vw, 3rem)', fontWeight: 800, letterSpacing: '-0.03em', lineHeight: 1.15, marginBottom: '16px' }}>
+          <span style={{ background: 'linear-gradient(to right, var(--accent), #D4AF37)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent', display: 'inline-block' }}>
+            Members of Parliament
+          </span>
+          <br />
+          <span style={{ background: 'linear-gradient(to right, var(--accent), #D4AF37)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent', display: 'inline-block' }}>
             Local Area Development Scheme
           </span>
         </h1>
-        <p style={{ color: 'var(--text-muted)', fontSize: '1.05rem', maxWidth: '640px', margin: '0 auto 40px', lineHeight: 1.6 }}>
+        <p style={{ color: 'var(--text-muted)', fontSize: 'clamp(0.9rem, 2.5vw, 1.05rem)', maxWidth: '640px', margin: '0 auto clamp(24px, 4vw, 40px)', lineHeight: 1.6 }}>
           A transparent, canonical, and authority-separated platform for managing parliamentary constituency development works - providing ₹5 Crore annually per Member of Parliament to construct durable community assets.
         </p>
       </section>
 
       {/* Scheme-level Statistics Dashboard */}
-      <section style={{ marginBottom: '48px' }}>
+      <section style={{ marginBottom: 'clamp(24px, 4.5vw, 48px)' }}>
         <h2 className="section-title">Scheme-Level Statistics</h2>
 
         {/* Row 1 - Core Financials */}
@@ -248,7 +252,7 @@ export default async function Home() {
             <div className="stat-label">Sanctioned (Committed)</div>
             <div className="stat-value">{fmt(sanctionedAmount)}</div>
             <div className="stat-sub">{commitPct}% of released entitlement</div>
-            <div className="util-bar-wrap" style={{ marginTop: '10px' }}>
+            <div className="util-bar-wrap" style={{ marginTop: 'auto', paddingTop: 0 }}>
               <div className="util-bar" style={{ width: `${commitPct}%` }} />
             </div>
           </div>
@@ -256,13 +260,13 @@ export default async function Home() {
             <div className="stat-label">Funds Expended</div>
             <div className="stat-value">{fmt(expendedAmount)}</div>
             <div className="stat-sub">{expendPct}% of sanctioned amount</div>
-            <div className="util-bar-wrap" style={{ marginTop: '10px' }}>
+            <div className="util-bar-wrap" style={{ marginTop: 'auto', paddingTop: 0 }}>
               <div className={`util-bar ${expendPct < 50 ? 'warn' : ''}`} style={{ width: `${expendPct}%` }} />
             </div>
           </div>
           <div className="stat-card">
             <div className="stat-label">Uncommitted Balance</div>
-            <div className="stat-value" style={{ color: 'var(--success)' }}>{fmt(uncommitted)}</div>
+            <div className="stat-value" style={{ background: 'none', WebkitTextFillColor: 'var(--success)', color: 'var(--success)' }}>{fmt(uncommitted)}</div>
             <div className="stat-sub">{100 - commitPct}% available for new works</div>
           </div>
         </div>
@@ -271,13 +275,13 @@ export default async function Home() {
         <div className="grid-4" style={{ marginBottom: '16px' }}>
           {[
             { label: 'Total Works', value: totalWorks.toLocaleString(), sub: `${totalProposals.toLocaleString()} proposals submitted`, color: 'var(--accent)' },
-            { label: 'Active (In Execution)', value: activeWorks.toLocaleString(), sub: `${sanctionedWorks.toLocaleString()} newly sanctioned`, color: 'var(--warning)' },
-            { label: 'Completed', value: completedWorks.toLocaleString(), sub: `${utilisedWorks.toLocaleString()} fully utilised`, color: '#6366F1' },
-            { label: 'Utilisation Rate', value: `${utilPct}%`, sub: 'proposals completed and utilised', color: utilPct < 30 ? 'var(--danger)' : 'var(--success)' },
+            { label: 'Active (In Execution)', value: activeWorks.toLocaleString(), sub: `${sanctionedWorks.toLocaleString()} newly sanctioned`, color: '#9A6E14' },
+            { label: 'Completed', value: completedWorks.toLocaleString(), sub: `${utilisedWorks.toLocaleString()} fully utilised`, color: 'var(--success)' },
+            { label: 'Utilisation Rate', value: `${utilPct}%`, sub: 'proposals completed and utilised', color: utilPct < 30 ? '#B45309' : 'var(--success)' },
           ].map(({ label, value, sub, color }) => (
             <div key={label} className="stat-card">
               <div className="stat-label">{label}</div>
-              <div className="stat-value" style={{ fontSize: '2rem', color }}>{value}</div>
+              <div className="stat-value" style={{ fontSize: '2rem', background: 'none', WebkitTextFillColor: color, color }}>{value}</div>
               <div className="stat-sub">{sub}</div>
             </div>
           ))}
@@ -295,7 +299,7 @@ export default async function Home() {
               { badge: 'ST', label: 'Scheduled Tribe Areas', amount: stAmount, pct: stPct, target: 7.5, met: stPct >= 7.5, cls: 'st-badge' },
             ].map(({ badge, label, amount, pct, target, met, cls }) => (
               <div key={badge}>
-                <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '6px' }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap', gap: '6px', marginBottom: '6px' }}>
                   <span style={{ fontSize: '0.875rem' }}><span className={cls}>{badge}</span> {label}</span>
                   <span style={{ fontSize: '0.85rem', color: met ? 'var(--success)' : 'var(--danger)', fontWeight: 700 }}>
                     {fmt(amount)} ({pct}%) {met ? 'Compliant' : `Requires ${target}%`}
@@ -314,12 +318,14 @@ export default async function Home() {
         </div>
 
         {/* Row 4 - State Distribution */}
-        <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap', marginBottom: '16px' }}>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(145px, 1fr))', gap: '10px', marginBottom: '16px' }}>
           {Object.entries(stateDist).map(([state, count]) => (
-            <div key={state} className="glass-card" style={{ padding: '10px 18px', borderRadius: '12px', display: 'flex', alignItems: 'center', gap: '10px' }}>
+            <div key={state} className="glass-card" style={{ padding: '10px 14px', borderRadius: '12px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '6px' }}>
               <span className={`tag ${stateTagClass(state)}`}>{state}</span>
-              <span style={{ fontWeight: 700, fontSize: '1.1rem' }}>{count.toLocaleString()}</span>
-              <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>work{count !== 1 ? 's' : ''}</span>
+              <span style={{ display: 'inline-flex', alignItems: 'baseline', gap: '5px' }}>
+                <span style={{ fontWeight: 800, fontSize: '1.1rem' }}>{count.toLocaleString()}</span>
+                <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>work{count !== 1 ? 's' : ''}</span>
+              </span>
             </div>
           ))}
         </div>
@@ -327,15 +333,15 @@ export default async function Home() {
 
       {/* Sector-wise Fund Allocation */}
       {topSectors.length > 0 && (
-        <section style={{ marginBottom: '48px' }} className="glass-card">
+        <section style={{ marginBottom: 'clamp(24px, 4.5vw, 48px)' }} className="glass-card">
           <h2 className="section-title" style={{ fontSize: '1.05rem' }}>Sector-wise Fund Allocation</h2>
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+          <div className="mobile-list-scroll" style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
             {topSectors.map(([sector, amount]) => {
               const pct = sanctionedAmount > 0 ? Math.round((amount / sanctionedAmount) * 100) : 0;
-              const color = SECTOR_COLORS[sector] || '#94A3B8';
+              const color = SECTOR_COLORS[sector] || '#2A3A31';
               return (
                 <div key={sector}>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '5px' }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap', gap: '6px', marginBottom: '5px' }}>
                     <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                       <span style={{ width: '10px', height: '10px', borderRadius: '50%', background: color, display: 'inline-block', flexShrink: 0 }} />
                       <span style={{ fontSize: '0.875rem', fontWeight: 500 }}>{sector}</span>
@@ -354,9 +360,9 @@ export default async function Home() {
 
       {/* Per-Constituency Fund Utilisation Report */}
       {constRows.length > 0 && (
-        <section style={{ marginBottom: '48px' }}>
+        <section style={{ marginBottom: 'clamp(24px, 4.5vw, 48px)' }}>
           <h2 className="section-title">Fund Utilisation by Constituency</h2>
-          <div style={{ overflowX: 'auto' }}>
+          <div className="mobile-scroll-box">
             <table className="data-table">
               <thead>
                 <tr>
@@ -398,15 +404,19 @@ export default async function Home() {
 
       {/* Year-wise Breakdown */}
       {yearRows.length > 0 && (
-        <section style={{ marginBottom: '48px' }} className="glass-card">
+        <section style={{ marginBottom: 'clamp(24px, 4.5vw, 48px)' }} className="glass-card">
           <h2 className="section-title" style={{ fontSize: '1.05rem' }}>Year-wise Works &amp; Fund Summary</h2>
-          <div style={{ display: 'flex', gap: '14px', flexWrap: 'wrap' }}>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))', gap: '10px' }}>
             {yearRows.map(([yr, data]) => (
-              <div key={yr} className="glass-card" style={{ padding: '16px 20px', borderRadius: '12px', minWidth: '180px', flex: '1 1 180px' }}>
-                <div style={{ fontSize: '1.35rem', fontWeight: 800, color: 'var(--accent)', marginBottom: '4px' }}>{yr}</div>
-                <div style={{ fontSize: '0.82rem', color: 'var(--text-muted)' }}>{data.works.toLocaleString()} works</div>
-                <div style={{ fontSize: '1rem', fontWeight: 700, marginTop: '6px' }}>{fmt(data.sanctioned)}</div>
-                <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)' }}>sanctioned</div>
+              <div key={yr} className="glass-card" style={{ padding: '12px 14px', borderRadius: '12px', display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
+                <div>
+                  <div style={{ fontSize: 'clamp(1.1rem, 4vw, 1.35rem)', fontWeight: 800, color: 'var(--accent)', marginBottom: '3px' }}>{yr}</div>
+                  <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>{data.works.toLocaleString()} works</div>
+                </div>
+                <div style={{ marginTop: '8px' }}>
+                  <div style={{ fontSize: '0.96rem', fontWeight: 700 }}>{fmt(data.sanctioned)}</div>
+                  <div style={{ fontSize: '0.7rem', color: 'var(--text-muted)' }}>sanctioned</div>
+                </div>
               </div>
             ))}
           </div>
@@ -415,19 +425,19 @@ export default async function Home() {
 
       {/* Implementing Agency Distribution */}
       {Object.keys(agencyMap).length > 0 && (
-        <section style={{ marginBottom: '48px' }} className="glass-card">
+        <section style={{ marginBottom: 'clamp(24px, 4.5vw, 48px)' }} className="glass-card">
           <details>
-            <summary style={{ fontSize: '1rem', outline: 'none', cursor: 'pointer', listStyle: 'none', display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderBottom: '1px solid var(--border-color)', paddingBottom: '12px', flexWrap: 'wrap', gap: '8px' }}>
-              <span className="section-title" style={{ margin: 0 }}>Implementing Agency Distribution</span>
-              <span style={{ fontSize: '0.8rem', color: 'var(--text-muted)', background: 'rgba(42, 58, 49, 0.06)', padding: '4px 10px', borderRadius: '8px' }}>Toggle View</span>
+            <summary className="disclosure-summary" style={{ fontSize: '1rem', outline: 'none', display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderBottom: '1px solid var(--border-color)', paddingBottom: '10px', gap: '10px', flexWrap: 'nowrap' }}>
+              <span className="section-title" style={{ margin: 0, fontSize: 'clamp(0.92rem, 3.6vw, 1.05rem)', lineHeight: 1.25 }}>Implementing Agency Distribution</span>
+              <span style={{ fontSize: '0.76rem', fontWeight: 700, color: 'var(--text-muted)', background: 'rgba(42, 58, 49, 0.08)', padding: '5px 10px', borderRadius: '8px', whiteSpace: 'nowrap', flexShrink: 0 }}>View Details ▾</span>
             </summary>
             <div style={{ display: 'flex', flexDirection: 'column', gap: '12px', marginTop: '20px' }}>
               {Object.entries(agencyMap).sort((a, b) => b[1].amount - a[1].amount).map(([name, data]) => {
                 const pct = sanctionedAmount > 0 ? Math.round((data.amount / sanctionedAmount) * 100) : 0;
                 return (
-                  <div key={name} style={{ display: 'flex', alignItems: 'center', gap: '14px' }}>
-                    <span style={{ minWidth: '220px', fontSize: '0.85rem', fontWeight: 500, color: 'var(--accent)' }}>{name}</span>
-                    <div className="util-bar-wrap" style={{ flex: 1 }}>
+                  <div key={name} style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: '8px 14px' }}>
+                    <span style={{ flex: '1 1 200px', minWidth: 0, fontSize: '0.85rem', fontWeight: 500, color: 'var(--accent)', wordBreak: 'break-word' }}>{name}</span>
+                    <div className="util-bar-wrap" style={{ flex: '2 1 160px', minWidth: '120px' }}>
                       <div className="util-bar" style={{ width: `${pct}%` }} />
                     </div>
                     <span style={{ fontSize: '0.8rem', color: 'var(--text-muted)', whiteSpace: 'nowrap' }}>{data.count.toLocaleString()} works · {fmt(data.amount)} ({pct}%)</span>
@@ -440,70 +450,72 @@ export default async function Home() {
       )}
 
       {/* Role Access Cards */}
-      <section style={{ marginBottom: '48px' }}>
+      <section style={{ marginBottom: 'clamp(24px, 4.5vw, 48px)' }}>
         <h2 className="section-title">Access by Role</h2>
         <div className="grid">
           <MpWorkspaceCard />
 
-          <Link href="/authority" className="glass-card" style={{ display: 'block' }}>
+          <Link href="/authority" className="glass-card" style={{ display: 'flex', flexDirection: 'column', height: '100%' }}>
             <div style={{ marginBottom: '16px', display: 'flex', alignItems: 'center' }}>
-              <AuthorityIcon size={32} color="var(--danger)" />
+              <AuthorityIcon size={32} color="var(--accent)" />
             </div>
-            <h3 style={{ fontSize: '1.1rem', marginBottom: '8px', color: 'var(--danger)', fontWeight: 700 }}>Designated Authority</h3>
-            <p style={{ color: 'var(--text-muted)', fontSize: '0.875rem', marginBottom: '16px', lineHeight: 1.5 }}>
+            <h3 style={{ fontSize: '1.1rem', marginBottom: '8px', color: 'var(--accent)', fontWeight: 700 }}>Designated Authority</h3>
+            <p style={{ color: 'var(--text-muted)', fontSize: '0.875rem', marginBottom: '16px', lineHeight: 1.5, flex: 1 }}>
               Scrutinise submitted proposals for statutory eligibility, duplication risks, and cost-reasonableness. Authorise or reject proposals with canonical justification.
             </p>
-            <div style={{ color: 'var(--danger)', fontWeight: 700, fontSize: '0.875rem' }}>Enter Authority Board &rarr;</div>
+            <div style={{ color: '#8C6410', fontWeight: 700, fontSize: '0.875rem', marginTop: 'auto' }}>Enter Authority Board &rarr;</div>
           </Link>
 
-          <Link href="/officer" className="glass-card" style={{ display: 'block' }}>
+          <Link href="/officer" className="glass-card" style={{ display: 'flex', flexDirection: 'column', height: '100%' }}>
             <div style={{ marginBottom: '16px', display: 'flex', alignItems: 'center' }}>
               <OfficerIcon size={32} color="var(--success)" />
             </div>
             <h3 style={{ fontSize: '1.1rem', marginBottom: '8px', color: 'var(--success)', fontWeight: 700 }}>Implementing Officer</h3>
-            <p style={{ color: 'var(--text-muted)', fontSize: '0.875rem', marginBottom: '16px', lineHeight: 1.5 }}>
+            <p style={{ color: 'var(--text-muted)', fontSize: '0.875rem', marginBottom: '16px', lineHeight: 1.5, flex: 1 }}>
               Oversee execution across statutory lifecycle states (Sanctioned, In Execution, Completed, Utilised) and submit verifiable, immutable geo-tagged evidence.
             </p>
-            <div style={{ color: 'var(--success)', fontWeight: 700, fontSize: '0.875rem' }}>Enter Officer Dashboard &rarr;</div>
+            <div style={{ color: 'var(--success)', fontWeight: 700, fontSize: '0.875rem', marginTop: 'auto' }}>Enter Officer Dashboard &rarr;</div>
           </Link>
 
-          <Link href="/public" className="glass-card" style={{ display: 'block' }}>
+          <Link href="/public" className="glass-card" style={{ display: 'flex', flexDirection: 'column', height: '100%' }}>
             <div style={{ marginBottom: '16px', display: 'flex', alignItems: 'center' }}>
-              <PublicIcon size={32} color="#D4AF37" />
+              <PublicIcon size={32} color="#8C6410" />
             </div>
             <h3 style={{ fontSize: '1.1rem', marginBottom: '8px', color: 'var(--text-main)', fontWeight: 700 }}>General Public</h3>
-            <p style={{ color: 'var(--text-muted)', fontSize: '0.875rem', marginBottom: '16px', lineHeight: 1.5 }}>
+            <p style={{ color: 'var(--text-muted)', fontSize: '0.875rem', marginBottom: '16px', lineHeight: 1.5, flex: 1 }}>
               Access transparent, open records of all sanctioned works, detailed sector breakdowns, expenditure metrics, and geo-tagged photographic verification.
             </p>
-            <div style={{ color: '#D4AF37', fontWeight: 700, fontSize: '0.875rem' }}>View Public Portal &rarr;</div>
+            <div style={{ color: '#8C6410', fontWeight: 700, fontSize: '0.875rem', marginTop: 'auto' }}>View Public Portal &rarr;</div>
           </Link>
 
-          <Link href="/upload" className="glass-card" style={{ display: 'block', borderColor: 'rgba(99, 102, 241, 0.25)' }}>
+          <Link href="/upload" className="glass-card" style={{ display: 'flex', flexDirection: 'column', height: '100%', borderColor: 'rgba(21, 128, 61, 0.25)' }}>
             <div style={{ marginBottom: '16px', display: 'flex', alignItems: 'center' }}>
-              <CameraIcon size={32} color="#6366F1" />
+              <span style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', backgroundColor: '#2A3A31', borderRadius: '10px', padding: '6px', border: '1px solid rgba(212, 175, 55, 0.35)' }}>
+                <CameraIcon size={24} color="#D4AF37" />
+              </span>
             </div>
-            <h3 style={{ fontSize: '1.1rem', marginBottom: '8px', color: '#6366F1', fontWeight: 700 }}>Geo-Tag Verification</h3>
-            <p style={{ color: 'var(--text-muted)', fontSize: '0.875rem', marginBottom: '16px', lineHeight: 1.5 }}>
+            <h3 style={{ fontSize: '1.1rem', marginBottom: '8px', color: 'var(--text-main)', fontWeight: 700 }}>Geo-Tag Verification</h3>
+            <p style={{ color: 'var(--text-muted)', fontSize: '0.875rem', marginBottom: '16px', lineHeight: 1.5, flex: 1 }}>
               Verify strict camera EXIF coordinate validation for physical evidence records, ensuring only genuine, location-verified photographs are registered.
             </p>
-            <div style={{ color: '#6366F1', fontWeight: 700, fontSize: '0.875rem' }}>Open Verification Tool &rarr;</div>
+            <div style={{ color: 'var(--success)', fontWeight: 700, fontSize: '0.875rem', marginTop: 'auto' }}>Open Verification Tool &rarr;</div>
           </Link>
         </div>
       </section>
 
       {/* Permissible vs Non-permissible Classification */}
-      <section style={{ marginBottom: '48px' }}>
+      <section style={{ marginBottom: 'clamp(24px, 4.5vw, 48px)' }}>
         <h2 className="section-title">Permissible Works Classification</h2>
-        <div className="grid-2" style={{ gap: '24px', alignItems: 'start' }}>
+        <div className="grid-2" style={{ gap: '20px', alignItems: 'start' }}>
 
           {/* Permissible Works Column */}
           <div>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '16px', flexWrap: 'wrap' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '12px', flexWrap: 'wrap' }}>
               <span style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', background: 'var(--surface-2)', color: 'var(--success)', borderRadius: '8px', padding: '6px 14px', fontSize: '0.8rem', fontWeight: 700, border: '1px solid rgba(21, 128, 61, 0.2)', borderLeft: '3px solid var(--success)' }}>
                 <CheckIcon size={16} color="var(--success)" /> Permissible Works (12 Priority Sectors)
               </span>
             </div>
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+            <div className="mobile-list-scroll" style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
               {PERMISSIBLE.map(({ sector, examples, Icon, color }) => (
                 <div key={sector} style={{ background: 'var(--surface-2)', borderRadius: '10px', padding: '12px 16px', border: '1px solid var(--border-color)', borderLeft: `4px solid ${color}`, boxShadow: '0 2px 6px rgba(42, 58, 49, 0.04)' }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '4px' }}>
@@ -518,12 +530,12 @@ export default async function Home() {
 
           {/* Non-permissible Works Column */}
           <div>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '16px', flexWrap: 'wrap' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '12px', flexWrap: 'wrap' }}>
               <span style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', background: 'var(--surface-2)', color: '#B91C1C', borderRadius: '8px', padding: '6px 14px', fontSize: '0.8rem', fontWeight: 700, border: '1px solid rgba(185, 28, 28, 0.2)', borderLeft: '3px solid #B91C1C' }}>
                 <ProhibitedIcon size={16} color="#B91C1C" /> Non-Permissible Works (Statutory Disqualifications)
               </span>
             </div>
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+            <div className="mobile-list-scroll" style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
               {NON_PERMISSIBLE.map((item, i) => (
                 <div key={i} style={{ background: 'var(--surface-2)', borderRadius: '10px', padding: '12px 16px', display: 'flex', alignItems: 'flex-start', gap: '10px', border: '1px solid var(--border-color)', borderLeft: '4px solid #B91C1C', boxShadow: '0 2px 6px rgba(42, 58, 49, 0.04)' }}>
                   <span style={{ flexShrink: 0, marginTop: '2px' }}>
@@ -554,7 +566,7 @@ export default async function Home() {
       </section>
 
       {/* About MPLADS Section */}
-      <section style={{ marginTop: '48px', padding: '32px', background: 'var(--surface-2)', borderRadius: '14px', border: '1px solid var(--border-color)', boxShadow: '0 4px 16px rgba(42, 58, 49, 0.04)' }}>
+      <section style={{ marginTop: 'clamp(24px, 4.5vw, 48px)', padding: 'clamp(16px, 3vw, 32px)', background: 'var(--surface-2)', borderRadius: '14px', border: '1px solid var(--border-color)', boxShadow: '0 4px 16px rgba(42, 58, 49, 0.04)' }}>
         <h2 style={{ fontSize: '1.05rem', fontWeight: 700, marginBottom: '16px', color: 'var(--accent)' }}>About the MPLAD Scheme</h2>
         <div className="grid-2" style={{ gap: '24px' }}>
           <div>

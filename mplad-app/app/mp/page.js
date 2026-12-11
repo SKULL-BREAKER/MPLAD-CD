@@ -91,7 +91,7 @@ export default async function MPView() {
   const [balanceData, scst, proposals] = await Promise.all([
     getEntitlementBalance(member_id, year_val),
     getSCSTUtilisation(member_id, year_val),
-    db.work.findMany({ take: 100,
+    db.work.findMany({ take: 30,
       where: { ...districtFilter, status: 'PROPOSED' },
       orderBy: { id: 'asc' },
     }),
@@ -104,7 +104,7 @@ export default async function MPView() {
     <main className="main-content">
       {/* ── Header & Entitlement ── */}
       <header style={{ marginBottom: '32px' }}>
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px' }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '12px', marginBottom: '20px' }}>
           <div>
             <h2 style={{ fontSize: '1.6rem', fontWeight: 800 }}> MP Workspace</h2>
             <div style={{ color: 'var(--text-muted)', fontSize: '0.875rem', marginTop: '4px' }}>
@@ -158,7 +158,7 @@ export default async function MPView() {
           </h3>
           <div className="grid-2">
             <div>
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '6px' }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '6px', marginBottom: '6px' }}>
                 <span style={{ fontSize: '0.875rem' }}><span className="sc-badge">SC</span> Scheduled Caste Areas</span>
                 <span style={{ fontSize: '0.85rem', color: scst.scMet ? 'var(--success)' : 'var(--warning)' }}>
                   {fmt(scst.scAmount)} / {fmt(scst.scTarget)} ({scst.scPct}%)
@@ -173,7 +173,7 @@ export default async function MPView() {
               </div>
             </div>
             <div>
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '6px' }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '6px', marginBottom: '6px' }}>
                 <span style={{ fontSize: '0.875rem' }}><span className="st-badge">ST</span> Scheduled Tribe Areas</span>
                 <span style={{ fontSize: '0.85rem', color: scst.stMet ? 'var(--success)' : 'var(--warning)' }}>
                   {fmt(scst.stAmount)} / {fmt(scst.stTarget)} ({scst.stPct}%)

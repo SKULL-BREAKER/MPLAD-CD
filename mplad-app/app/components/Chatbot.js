@@ -5,38 +5,31 @@ import { AiIcon, CloseIcon, SendIcon } from './Icons';
 // Lightweight markdown renderer (no external dependencies)
 function renderMarkdown(text) {
   if (!text) return '';
-  return text
+  let html = text
+    .replace(/\r\n/g, '\n')
     .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
-    .replace(/`([^`]+)`/g, '<code style="background:rgba(42,58,49,0.08);padding:1px 5px;border-radius:4px;font-size:0.85em;color:#1E2D24">$1</code>')
+    .replace(/`([^`]+)`/g, '<code style="background:rgba(42,58,49,0.08);padding:1px 5px;border-radius:4px;font-size:0.84em;color:#1E2D24">$1</code>')
     .replace(/\|(.+)\|/g, (line) => {
       if (line.includes('---') || /^\|[\s:\-]+\|$/.test(line.trim())) return '';
-      const cells = line.split('|').filter(Boolean).map(c => `<td style="padding:6px 8px;border:1px solid rgba(42,58,49,0.12);font-size:0.78rem">${c.trim()}</td>`).join('');
+      const cells = line.split('|').filter(Boolean).map(c => `<td style="padding:5px 8px;border:1px solid rgba(42,58,49,0.12);font-size:0.76rem">${c.trim()}</td>`).join('');
       return `<tr>${cells}</tr>`;
     })
-    .replace(/(<tr>.*<\/tr>\n?)+/gs, m => `<div style="overflow-x:auto;margin:8px 0;"><table style="border-collapse:collapse;width:100%;border:1px solid rgba(42,58,49,0.12)">${m}</table></div>`)
+    .replace(/(<tr>.*<\/tr>\n?)+/gs, m => `<div style="overflow-x:auto;margin:6px 0;"><table style="border-collapse:collapse;width:100%;border:1px solid rgba(42,58,49,0.12)">${m}</table></div>`)
     .replace(/^[•\-\*] (.+)$/gm, '<li>$1</li>')
-    .replace(/(<li>.*<\/li>\n?)+/gs, m => `<ul style="margin:6px 0 6px 18px;padding:0">${m}</ul>`)
-    .replace(/^#### (.+)$/gm, '<h5 style="margin:8px 0 3px;font-size:0.85rem;color:#1E2D24;font-weight:700">$1</h5>')
-    .replace(/^### (.+)$/gm, '<h4 style="margin:10px 0 4px;font-size:0.92rem;color:#1E2D24;font-weight:800">$1</h4>')
-    .replace(/^## (.+)$/gm, '<h3 style="margin:12px 0 6px;font-size:0.98rem;color:#1E2D24;font-weight:800">$1</h3>')
-    .replace(/\_(.+?)\_/g, '<em>$1</em>')
-    .replace(/\n/g, '<br>');
-}
+    .replace(/(<li>.*<\/li>\n?)+/gs, m => `<ul>${m.replace(/\n+/g, '')}</ul>`)
+    .replace(/^#### (.+)$/gm, '<h5 style="margin:8px 0 4px;font-size:0.84rem;color:#1E2D24;font-weight:700">$1</h5>')
+    .replace(/^### (.+)$/gm, '<h4 style="margin:8px 0 4px;font-size:0.9rem;color:#1E2D24;font-weight:800">$1</h4>')
+    .replace(/^## (.+)$/gm, '<h3 style="margin:8px 0 4px;font-size:0.95rem;color:#1E2D24;font-weight:800">$1</h3>')
+    .replace(/(^|\s)\_([^_\n]+?)\_(?=\s|[.,!?:;]|$)/g, '$1<em>$2</em>');
 
-const SUGGESTIONS = {
-  officer: [
-    'View national scheme statistics',
-    'List top 5 sanctioned projects',
-    'Inspect high risk works',
-    'District allocation summary',
-  ],
-  public: [
-    'Explain MPLADS framework',
-    'View national scheme statistics',
-    'Mandatory SC and ST community works',
-    'District allocation summary',
-  ],
-};
+  // Remove trailing newlines right after block tags before converting remaining line breaks
+  html = html
+    .replace(/(<\/(?:h[345]|ul|div)>)\n+/g, '$1')
+    .replace(/\n{2,}/g, '<br><br>')
+    .replace(/\n/g, '<br>');
+
+  return html;
+}
 
 function TypingDots() {
   return (
@@ -63,13 +56,15 @@ export default function Chatbot({ role }) {
   ]);
   const [input, setInput] = useState('');
   const [loading, setLoading] = useState(false);
-  const [showSuggestions, setShowSuggestions] = useState(true);
-  const messagesEndRef = useRef(null);
+  const messagesBoxRef = useRef(null);
   const inputRef = useRef(null);
 
   useEffect(() => {
-    messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
-  }, [messages]);
+    const el = messagesBoxRef.current;
+    if (el) {
+      el.scrollTop = el.scrollHeight;
+    }
+  }, [messages, loading, isOpen]);
 
   useEffect(() => {
     if (isOpen) setTimeout(() => inputRef.current?.focus(), 100);
@@ -78,7 +73,6 @@ export default function Chatbot({ role }) {
   const send = async (text) => {
     const msg = text || input.trim();
     if (!msg) return;
-    setShowSuggestions(false);
     const newMessages = [...messages, { sender: 'user', text: msg }];
     setMessages(newMessages);
     setInput('');
@@ -99,7 +93,6 @@ export default function Chatbot({ role }) {
         {
           sender: 'bot',
           text: data.reply || 'No information returned for this query.',
-          suggestions: data.suggestions || [],
         },
       ]);
     } catch {
@@ -130,12 +123,15 @@ export default function Chatbot({ role }) {
         @keyframes chatSlideUp { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: translateY(0); } }
         .prahari-window {
           position: fixed;
-          bottom: 96px;
+          bottom: 90px;
           right: 24px;
-          width: 390px;
+          width: 410px;
           max-width: calc(100vw - 32px);
-          height: 580px;
-          max-height: calc(100vh - 120px);
+          height: min(560px, calc(100vh - 148px));
+          height: min(560px, calc(100dvh - 148px));
+          max-height: calc(100vh - 148px);
+          max-height: calc(100dvh - 148px);
+          min-height: 0;
           background: #FFFFFF;
           border-radius: 16px;
           box-shadow: 0 16px 40px rgba(30,45,36,0.22);
@@ -146,12 +142,37 @@ export default function Chatbot({ role }) {
           border: 1px solid rgba(42,58,49,0.15);
           animation: chatSlideUp 0.25s ease-out;
         }
+        .prahari-messages {
+          flex: 1;
+          min-height: 0;
+          overflow-y: auto;
+          overflow-x: hidden;
+          scrollbar-width: thin;
+          scrollbar-color: rgba(42,58,49,0.25) transparent;
+        }
+        .prahari-messages::-webkit-scrollbar { width: 5px; }
+        .prahari-messages::-webkit-scrollbar-track { background: transparent; }
+        .prahari-messages::-webkit-scrollbar-thumb { background: rgba(42,58,49,0.22); border-radius: 99px; }
+        .prahari-messages::-webkit-scrollbar-button { display: none; height: 0; width: 0; }
+        .prahari-md > :first-child { margin-top: 0 !important; }
+        .prahari-md > :last-child { margin-bottom: 0 !important; }
+        .prahari-md ul { margin: 4px 0 6px 18px; padding: 0; }
+        .prahari-md li { margin-bottom: 3px; }
         @media (max-width: 600px) {
+          .prahari-fab {
+            bottom: 14px !important;
+            right: 14px !important;
+            width: 52px !important;
+            height: 52px !important;
+          }
           .prahari-window {
-            bottom: 84px;
-            right: 16px;
-            width: calc(100vw - 32px);
-            height: calc(100vh - 110px);
+            bottom: 76px;
+            right: 10px;
+            left: 10px;
+            width: auto;
+            max-width: none;
+            height: min(520px, calc(100dvh - 108px));
+            max-height: calc(100dvh - 108px);
           }
         }
       `}</style>
@@ -185,42 +206,44 @@ export default function Chatbot({ role }) {
           <div style={{
             background: brandPrimary,
             color: '#FDFBF7',
-            padding: '14px 18px',
+            padding: '12px 16px',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'space-between',
+            gap: 8,
             borderBottom: '2px solid #D4AF37',
             flexShrink: 0,
           }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 10, minWidth: 0, flex: 1 }}>
               <AiIcon size={28} variant="nav" />
-              <div>
-                <div style={{ fontWeight: 800, fontSize: '0.95rem', letterSpacing: '-0.2px', color: '#FDFBF7' }}>
+              <div style={{ minWidth: 0 }}>
+                <div style={{ fontWeight: 800, fontSize: '0.94rem', letterSpacing: '-0.2px', color: '#FDFBF7', whiteSpace: 'nowrap' }}>
                   ZUDO AI
                 </div>
-                <div style={{ fontSize: '0.7rem', color: '#D4AF37', marginTop: 2, fontWeight: 500 }}>
-                  {loading ? 'Consulting Audit Ledger...' : 'Verified Active · Live Audit Ledger'}
+                <div style={{ fontSize: '0.68rem', color: '#D4AF37', marginTop: 1, fontWeight: 500, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                  {loading ? 'Processing query...' : 'Online · Live Audit Ledger'}
                 </div>
               </div>
             </div>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexShrink: 0 }}>
               <span style={{
-                fontSize: '0.65rem',
+                fontSize: '0.62rem',
                 background: 'rgba(212,175,55,0.15)',
                 color: '#D4AF37',
                 border: '1px solid rgba(212,175,55,0.3)',
                 padding: '3px 8px',
                 borderRadius: 6,
                 fontWeight: 700,
-                letterSpacing: '0.5px',
+                letterSpacing: '0.4px',
                 textTransform: 'uppercase',
+                whiteSpace: 'nowrap',
               }}>
-                {role === 'officer' ? 'Officer Clearance' : 'Public Clearance'}
+                {role === 'officer' ? 'Officer' : 'Public'}
               </span>
               <button
                 onClick={() => setIsOpen(false)}
                 aria-label="Close Assistant"
-                style={{ background: 'none', border: 'none', color: '#FDFBF7', cursor: 'pointer', padding: 2, display: 'flex' }}
+                style={{ background: 'none', border: 'none', color: '#FDFBF7', cursor: 'pointer', padding: 4, display: 'flex', flexShrink: 0 }}
               >
                 <CloseIcon size={16} />
               </button>
@@ -228,92 +251,49 @@ export default function Chatbot({ role }) {
           </div>
 
           {/* Message History */}
-          <div style={{
-            flex: 1,
-            overflowY: 'auto',
-            padding: '16px 14px',
-            display: 'flex',
-            flexDirection: 'column',
-            gap: 12,
-            background: '#F9FAF9',
-          }}>
+          <div
+            ref={messagesBoxRef}
+            className="prahari-messages"
+            style={{
+              padding: '14px',
+              display: 'flex',
+              flexDirection: 'column',
+              gap: 10,
+              background: '#F9FAF9',
+            }}
+          >
             {messages.map((msg, i) => (
               <div
                 key={i}
                 style={{
                   alignSelf: msg.sender === 'user' ? 'flex-end' : 'flex-start',
-                  maxWidth: '88%',
+                  flexShrink: 0,
+                  width: 'fit-content',
+                  maxWidth: msg.sender === 'user' ? '82%' : '90%',
                   background: msg.sender === 'user' ? brandPrimary : '#FFFFFF',
                   color: msg.sender === 'user' ? '#FDFBF7' : '#1E2D24',
-                  padding: '11px 14px',
+                  padding: msg.sender === 'user' ? '9px 14px' : '11px 14px',
                   borderRadius: msg.sender === 'user' ? '14px 14px 3px 14px' : '14px 14px 14px 3px',
-                  fontSize: '0.85rem',
-                  lineHeight: 1.55,
+                  fontSize: '0.84rem',
+                  lineHeight: 1.5,
                   boxShadow: '0 2px 8px rgba(30,45,36,0.06)',
                   border: msg.sender === 'bot' ? '1px solid rgba(42,58,49,0.1)' : '1px solid rgba(212,175,55,0.3)',
-                  overflowX: 'auto',
+                  wordBreak: 'break-word',
+                  overflowWrap: 'anywhere',
                 }}
               >
                 {msg.sender === 'bot' ? (
-                  <>
-                    <div dangerouslySetInnerHTML={{ __html: renderMarkdown(msg.text) }} />
-                    {msg.suggestions && msg.suggestions.length > 0 && i === messages.length - 1 && !loading && (
-                      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, marginTop: 10, paddingTop: 8, borderTop: '1px solid rgba(42,58,49,0.08)' }}>
-                        {msg.suggestions.map((s, sIdx) => (
-                          <button
-                            key={sIdx}
-                            className="prahari-suggestion"
-                            onClick={() => send(s)}
-                            style={{
-                              background: 'rgba(212,175,55,0.08)',
-                              border: '1px solid rgba(212,175,55,0.3)',
-                              borderRadius: 6,
-                              padding: '4px 8px',
-                              fontSize: '0.72rem',
-                              cursor: 'pointer',
-                              color: '#1E2D24',
-                              fontWeight: 600,
-                            }}
-                          >
-                            {s}
-                          </button>
-                        ))}
-                      </div>
-                    )}
-                  </>
+                  <div className="prahari-md" dangerouslySetInnerHTML={{ __html: renderMarkdown(msg.text) }} />
                 ) : (
                   msg.text
                 )}
               </div>
             ))}
 
-            {/* Suggested Queries */}
-            {showSuggestions && messages.length === 1 && (
-              <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, marginTop: 4 }}>
-                {(SUGGESTIONS[role] || SUGGESTIONS.public).map(s => (
-                  <button
-                    key={s}
-                    className="prahari-suggestion"
-                    onClick={() => send(s)}
-                    style={{
-                      background: '#FFFFFF',
-                      borderRadius: 8,
-                      padding: '6px 12px',
-                      fontSize: '0.78rem',
-                      cursor: 'pointer',
-                      color: '#1E2D24',
-                      fontWeight: 600,
-                    }}
-                  >
-                    {s}
-                  </button>
-                ))}
-              </div>
-            )}
-
             {loading && (
               <div style={{
                 alignSelf: 'flex-start',
+                flexShrink: 0,
                 background: '#FFFFFF',
                 border: '1px solid rgba(42,58,49,0.1)',
                 borderRadius: '14px 14px 14px 3px',
@@ -323,7 +303,7 @@ export default function Chatbot({ role }) {
                 <TypingDots />
               </div>
             )}
-            <div ref={messagesEndRef} />
+            <div style={{ height: 2, flexShrink: 0 }} />
           </div>
 
           {/* Prompt Input Form */}
@@ -344,11 +324,13 @@ export default function Chatbot({ role }) {
               type="text"
               value={input}
               onChange={e => setInput(e.target.value)}
-              placeholder="Ask about a project, district, or rule..."
+              placeholder=""
+              aria-label="Message input"
               disabled={loading}
               style={{
                 flex: 1,
-                padding: '10px 14px',
+                minWidth: 0,
+                padding: '10px 12px',
                 borderRadius: 10,
                 border: '1.5px solid rgba(42,58,49,0.15)',
                 background: '#F9FAF9',
@@ -362,24 +344,23 @@ export default function Chatbot({ role }) {
               type="submit"
               className="prahari-send"
               disabled={loading || !input.trim()}
+              aria-label="Send message"
+              title="Send"
               style={{
-                padding: '10px 16px',
+                padding: '10px 14px',
                 borderRadius: 10,
                 border: 'none',
                 background: brandPrimary,
                 color: '#D4AF37',
-                fontWeight: 700,
-                fontSize: '0.85rem',
                 cursor: (loading || !input.trim()) ? 'not-allowed' : 'pointer',
                 opacity: (loading || !input.trim()) ? 0.5 : 1,
                 display: 'inline-flex',
                 alignItems: 'center',
-                gap: 6,
-                whiteSpace: 'nowrap',
+                justifyContent: 'center',
+                flexShrink: 0,
               }}
             >
-              <span>Transmit</span>
-              <SendIcon size={14} color="#D4AF37" />
+              <SendIcon size={16} color="#D4AF37" />
             </button>
           </form>
         </div>

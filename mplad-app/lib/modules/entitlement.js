@@ -16,16 +16,15 @@ export async function getEntitlementBalance(member_id, year_val) {
 
   if (annual_amount === 0) return { annual: 0, balance: 0, committed: 0 };
 
-  const activeWorks = await db.work.findMany({
-    where: { 
-      mp_id: member_id, 
-      fy: String(year_val), 
-      status: { notIn: ['COMPLETED', 'UTILISED', 'completed', 'utilised'] } 
-    },
-    select: { sanctioned_amount: true },
-  });
+  const [agg] = await db.$queryRaw`
+    SELECT COALESCE(SUM(sanctioned_amount), 0) as committed
+    FROM works
+    WHERE mp_id = ${member_id}
+      AND fy = ${String(year_val)}
+      AND status NOT IN ('COMPLETED', 'UTILISED', 'completed', 'utilised')
+  `.catch(() => [{ committed: 0 }]);
 
-  const committed = activeWorks.reduce((sum, w) => sum + (w.sanctioned_amount || 0), 0);
+  const committed = Number(agg?.committed || 0);
   const balance = annual_amount - committed;
 
   return { annual: annual_amount, committed, balance };

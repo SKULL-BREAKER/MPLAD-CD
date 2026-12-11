@@ -75,7 +75,8 @@ export async function middleware(request) {
 
     // Inject verified identity into request headers for downstream handlers
     const headers = new Headers(request.headers);
-    headers.set('x-user-id', String(payload.mp_id || payload.officer_id || payload.id || ''));
+    const resolvedUserId = payload.mp_id || payload.officer_id || payload.user_id || payload.id || payload.sub || '';
+    headers.set('x-user-id', String(resolvedUserId));
     headers.set('x-user-role', String(payload.role || ''));
     headers.set('x-district-id', String(payload.district_id || ''));
 

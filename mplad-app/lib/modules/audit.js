@@ -1,4 +1,5 @@
 'use server';
+import crypto from 'crypto';
 import db from '../db';
 
 // Canonical actor type codes per architecture spec
@@ -6,7 +7,7 @@ const VALID_ACTOR_TYPES = new Set(['MEMBER', 'AUTHORITY', 'OFFICER', 'PUBLIC']);
 
 /**
  * ACTION-AUDIT: append-only, immutable, non-deletable, non-updatable. Minimal facts only.
- * actor_type_code  ∈ {MEMBER, AUTHORITY, OFFICER, PUBLIC}
+ * actor_type_code  in {MEMBER, AUTHORITY, OFFICER, PUBLIC}
  * reason_term_id   required only if rejecting a proposal; null otherwise.
  */
 export async function appendAuditLog(actor_type_code, affected_identity_id, state_change_code, reason_term_id = null) {
@@ -20,12 +21,14 @@ export async function appendAuditLog(actor_type_code, affected_identity_id, stat
     throw new Error('state_change_code must be a non-empty string.');
   }
 
-  return await db.actionAudit.create({
+  return await db.auditAction.create({
     data: {
-      actor_type_code,
-      affected_identity_id,
-      state_change_code,
-      reason_term_id: reason_term_id ?? null,
+      id: `AUD-${crypto.randomBytes(6).toString('hex').toUpperCase()}`,
+      work_id: affected_identity_id,
+      action: state_change_code,
+      actor: actor_type_code,
+      note: reason_term_id ?? `${actor_type_code} recorded ${state_change_code}`,
+      at: new Date().toISOString(),
     },
   });
 }

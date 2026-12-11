@@ -74,22 +74,23 @@ export default function SignupPage() {
     }}>
       <style>{`
         .login-input {
-          width: 100%; padding: 12px 14px; border: 1.5px solid #E5E7EB;
-          borderRadius: 10px; fontSize: 0.95rem; outline: none;
-          transition: border-color 0.2s; background: #FAFAFA; boxSizing: border-box;
+          width: 100%; padding: 12px 14px; border: 1.5px solid rgba(42, 58, 49, 0.16);
+          border-radius: 10px; font-size: 0.94rem; outline: none;
+          transition: border-color 0.2s, box-shadow 0.2s; background: #FFFFFF; color: #1E2D24; box-sizing: border-box;
         }
-        .login-input:focus { border-color: #D4AF37; box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.2); background: white; }
+        .login-input:focus { border-color: #D4AF37; box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.22); background: white; }
         .login-btn { transition: all 0.2s; }
-        .login-btn:hover:not(:disabled) { opacity: 0.9; transform: translateY(-1px); box-shadow: 0 4px 14px rgba(42, 58, 49, 0.25); }
+        .login-btn:hover:not(:disabled) { background: #2A3A31 !important; color: #D4AF37 !important; transform: translateY(-1px); box-shadow: 0 6px 16px rgba(42, 58, 49, 0.22); }
         .login-btn:active:not(:disabled) { transform: scale(0.98); }
       `}</style>
 
       <div style={{
-        width: '100%', maxWidth: 420,
-        background: 'var(--surface-2, white)',
-        borderRadius: 24, padding: '48px 36px',
-        boxShadow: '0 16px 40px rgba(0,0,0,0.1)',
-        border: '1px solid rgba(0,0,0,0.05)',
+        width: '100%', maxWidth: 440,
+        background: '#FDFBF7',
+        borderRadius: 20, padding: 'clamp(22px, 5vw, 40px) clamp(16px, 4.5vw, 32px)',
+        boxShadow: '0 16px 40px rgba(42, 58, 49, 0.12)',
+        border: '1px solid rgba(42, 58, 49, 0.12)',
+        borderTop: '4px solid #D4AF37',
       }}>
         {/* Icon */}
         <div style={{
@@ -109,11 +110,11 @@ export default function SignupPage() {
         {/* Already exists notice */}
         {alreadyExists && (
           <div style={{
-            background: '#EFF6FF', border: '1px solid #BFDBFE', color: '#1E40AF',
+            background: 'rgba(212, 175, 55, 0.12)', border: '1px solid rgba(212, 175, 55, 0.35)', color: '#1E2D24',
             borderRadius: 10, padding: '14px', marginBottom: 20, fontSize: '0.85rem', textAlign: 'center', lineHeight: 1.6,
           }}>
-            <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, justifyContent: 'center' }}><MailIcon size={16} color="#1E40AF" /> This email address is already registered.</span><br />
-            <Link href="/login" style={{ color: '#1D4ED8', fontWeight: 700, textDecoration: 'underline' }}>
+            <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, justifyContent: 'center' }}><MailIcon size={16} color="#8C6410" /> This email address is already registered.</span><br />
+            <Link href="/login" style={{ color: '#8C6410', fontWeight: 700, textDecoration: 'underline' }}>
               Sign in to your existing account →
             </Link>
           </div>
@@ -141,7 +142,7 @@ export default function SignupPage() {
 
         <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
           <div>
-            <label style={{ fontSize: '0.82rem', fontWeight: 600, color: '#374151', display: 'block', marginBottom: 6 }}>
+            <label style={{ fontSize: '0.82rem', fontWeight: 700, color: '#2A3A31', display: 'block', marginBottom: 6 }}>
               Full Name
             </label>
             <input
@@ -155,7 +156,7 @@ export default function SignupPage() {
             />
           </div>
           <div>
-            <label style={{ fontSize: '0.82rem', fontWeight: 600, color: '#374151', display: 'block', marginBottom: 6 }}>
+            <label style={{ fontSize: '0.82rem', fontWeight: 700, color: '#2A3A31', display: 'block', marginBottom: 6 }}>
               Email Address
             </label>
             <input
@@ -169,7 +170,7 @@ export default function SignupPage() {
             />
           </div>
           <div>
-            <label style={{ fontSize: '0.82rem', fontWeight: 600, color: '#374151', display: 'block', marginBottom: 6 }}>
+            <label style={{ fontSize: '0.82rem', fontWeight: 700, color: '#2A3A31', display: 'block', marginBottom: 6 }}>
               Role
             </label>
             <select
@@ -180,14 +181,13 @@ export default function SignupPage() {
               required
             >
               <option value="OFFICER">District Planning Officer</option>
-              <option value="MP">Member of Parliament</option>
               <option value="ADMIN">Central Administrator</option>
             </select>
           </div>
 
-          {(role === 'OFFICER' || role === 'MP') && (
+          {role === 'OFFICER' && (
             <div>
-              <label style={{ fontSize: '0.82rem', fontWeight: 600, color: '#374151', display: 'block', marginBottom: 6 }}>
+              <label style={{ fontSize: '0.82rem', fontWeight: 700, color: '#2A3A31', display: 'block', marginBottom: 6 }}>
                 Assigned District Jurisdiction
               </label>
               <select
@@ -212,7 +212,7 @@ export default function SignupPage() {
           )}
 
           <div>
-            <label style={{ fontSize: '0.82rem', fontWeight: 600, color: '#374151', display: 'block', marginBottom: 6 }}>
+            <label style={{ fontSize: '0.82rem', fontWeight: 700, color: '#2A3A31', display: 'block', marginBottom: 6 }}>
               Password
             </label>
             <div style={{ position: 'relative' }}>
@@ -249,20 +249,20 @@ export default function SignupPage() {
             disabled={loading || success}
             className="login-btn"
             style={{
-              width: '100%', padding: '14px', marginTop: 4,
-              background: (loading || success) ? '#9CA3AF' : '#1E2D24',
-              color: 'white', border: 'none', borderRadius: 12,
+              width: '100%', padding: '13px', marginTop: 4,
+              background: (loading || success) ? '#5E7065' : '#1E2D24',
+              color: '#FDFBF7', border: '1px solid rgba(212, 175, 55, 0.45)', borderRadius: 12,
               cursor: (loading || success) ? 'not-allowed' : 'pointer',
-              fontWeight: 700, fontSize: '1rem', letterSpacing: '0.3px',
+              fontWeight: 700, fontSize: '0.96rem', letterSpacing: '0.3px',
             }}
           >
-            {loading ? 'Creating Account…' : 'Sign Up'}
+            {loading ? 'Creating Account...' : 'Sign Up'}
           </button>
         </form>
         
         <div style={{ marginTop: 24, textAlign: 'center', fontSize: '0.85rem' }}>
-          <span style={{ color: 'var(--text-muted, #666)' }}>Already have an account? </span>
-          <Link href="/login" style={{ color: 'var(--primary, #10B981)', fontWeight: 600, textDecoration: 'none' }}>
+          <span style={{ color: 'var(--text-muted, #5E7065)' }}>Already have an account? </span>
+          <Link href="/login" style={{ color: '#8C6410', fontWeight: 700, textDecoration: 'none' }}>
             Sign In
           </Link>
         </div>

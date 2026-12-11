@@ -66,7 +66,7 @@ export default function ResetPasswordPage({ searchParams }) {
       <div style={{
         width: '100%', maxWidth: 420,
         background: 'var(--surface-2, white)',
-        borderRadius: 24, padding: '48px 36px',
+        borderRadius: 24, padding: 'clamp(24px, 5vw, 48px) clamp(18px, 4.5vw, 36px)',
         boxShadow: '0 16px 40px rgba(0,0,0,0.1)',
         border: '1px solid rgba(0,0,0,0.05)',
       }}>

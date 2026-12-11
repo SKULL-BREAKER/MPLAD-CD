@@ -22,9 +22,7 @@ const prismaClientSingleton = () => {
     datasources: {
       db: { url: `file:${DB_PATH}` },
     },
-    log: process.env.NODE_ENV === 'development'
-      ? ['query', 'info', 'warn', 'error']
-      : ['warn', 'error'],
+    log: ['warn', 'error'],
   });
 };
 

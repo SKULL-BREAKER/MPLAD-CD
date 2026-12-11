@@ -1,14 +1,16 @@
 'use client';
 
 import { useState } from 'react';
+import { useSession } from 'next-auth/react';
 
 export default function AdminIngestPage() {
+  const { data: session } = useSession();
   const [file, setFile] = useState(null);
   const [report, setReport] = useState(null);
   const [error, setError] = useState(null);
   const [loading, setLoading] = useState(false);
   const [mode, setMode] = useState('dryrun'); // dryrun or commit
-  const [adminToken, setAdminToken] = useState('test-admin-token'); // Easy testing
+  const [bearerToken, setBearerToken] = useState('');
 
   const handleFileChange = (e) => {
     setFile(e.target.files[0]);
@@ -27,16 +29,18 @@ export default function AdminIngestPage() {
     formData.append('file', file);
 
     try {
+      const headers = {};
+      if (bearerToken.trim()) {
+        headers['Authorization'] = `Bearer ${bearerToken.trim()}`;
+      }
       const res = await fetch(`/api/ingest/csv?mode=${uploadMode}`, {
         method: 'POST',
-        headers: {
-          'X-Admin-Token': adminToken,
-        },
+        headers,
         body: formData,
       });
 
       const data = await res.json();
-      if (!data.ok) {
+      if (!res.ok || !data.ok) {
         throw new Error(data.error || 'Upload failed');
       }
 
@@ -53,13 +57,17 @@ export default function AdminIngestPage() {
       <h1 className="text-2xl font-bold mb-6">OMS CSV Data Ingest</h1>
       
       <div className="mb-6 p-4 border rounded shadow-sm bg-white">
+        <div className="mb-4 text-sm text-gray-600">
+          Session role: <strong>{session?.user?.role || 'Not signed in'}</strong>
+        </div>
         <div className="mb-4">
-          <label className="block text-sm font-medium mb-1">Admin Token</label>
+          <label className="block text-sm font-medium mb-1">Optional Bearer JWT (leave blank when signed in as Admin)</label>
           <input 
             type="password" 
-            value={adminToken} 
-            onChange={e => setAdminToken(e.target.value)} 
-            className="border p-2 rounded w-64"
+            value={bearerToken} 
+            onChange={e => setBearerToken(e.target.value)} 
+            placeholder="Uses signed-in session cookie automatically"
+            className="border p-2 rounded w-80"
           />
         </div>
 

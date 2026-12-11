@@ -2252,13 +2252,15 @@ Grounded Database Facts:
 ${groundingContext}`;
 
     const prompt = `${systemPrompt}\n\nUser Question: ${message}`;
-    const resp = await ai.models.generateContent({
-      model: 'gemini-2.0-flash',
-      contents: prompt,
-    });
-
-    if (resp && resp.text) {
-      return sanitizeOutput(resp.text);
+    for (const model of ['gemini-2.5-flash', 'gemini-2.0-flash']) {
+      try {
+        const resp = await ai.models.generateContent({ model, contents: prompt });
+        if (resp && resp.text) {
+          return sanitizeOutput(resp.text);
+        }
+      } catch (modelErr) {
+        console.warn(`Gemini model ${model} unavailable:`, modelErr?.message || modelErr);
+      }
     }
   } catch (err) {
     console.error('Gemini invocation error, falling back to local engine:', err);
@@ -2288,12 +2290,7 @@ export async function POST(request) {
     if (geminiReply) {
       return NextResponse.json({
         reply: geminiReply,
-        suggestions: [
-          'View national scheme statistics',
-          'Inspect Work #134703',
-          'Compare Kaushambi and Varanasi',
-          'Explain Detector D2',
-        ],
+        suggestions: [],
       });
     }
 
@@ -2301,7 +2298,7 @@ export async function POST(request) {
     const result = await synthesizeResponse(intent, role);
     return NextResponse.json({
       reply: sanitizeOutput(result.reply),
-      suggestions: result.suggestions || [],
+      suggestions: [],
     });
   } catch (err) {
     console.error('[chat API error]', err);

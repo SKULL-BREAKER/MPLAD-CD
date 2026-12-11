@@ -18,20 +18,23 @@ const nextConfig = {
           { key: 'X-Content-Type-Options', value: 'nosniff' },
           // Stop referrer leaking across origins
           { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
-          // Disable browser features not needed
-          { key: 'Permissions-Policy', value: 'camera=(), microphone=(), geolocation=(), payment=()' },
-          // Force HTTPS (1 year)
-          { key: 'Strict-Transport-Security', value: 'max-age=31536000; includeSubDomains' },
+          // Allow same-origin camera & geolocation (required for Live Camera and EXIF/GPS Evidence Upload)
+          { key: 'Permissions-Policy', value: 'camera=(self), microphone=(), geolocation=(self), payment=()' },
+          // Force HTTPS only in production (avoid breaking local HTTP / LAN dev URLs)
+          ...(process.env.NODE_ENV === 'production'
+            ? [{ key: 'Strict-Transport-Security', value: 'max-age=31536000; includeSubDomains' }]
+            : []),
           // Content Security Policy — tightened for gov portal
           {
             key: 'Content-Security-Policy',
             value: [
               "default-src 'self'",
-              "script-src 'self' 'unsafe-inline' 'unsafe-eval'",   // Next.js requires unsafe-inline/eval in dev
+              "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://cdn.jsdelivr.net",   // Next.js + ECharts CDN
               "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
               "font-src 'self' https://fonts.gstatic.com",
               "img-src 'self' data: blob:",
-              "connect-src 'self'",
+              "media-src 'self' blob:",
+              "connect-src 'self' https://cdn.jsdelivr.net",
               "frame-ancestors 'none'",
               "base-uri 'self'",
               "form-action 'self'",

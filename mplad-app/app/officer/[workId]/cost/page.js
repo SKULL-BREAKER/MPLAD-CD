@@ -12,7 +12,7 @@
  *  6. Spec card + officer Confirm/Edit form
  */
 
-import { useState, useEffect, useRef } from 'react';
+import { use, useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -165,7 +165,8 @@ function buildComparisonBar(estimates, sanctioned) {
 // Main page component
 // ─────────────────────────────────────────────────────────────────────────────
 export default function CostJustificationPage({ params }) {
-  const workId = params.workId;
+  const resolvedParams = use(params);
+  const workId = resolvedParams?.workId;
 
   const [data, setData]         = useState(null);
   const [indexData, setIndexData] = useState(null);
@@ -173,7 +174,7 @@ export default function CostJustificationPage({ params }) {
   const [error, setError]       = useState(null);
   const [activeTab, setActiveTab] = useState('waterfall');
   const [showSpecForm, setShowSpecForm] = useState(false);
-  const [specForm, setSpecForm]         = useState({ category: '', spec: {} });
+  const [specForm, setSpecForm]         = useState({ category: '', specVars: {} });
   const [specSubmitting, setSpecSubmitting] = useState(false);
   const [specMsg, setSpecMsg]           = useState(null);
 
@@ -199,7 +200,7 @@ export default function CostJustificationPage({ params }) {
     ])
       .then(([costData, idxData]) => {
         if (costData.success) setData(costData);
-        else setError(costData.error);
+        else setError(costData.error || 'Failed to load cost estimate');
         if (idxData.success) setIndexData(idxData);
         setLoading(false);
       })
@@ -216,7 +217,7 @@ export default function CostJustificationPage({ params }) {
   }) : null;
 
   useECharts(waterfallRef, waterfallOption, [data]);
-  useECharts(sparklineRef, indexData ? buildSparklines(indexData, null) : null, [indexData]);
+  useECharts(sparklineRef, indexData ? buildSparklines(indexData, data?.estimates?.norm?.month || null) : null, [indexData, data]);
   useECharts(compBarRef, data ? buildComparisonBar(data.estimates, data.sanctioned_amount) : null, [data]);
 
   // Spec confirm/edit handler
@@ -273,20 +274,20 @@ export default function CostJustificationPage({ params }) {
   const boqItems     = data?.boq || [];
 
   return (
-    <main className="main-content" style={{ maxWidth: 1100, margin: '0 auto', padding: 24 }}>
+    <main className="main-content" style={{ maxWidth: 1100, margin: '0 auto' }}>
       {/* Header */}
       <div style={{ marginBottom: 24 }}>
         <Link href="/officer/investigator" style={{ color: 'var(--text-muted)', fontSize: '0.85rem', display: 'inline-flex', alignItems: 'center', gap: 6, marginBottom: 12 }}>
           ← Back to Investigator Queue
         </Link>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 16, flexWrap: 'wrap' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap', justifyContent: 'space-between' }}>
           <div>
             <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', fontWeight: 600, letterSpacing: '0.05em', textTransform: 'uppercase', marginBottom: 4 }}>
               Cost Justification Analysis · V3
             </div>
-            <h1 style={{ fontSize: '1.6rem', fontWeight: 800 }}>Work ID: {workId?.slice(0, 12)}…</h1>
+            <h1 style={{ fontSize: 'clamp(1.25rem, 4.2vw, 1.6rem)', fontWeight: 800 }}>Work ID: {workId?.slice(0, 12)}…</h1>
           </div>
-          <div style={{ marginLeft: 'auto', display: 'flex', gap: 12 }}>
+          <div style={{ display: 'flex', gap: 12 }}>
             <a
               href={`/api/works/${workId}/cost-estimate`}
               target="_blank"
@@ -444,7 +445,7 @@ export default function CostJustificationPage({ params }) {
       </div>
 
       {/* Tab nav */}
-      <div style={{ display: 'flex', gap: 4, marginBottom: 20, borderBottom: '1px solid #1e293b', paddingBottom: 0 }}>
+      <div style={{ display: 'flex', gap: 4, marginBottom: 20, borderBottom: '1px solid #1e293b', paddingBottom: 0, overflowX: 'auto' }}>
         {[
           { id: 'waterfall', label: ' Cost Waterfall' },
           { id: 'boq',       label: ' Itemized BoQ' },
@@ -459,7 +460,7 @@ export default function CostJustificationPage({ params }) {
               background: activeTab === tab.id ? 'rgba(56,189,248,0.1)' : 'transparent',
               border: 'none', borderBottom: activeTab === tab.id ? '2px solid var(--accent)' : '2px solid transparent',
               color: activeTab === tab.id ? 'var(--accent)' : 'var(--text-muted)',
-              padding: '8px 16px', fontSize: '0.85rem', fontWeight: 600, cursor: 'pointer', transition: 'all 0.15s',
+              padding: '8px 14px', fontSize: '0.85rem', fontWeight: 600, cursor: 'pointer', transition: 'all 0.15s', whiteSpace: 'nowrap',
             }}
           >
             {tab.label}
@@ -586,7 +587,7 @@ export default function CostJustificationPage({ params }) {
               const last = indexData.raw[indexData.raw.length - 1];
               const base = indexData.raw.find(r => r.month === '2021-06') || indexData.raw[0];
               return (
-                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 12, marginTop: 16 }}>
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(120px, 1fr))', gap: 12, marginTop: 16 }}>
                   {[
                     { name: 'Steel', val: last?.steel_idx, base: base?.steel_idx, color: '#62A4B0' },
                     { name: 'Cement', val: last?.cement_idx, base: base?.cement_idx, color: '#C48F37' },
@@ -640,14 +641,14 @@ export default function CostJustificationPage({ params }) {
         {/* 5. Bilingual Memo */}
         {activeTab === 'memo' && (
           <div>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 12, marginBottom: 16 }}>
               <div>
                 <h3 style={{ fontSize: '1rem', fontWeight: 700, marginBottom: 4 }}>Bilingual Official Memo</h3>
                 <p style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>Auto-generated official memo for dossier inclusion.</p>
               </div>
               <button className="btn" onClick={() => window.print()} style={{ background: 'rgba(56,189,248,0.2)', color: '#62A4B0', border: '1px solid #62A4B0' }}> Print Memo</button>
             </div>
-            <div className="memo-print-area" style={{ background: '#fff', color: '#000', padding: '40px', borderRadius: '4px', fontFamily: 'serif' }}>
+            <div className="memo-print-area" style={{ background: '#fff', color: '#000', padding: 'clamp(16px, 4vw, 40px)', borderRadius: '4px', fontFamily: 'serif' }}>
               <style>{`
                 @media print {
                   body * { visibility: hidden; }
@@ -656,11 +657,11 @@ export default function CostJustificationPage({ params }) {
                 }
               `}</style>
               <div style={{ textAlign: 'center', borderBottom: '2px solid #000', paddingBottom: 16, marginBottom: 24 }}>
-                <h2 style={{ margin: '0 0 8px 0', fontSize: '1.5rem', fontWeight: 'bold' }}>GOVERNMENT OF INDIA / भारत सरकार</h2>
-                <h3 style={{ margin: '0', fontSize: '1.2rem' }}>MPLADS COST JUSTIFICATION MEMO / लागत औचित्य ज्ञापन</h3>
+                <h2 style={{ margin: '0 0 8px 0', fontSize: 'clamp(1.1rem, 3.5vw, 1.5rem)', fontWeight: 'bold' }}>GOVERNMENT OF INDIA / भारत सरकार</h2>
+                <h3 style={{ margin: '0', fontSize: 'clamp(0.95rem, 3vw, 1.2rem)' }}>MPLADS COST JUSTIFICATION MEMO / लागत औचित्य ज्ञापन</h3>
               </div>
               
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '20px', marginBottom: '24px', fontSize: '1rem' }}>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 220px), 1fr))', gap: '16px', marginBottom: '24px', fontSize: '0.95rem' }}>
                 <div>
                   <p><strong>Work ID:</strong> {workId}</p>
                   <p><strong>Category:</strong> {spec?.category || 'N/A'}</p>
@@ -690,14 +691,14 @@ export default function CostJustificationPage({ params }) {
                 <p style={{ margin: 0, fontSize: '0.95rem' }}>{evidenceCard?.body || 'No detailed evidence generated.'}</p>
               </div>
 
-              <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: '60px' }}>
-                <div style={{ textAlign: 'center' }}>
-                  <div style={{ width: '200px', borderBottom: '1px solid #000', marginBottom: '8px' }}></div>
+              <div style={{ display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap', gap: '24px', marginTop: '48px' }}>
+                <div style={{ textAlign: 'center', flex: '1 1 160px' }}>
+                  <div style={{ maxWidth: '200px', width: '100%', margin: '0 auto 8px', borderBottom: '1px solid #000' }}></div>
                   <div>System Generated</div>
                   <div style={{ fontSize: '0.85rem' }}>प्रणाली जनित</div>
                 </div>
-                <div style={{ textAlign: 'center' }}>
-                  <div style={{ width: '200px', borderBottom: '1px solid #000', marginBottom: '8px' }}></div>
+                <div style={{ textAlign: 'center', flex: '1 1 160px' }}>
+                  <div style={{ maxWidth: '200px', width: '100%', margin: '0 auto 8px', borderBottom: '1px solid #000' }}></div>
                   <div>Authorised Officer</div>
                   <div style={{ fontSize: '0.85rem' }}>प्राधिकृत अधिकारी</div>
                 </div>

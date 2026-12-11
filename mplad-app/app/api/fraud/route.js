@@ -13,14 +13,13 @@ export async function GET(request) {
 
   try {
     const { searchParams } = new URL(request.url);
-    const top = parseInt(searchParams.get('top') || '50', 10);
+    const top = Math.min(250, Math.max(1, parseInt(searchParams.get('top') || '50', 10) || 50));
 
-    const result = await runFraudEngine();
+    const result = await runFraudEngine({ top });
 
-    // Return top N works + summary + district flags
     return NextResponse.json({
       ok: true,
-      perWork:       result.perWork.slice(0, top),
+      perWork:       result.perWork,
       districtFlags: result.districtFlags,
       summary:       result.summary,
     });

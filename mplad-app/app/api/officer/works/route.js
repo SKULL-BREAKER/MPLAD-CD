@@ -57,7 +57,10 @@ export async function POST(request) {
     if (!work) {
       return NextResponse.json({ error: 'Work not found' }, { status: 404 });
     }
-    if (work.district_id !== payload.constituency_id) {
+    const isAdmin = payload.role === 'ADMIN';
+    const userDistrict = String(payload.constituency_id || payload.district_id || '').trim().toUpperCase();
+    const workDistrict = String(work.district_id || '').trim().toUpperCase();
+    if (!isAdmin && (!userDistrict || (workDistrict && workDistrict !== userDistrict))) {
       return NextResponse.json({ error: 'Access denied - not your constituency' }, { status: 403 });
     }
 
@@ -73,6 +76,11 @@ export async function POST(request) {
         return NextResponse.json({ error: 'Work is already fully utilised' }, { status: 400 });
       }
       await updateExecutionState(work_id, nextState);
+      try {
+        revalidatePath('/officer');
+        revalidatePath('/public');
+        revalidatePath(`/work/${work_id}`);
+      } catch {}
       return NextResponse.json({ success: true, new_state: nextState });
     }
 

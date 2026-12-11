@@ -9,7 +9,7 @@ const geistMono = Geist_Mono({ variable: '--font-geist-mono', subsets: ['latin']
 export const viewport = {
   width: 'device-width',
   initialScale: 1,
-  themeColor: '#0A0F1E',
+  themeColor: '#2A3A31',
 };
 
 export const metadata = {

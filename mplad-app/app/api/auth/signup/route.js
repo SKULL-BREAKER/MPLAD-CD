@@ -15,6 +15,13 @@ export async function POST(req) {
     }
 
     const emailFormatted = email.toLowerCase().trim();
+    const normalizedRole = (role || 'OFFICER').toUpperCase().trim();
+    if (!['OFFICER', 'ADMIN'].includes(normalizedRole)) {
+      return NextResponse.json(
+        { error: 'Public registration is restricted to Officer and Central Administrator roles.' },
+        { status: 403 }
+      );
+    }
 
     const existingUser = await db.user.findFirst({
       where: { email: emailFormatted },
@@ -29,10 +36,8 @@ export async function POST(req) {
     
     // Assign a valid constituency/district from the master database
     let assignedDistrict = district_id ? district_id.trim().toUpperCase() : null;
-    if (!assignedDistrict) {
-      if (role === 'OFFICER' || role === 'MP') {
-        assignedDistrict = 'KAUSHAMBI'; // Default benchmark constituency with 2,584 real projects
-      }
+    if (!assignedDistrict && normalizedRole === 'OFFICER') {
+      assignedDistrict = 'KAUSHAMBI'; // Default benchmark constituency with 2,584 real projects
     }
 
     const newUser = await db.user.create({
@@ -41,7 +46,7 @@ export async function POST(req) {
         name: name.trim(),
         email: emailFormatted,
         password_hash,
-        role: role || 'OFFICER',
+        role: normalizedRole,
         district_id: assignedDistrict,
         created_at: new Date().toISOString(),
       },

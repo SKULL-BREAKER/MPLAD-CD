@@ -1,55 +1,19 @@
 import db from '../../lib/db';
 import Chatbot from '../components/Chatbot';
-import EvidenceUploadForm from '../components/EvidenceUploadForm';
-import { appendEvidence } from '../../lib/modules/execution';
-import { revalidatePath } from 'next/cache';
 import PublicWorksList from './PublicWorksList';
 
 // N2 Fix: Public view must only show works in active/completed states - not PROPOSED
 const PUBLIC_VISIBLE_STATES = ['SANCTIONED', 'IN-EXECUTION', 'COMPLETED', 'UTILISED'];
 
 const SECTOR_COLORS = {
-  'Drinking Water': '#0EA5E9', 'Education': '#8B5CF6', 'Electricity': '#C48F37',
-  'Non-Conventional Energy': '#10B981', 'Healthcare & Sanitation': '#C55A5A',
-  'Irrigation': '#14B8A6', 'Railways/Roads/Bridges': '#6B7280', 'Sports': '#D97746',
-  'Agriculture': '#84CC16', 'Self-Help Group': '#EC4899', 'Urban Development': '#62A4B0',
-  'Other': '#94A3B8',
+  'Drinking Water': '#0EA5E9', 'Education': '#2A3A31', 'Electricity': '#C48F37',
+  'Non-Conventional Energy': '#15803D', 'Healthcare & Sanitation': '#C55A5A',
+  'Irrigation': '#14B8A6', 'Railways/Roads/Bridges': '#5E7065', 'Sports': '#D97746',
+  'Agriculture': '#65A30D', 'Self-Help Group': '#A16207', 'Urban Development': '#2A3A31',
+  'Normal/Others': '#2A3A31', 'Other': '#2A3A31',
 };
 
-async function handleUploadPublicEvidence(formData) {
-  'use server';
-  const work_id = formData.get('work_id')?.toString();
-  const media_type = formData.get('media_type')?.toString() || 'PHOTO';
-  const lat = parseFloat(formData.get('latitude') || '28.6139');
-  const lng = parseFloat(formData.get('longitude') || '77.2090');
-  const file = formData.get('evidence_photo');
-  
-  if (!work_id) return;
-  
-  let image_path = null;
-  if (file && file.size > 0) {
-    const buffer = Buffer.from(await file.arrayBuffer());
-    const crypto = require('crypto');
-    const fs = require('fs');
-    const path = require('path');
-    
-    const uploadDir = path.join(process.cwd(), 'public', 'uploads', work_id);
-    if (!fs.existsSync(uploadDir)) {
-      fs.mkdirSync(uploadDir, { recursive: true });
-    }
-    const filename = crypto.randomBytes(4).toString('hex') + '.jpg';
-    const filePath = path.join(uploadDir, filename);
-    fs.writeFileSync(filePath, buffer);
-    image_path = `/uploads/${work_id}/${filename}`;
-  }
-
-  try {
-    await appendEvidence(work_id, media_type, lat, lng, 'PUBLIC', image_path);
-  } catch (e) {
-    console.error('[Public Evidence Error]', e.message);
-  }
-  revalidatePath('/public');
-}
+export const dynamic = 'force-dynamic';
 
 export const metadata = {
   title: 'Public Portal - MPLADS Works Transparency',
@@ -59,34 +23,36 @@ export const metadata = {
 import { unstable_cache } from 'next/cache';
 
 export default async function PublicView() {
-  const getCachedPublicData = unstable_cache(
+  const getCachedPublicWorks = unstable_cache(
     async () => {
-      const works = await db.work.findMany({
-        take: 100, // Limit to 100 for the feed, but cache the result
+      return await db.work.findMany({
+        take: 48,
         where: { status: { in: ['SANCTIONED', 'IN-EXECUTION', 'COMPLETED', 'UTILISED', 'sanctioned', 'in-execution', 'completed', 'utilised'] } },
         orderBy: { id: 'asc' },
       });
-
-      const allEvidence = await db.evidenceSubmission.findMany({
-        orderBy: { created_at: 'desc' }
-      });
-
-      return { works, allEvidence };
     },
-    ['public-works-v1'],
-    { revalidate: 30 } // Cache for 30 seconds
+    ['public-works-only-v3'],
+    { revalidate: 60 }
   );
 
-  const { works, allEvidence } = await getCachedPublicData().catch((e) => {
+  const cachedWorks = await getCachedPublicWorks().catch((e) => {
     console.error("DB Error:", e);
-    return { works: [], allEvidence: [] };
+    return [];
   });
+  const workIds = cachedWorks.map(w => w.id);
+  const allEvidence = workIds.length > 0
+    ? await db.evidenceSubmission.findMany({
+        where: { work_id: { in: workIds } },
+        orderBy: { created_at: 'desc' },
+      }).catch(() => [])
+    : [];
+
   const evidenceMap = {};
   allEvidence.forEach(e => {
     evidenceMap[e.work_id] = evidenceMap[e.work_id] || [];
     evidenceMap[e.work_id].push(e);
   });
-  works.forEach(w => w.evidence = evidenceMap[w.id] || []);
+  const works = cachedWorks.map(w => ({ ...w, evidence: evidenceMap[w.id] || [] }));
 
   const totalSanctioned = works.reduce((s, w) => s + (w.sanctioned_amount || 0), 0);
   const totalExpended = works.reduce((s, w) => s + (w.expenditure || 0), 0);
@@ -122,7 +88,7 @@ export default async function PublicView() {
     <main className="main-content">
       {/* Header */}
       <header style={{ marginBottom: '32px' }}>
-        <div style={{ display: 'inline-block', background: 'rgba(56,189,248,0.1)', border: '1px solid rgba(56,189,248,0.2)', borderRadius: '99px', padding: '5px 14px', fontSize: '0.78rem', color: 'var(--accent)', fontWeight: 600, marginBottom: '12px' }}>
+        <div style={{ display: 'inline-block', background: 'rgba(212,175,55,0.14)', border: '1px solid rgba(212,175,55,0.35)', borderRadius: '99px', padding: '5px 14px', fontSize: '0.78rem', color: 'var(--accent)', fontWeight: 600, marginBottom: '12px' }}>
           Transparency Portal · Public Access · Read-Only
         </div>
         <h1 style={{ fontSize: '2rem', fontWeight: 800, marginBottom: '8px' }}>Public Works Portal</h1>
@@ -173,13 +139,13 @@ export default async function PublicView() {
           <p style={{ fontSize: '0.8rem', color: 'var(--text-muted)', marginBottom: '16px' }}>
             Distribution of sanctioned funds across MPLADS priority sectors
           </p>
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+          <div className="mobile-list-scroll" style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
             {sectorBreakdown.map(([sector, data]) => {
               const pct = totalSanctioned > 0 ? Math.round((data.amount / totalSanctioned) * 100) : 0;
-              const color = SECTOR_COLORS[sector] || '#94A3B8';
+              const color = SECTOR_COLORS[sector] || '#2A3A31';
               return (
                 <div key={sector}>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '6px' }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '4px 10px', marginBottom: '6px' }}>
                     <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                       <span style={{ width: '10px', height: '10px', borderRadius: '50%', background: color, display: 'inline-block', flexShrink: 0 }} />
                       <span style={{ fontSize: '0.875rem', fontWeight: 500 }}>{sector}</span>
@@ -198,7 +164,7 @@ export default async function PublicView() {
       )}
 
       {/* Works List */}
-      <PublicWorksList works={works} SECTOR_COLORS={SECTOR_COLORS} action={handleUploadPublicEvidence} />
+      <PublicWorksList works={works} SECTOR_COLORS={SECTOR_COLORS} />
 
       <div style={{ marginTop: '40px', padding: '16px', background: 'rgba(42, 58, 49, 0.05)', borderRadius: '10px', fontSize: '0.78rem', color: 'var(--text-muted)' }}>
         This is a read-only transparency portal. For RTI queries about fund utilisation, contact the District Authority.

@@ -2,6 +2,7 @@
 import { useEffect, useState, useCallback, useRef } from 'react';
 import { useSession } from 'next-auth/react';
 import { useRouter } from 'next/navigation';
+import Link from 'next/link';
 
 // ── Default thresholds (mirrors server defaults) ──────────────────────────────
 const THRESHOLD_DEFAULTS = {
@@ -19,30 +20,30 @@ const REFRESH_SEC = 30;
 
 // ── Severity / dimension config ───────────────────────────────────────────────
 const SEV_CFG = {
-  CRITICAL: { label: 'Critical', color: '#C55A5A', bg: 'rgba(239,68,68,0.10)', border: 'rgba(239,68,68,0.30)', icon: '', glow: 'none' },
-  HIGH:     { label: 'High',     color: '#D97746', bg: 'rgba(249,115,22,0.10)', border: 'rgba(249,115,22,0.28)', icon: '', glow: '0 0 16px rgba(249,115,22,0.18)' },
-  MEDIUM:   { label: 'Medium',   color: '#C48F37', bg: 'rgba(245,158,11,0.10)', border: 'rgba(245,158,11,0.25)', icon: '', glow: '' },
-  LOW:      { label: 'Low',      color: '#62A4B0', bg: 'rgba(56,189,248,0.08)', border: 'rgba(56,189,248,0.20)', icon: '', glow: '' },
+  CRITICAL: { label: 'Critical', color: '#B91C1C', bg: 'rgba(185,28,28,0.10)',  border: 'rgba(185,28,28,0.28)',  icon: '', glow: 'none' },
+  HIGH:     { label: 'High',     color: '#B45309', bg: 'rgba(180,83,9,0.10)',   border: 'rgba(180,83,9,0.28)',   icon: '', glow: '0 4px 14px rgba(180,83,9,0.12)' },
+  MEDIUM:   { label: 'Medium',   color: '#8C6410', bg: 'rgba(212,175,55,0.14)', border: 'rgba(212,175,55,0.35)', icon: '', glow: '' },
+  LOW:      { label: 'Low',      color: '#1D6F72', bg: 'rgba(29,111,114,0.10)', border: 'rgba(29,111,114,0.25)', icon: '', glow: '' },
 };
 
 const DIM_CFG = {
-  PAST:    { label: 'Past',    icon: '', color: '#A78BFA', bg: 'rgba(167,139,250,0.12)', border: 'rgba(167,139,250,0.25)' },
-  PRESENT: { label: 'Present', icon: '', color: '#62A4B0', bg: 'rgba(56,189,248,0.12)',  border: 'rgba(56,189,248,0.25)' },
-  FUTURE:  { label: 'Future',  icon: '', color: '#10B981', bg: 'rgba(16,185,129,0.12)',  border: 'rgba(16,185,129,0.25)' },
+  PAST:    { label: 'Past',    icon: '', color: '#8C6410', bg: 'rgba(212,175,55,0.14)', border: 'rgba(212,175,55,0.35)' },
+  PRESENT: { label: 'Present', icon: '', color: '#2A3A31', bg: 'rgba(42,58,49,0.10)',   border: 'rgba(42,58,49,0.25)' },
+  FUTURE:  { label: 'Future',  icon: '', color: '#15803D', bg: 'rgba(21,128,61,0.12)',  border: 'rgba(21,128,61,0.28)' },
 };
 
 const CONF_CFG = {
-  HIGH:   { label: 'High confidence',   color: '#10B981' },
-  MEDIUM: { label: 'Medium confidence', color: '#C48F37' },
-  LOW:    { label: 'Low confidence',    color: '#94A3B8' },
+  HIGH:   { label: 'High confidence',   color: '#15803D' },
+  MEDIUM: { label: 'Medium confidence', color: '#8C6410' },
+  LOW:    { label: 'Low confidence',    color: '#5E7065' },
 };
 
 const STATUS_CFG = {
-  CRITICAL: { label: 'CRITICAL ISSUES DETECTED',    color: '#C55A5A', bg: 'rgba(239,68,68,0.12)',  border: 'rgba(239,68,68,0.30)',  pulse: true  },
-  WARNING:  { label: 'WARNING - ACTION REQUIRED',    color: '#D97746', bg: 'rgba(249,115,22,0.10)', border: 'rgba(249,115,22,0.28)', pulse: true  },
-  CAUTION:  { label: 'CAUTION - MINOR ISSUES',       color: '#C48F37', bg: 'rgba(245,158,11,0.08)', border: 'rgba(245,158,11,0.22)', pulse: false },
-  HEALTHY:  { label: 'ALL SYSTEMS HEALTHY',          color: '#10B981', bg: 'rgba(16,185,129,0.08)', border: 'rgba(16,185,129,0.22)', pulse: false },
-  LOADING:  { label: 'SCANNING ALL DIMENSIONS…',    color: '#62A4B0', bg: 'rgba(56,189,248,0.08)', border: 'rgba(56,189,248,0.22)', pulse: true  },
+  CRITICAL: { label: 'CRITICAL ISSUES DETECTED',    color: '#B91C1C', bg: 'rgba(185,28,28,0.10)',  border: 'rgba(185,28,28,0.28)',  pulse: true  },
+  WARNING:  { label: 'WARNING - ACTION REQUIRED',    color: '#B45309', bg: 'rgba(180,83,9,0.10)',   border: 'rgba(180,83,9,0.28)',   pulse: true  },
+  CAUTION:  { label: 'CAUTION - MINOR ISSUES',       color: '#8C6410', bg: 'rgba(212,175,55,0.12)', border: 'rgba(212,175,55,0.32)', pulse: false },
+  HEALTHY:  { label: 'ALL SYSTEMS HEALTHY',          color: '#15803D', bg: 'rgba(21,128,61,0.10)',  border: 'rgba(21,128,61,0.25)',  pulse: false },
+  LOADING:  { label: 'SCANNING ALL DIMENSIONS...',   color: '#2A3A31', bg: 'rgba(42,58,49,0.08)',   border: 'rgba(42,58,49,0.22)',   pulse: true  },
 };
 
 const CAT_LABEL = {
@@ -58,8 +59,8 @@ const CAT_LABEL = {
 };
 
 // ── Mini sparkline (SVG) ──────────────────────────────────────────────────────
-function Sparkline({ data, color = '#62A4B0', width = 80, height = 32 }) {
-  if (!data || data.length < 2) return <span style={{ color: 'rgba(42, 58, 49, 0.1)', fontSize: '0.7rem' }}>-</span>;
+function Sparkline({ data, color = '#2A3A31', width = 80, height = 32 }) {
+  if (!data || data.length < 2) return <span style={{ color: 'var(--text-muted)', fontSize: '0.7rem' }}>-</span>;
   const max = Math.max(...data, 1);
   const min = Math.min(...data);
   const range = max - min || 1;
@@ -78,13 +79,13 @@ function Sparkline({ data, color = '#62A4B0', width = 80, height = 32 }) {
 
 // ── Health gauge ──────────────────────────────────────────────────────────────
 function HealthGauge({ score }) {
-  const color = score >= 80 ? '#10B981' : score >= 60 ? '#C48F37' : score >= 40 ? '#D97746' : '#C55A5A';
+  const color = score >= 80 ? '#15803D' : score >= 60 ? '#8C6410' : score >= 40 ? '#B45309' : '#B91C1C';
   const C = 2 * Math.PI * 52;
   const offset = C * (1 - score / 100);
   return (
     <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '6px' }}>
       <svg width="130" height="130" viewBox="0 0 116 116" style={{ filter: 'none' }}>
-        <circle cx="58" cy="58" r="52" fill="none" stroke='rgba(42, 58, 49, 0.05)' strokeWidth="10" />
+        <circle cx="58" cy="58" r="52" fill="none" stroke='rgba(42, 58, 49, 0.10)' strokeWidth="10" />
         <circle cx="58" cy="58" r="52" fill="none" stroke={color} strokeWidth="10" strokeLinecap="round"
           strokeDasharray={C} strokeDashoffset={offset} transform="rotate(-90 58 58)"
           style={{ transition: 'stroke-dashoffset 1.2s cubic-bezier(0.4,0,0.2,1), stroke 0.6s ease' }} />
@@ -172,7 +173,7 @@ function AlertCard({ alert }) {
         
         {/* WHY FLAGGED Evidence Card */}
         {alert.evidence_json && (
-          <div style={{ marginTop: '12px', padding: '10px', background: 'rgba(0,0,0,0.2)', borderLeft: `3px solid ${sc.color}`, borderRadius: '4px' }}>
+          <div style={{ marginTop: '12px', padding: '10px 12px', background: 'rgba(42, 58, 49, 0.04)', border: '1px solid rgba(42, 58, 49, 0.10)', borderLeft: `3px solid ${sc.color}`, borderRadius: '8px' }}>
             <div style={{ fontSize: '0.7rem', fontWeight: 800, color: 'var(--text-main)', marginBottom: '6px', letterSpacing: '0.5px' }}>WHY FLAGGED (EVIDENCE)</div>
             <div style={{ margin: 0, fontSize: '0.75rem', color: 'var(--text-main)', lineHeight: 1.6 }}>
               {formatEvidenceToText(alert.category, alert.evidence_json)}
@@ -182,11 +183,37 @@ function AlertCard({ alert }) {
 
         {/* Affected IDs */}
         {alert.affectedIds?.length > 0 && (
-          <div style={{ marginTop: '12px', display: 'flex', gap: '5px', flexWrap: 'wrap' }}>
-            {alert.affectedIds.slice(0, 3).map(id => (
-              <code key={id} style={{ background: 'rgba(0,0,0,0.28)', border: '1px solid rgba(255,255,255,0.07)', borderRadius: '4px', padding: '1px 7px', fontSize: '0.66rem', color: 'var(--text-muted)', maxWidth: '200px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', display: 'block' }}>{id}</code>
-            ))}
-            {alert.affectedIds.length > 3 && <span style={{ fontSize: '0.66rem', color: 'rgba(42, 58, 49, 0.1)', alignSelf: 'center' }}>+{alert.affectedIds.length - 3} more</span>}
+          <div style={{ marginTop: '12px', display: 'flex', gap: '6px', flexWrap: 'wrap', alignItems: 'center' }}>
+            {alert.affectedIds.slice(0, 5).map(id => {
+              const isWorkAlert = ['STALLED_WORK', 'UNSTARTED_WORK', 'DUPLICATION', 'EVIDENCE', 'EXPENDITURE', 'LOW_VALUE_PROPOSAL', 'STAGNATION_RISK'].includes(alert.category);
+              if (isWorkAlert) {
+                return (
+                  <Link
+                    key={id}
+                    href={`/work/${id}`}
+                    style={{
+                      background: '#FDFBF7',
+                      border: '1px solid #D4AF37',
+                      borderRadius: '6px',
+                      padding: '3px 9px',
+                      fontSize: '0.68rem',
+                      color: '#1E2D24',
+                      fontWeight: 700,
+                      textDecoration: 'none',
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      gap: '4px',
+                    }}
+                  >
+                    Work #{id} · View Details ›
+                  </Link>
+                );
+              }
+              return (
+                <code key={id} style={{ background: 'rgba(42, 58, 49, 0.07)', border: '1px solid rgba(42, 58, 49, 0.14)', borderRadius: '4px', padding: '1px 7px', fontSize: '0.66rem', color: 'var(--text-main)', fontWeight: 600, maxWidth: '200px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', display: 'block' }}>{id}</code>
+              );
+            })}
+            {alert.affectedIds.length > 5 && <span style={{ fontSize: '0.66rem', color: 'var(--text-muted)', alignSelf: 'center' }}>+{alert.affectedIds.length - 5} more</span>}
           </div>
         )}
       </div>
@@ -201,7 +228,7 @@ function DimPanel({ dim, alerts }) {
   const dc = DIM_CFG[dim];
   
   if (!alerts.length) return (
-    <div style={{ padding: '20px', textAlign: 'center', color: 'rgba(42, 58, 49, 0.1)', fontSize: '0.82rem', background: 'rgba(42, 58, 49, 0.05)', borderRadius: '10px', marginBottom: '16px' }}>
+    <div style={{ padding: '20px', textAlign: 'center', color: 'var(--text-muted)', fontSize: '0.82rem', background: 'rgba(42, 58, 49, 0.05)', borderRadius: '10px', marginBottom: '16px' }}>
       {dc.icon} No {dc.label} alerts
     </div>
   );
@@ -252,27 +279,27 @@ function YearlyTrendTable({ stats }) {
             const scOk = s.scPct >= 15, stOk = s.stPct >= 7.5;
             return (
               <tr key={s.year}>
-                <td style={{ fontWeight: 700, color: '#62A4B0' }}>{s.year}</td>
+                <td style={{ fontWeight: 700, color: '#2A3A31' }}>{s.year}</td>
                 <td>{s.works}</td>
                 <td>{s.proposals}</td>
                 <td>
                   <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                    <div style={{ flex: 1, height: '6px', background: 'rgba(42, 58, 49, 0.05)', borderRadius: '99px', overflow: 'hidden', minWidth: '60px' }}>
-                      <div style={{ height: '100%', width: `${Math.min(s.fundUsagePct, 100)}%`, background: s.fundUsagePct >= 60 ? '#10B981' : '#C48F37', borderRadius: '99px', transition: 'width 0.6s ease' }} />
+                    <div style={{ flex: 1, height: '6px', background: 'rgba(42, 58, 49, 0.10)', borderRadius: '99px', overflow: 'hidden', minWidth: '60px' }}>
+                      <div style={{ height: '100%', width: `${Math.min(s.fundUsagePct, 100)}%`, background: s.fundUsagePct >= 60 ? '#15803D' : '#8C6410', borderRadius: '99px', transition: 'width 0.6s ease' }} />
                     </div>
-                    <span style={{ fontSize: '0.78rem', color: s.fundUsagePct < 60 ? '#C48F37' : '#10B981', fontWeight: 700 }}>{s.fundUsagePct}%</span>
+                    <span style={{ fontSize: '0.78rem', color: s.fundUsagePct < 60 ? '#8C6410' : '#15803D', fontWeight: 700 }}>{s.fundUsagePct}%</span>
                   </div>
                 </td>
                 <td>
                   <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                    <div style={{ flex: 1, height: '6px', background: 'rgba(42, 58, 49, 0.05)', borderRadius: '99px', overflow: 'hidden', minWidth: '60px' }}>
-                      <div style={{ height: '100%', width: `${Math.min(s.utilisationPct, 100)}%`, background: s.utilisationPct >= 50 ? '#10B981' : '#C55A5A', borderRadius: '99px', transition: 'width 0.6s ease' }} />
+                    <div style={{ flex: 1, height: '6px', background: 'rgba(42, 58, 49, 0.10)', borderRadius: '99px', overflow: 'hidden', minWidth: '60px' }}>
+                      <div style={{ height: '100%', width: `${Math.min(s.utilisationPct, 100)}%`, background: s.utilisationPct >= 50 ? '#15803D' : '#B91C1C', borderRadius: '99px', transition: 'width 0.6s ease' }} />
                     </div>
-                    <span style={{ fontSize: '0.78rem', color: s.utilisationPct < 50 ? '#C55A5A' : '#10B981', fontWeight: 700 }}>{s.utilisationPct}%</span>
+                    <span style={{ fontSize: '0.78rem', color: s.utilisationPct < 50 ? '#B91C1C' : '#15803D', fontWeight: 700 }}>{s.utilisationPct}%</span>
                   </div>
                 </td>
-                <td><span style={{ color: scOk ? '#10B981' : '#C55A5A', fontWeight: 700, fontSize: '0.82rem' }}>{scOk ? '' : ''} {s.scPct}%</span></td>
-                <td><span style={{ color: stOk ? '#10B981' : '#C55A5A', fontWeight: 700, fontSize: '0.82rem' }}>{stOk ? '' : ''} {s.stPct}%</span></td>
+                <td><span style={{ color: scOk ? '#15803D' : '#B91C1C', fontWeight: 700, fontSize: '0.82rem' }}>{s.scPct}%</span></td>
+                <td><span style={{ color: stOk ? '#15803D' : '#B91C1C', fontWeight: 700, fontSize: '0.82rem' }}>{s.stPct}%</span></td>
               </tr>
             );
           })}
@@ -281,15 +308,15 @@ function YearlyTrendTable({ stats }) {
       <div style={{ display: 'flex', gap: '32px', marginTop: '16px', flexWrap: 'wrap' }}>
         <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
           <span style={{ fontSize: '0.7rem', color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Fund Usage Trend</span>
-          <Sparkline data={fundData} color="#62A4B0" width={100} height={36} />
+          <Sparkline data={fundData} color="#2A3A31" width={100} height={36} />
         </div>
         <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
           <span style={{ fontSize: '0.7rem', color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Utilisation Trend</span>
-          <Sparkline data={utilData} color="#10B981" width={100} height={36} />
+          <Sparkline data={utilData} color="#15803D" width={100} height={36} />
         </div>
         <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
           <span style={{ fontSize: '0.7rem', color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.5px' }}>SC Earmarking</span>
-          <Sparkline data={scData} color="#A78BFA" width={100} height={36} />
+          <Sparkline data={scData} color="#8C6410" width={100} height={36} />
         </div>
       </div>
     </div>
@@ -302,55 +329,55 @@ function ThresholdDrawer({ thresholds, onChange, onClose }) {
   const field = (key, label, min, max, step, isPct) => (
     <div key={key} style={{ marginBottom: '16px' }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '6px' }}>
-        <label style={{ fontSize: '0.78rem', color: 'var(--text-muted)', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.4px' }}>{label}</label>
-        <span style={{ fontSize: '0.82rem', color: '#62A4B0', fontWeight: 700 }}>
+        <label style={{ fontSize: '0.78rem', color: '#2A3A31', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.4px' }}>{label}</label>
+        <span style={{ fontSize: '0.82rem', color: '#8C6410', fontWeight: 700 }}>
           {isPct ? `${Math.round(local[key] * 100)}%` : `₹${Number(local[key]).toLocaleString('en-IN')}`}
         </span>
       </div>
       <input type="range" min={min} max={max} step={step} value={local[key]}
         onChange={e => setLocal(l => ({ ...l, [key]: Number(e.target.value) }))}
-        style={{ width: '100%', accentColor: '#4F46E5', cursor: 'pointer' }} />
-      <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.65rem', color: 'rgba(42, 58, 49, 0.1)', marginTop: '2px' }}>
+        style={{ width: '100%', accentColor: '#1E2D24', cursor: 'pointer' }} />
+      <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.65rem', color: '#5E7065', marginTop: '2px' }}>
         <span>{isPct ? `${Math.round(min * 100)}%` : `₹${Number(min).toLocaleString('en-IN')}`}</span>
         <span>{isPct ? `${Math.round(max * 100)}%` : `₹${Number(max).toLocaleString('en-IN')}`}</span>
       </div>
     </div>
   );
   return (
-    <div style={{ position: 'fixed', top: 0, right: 0, bottom: 0, width: '360px', background: '#0E1628', borderLeft: '1px solid rgba(255,255,255,0.08)', zIndex: 1000, overflowY: 'auto', padding: '24px', boxShadow: '-20px 0 60px rgba(0,0,0,0.5)', display: 'flex', flexDirection: 'column', gap: '0' }}>
+    <div style={{ position: 'fixed', top: 0, right: 0, bottom: 0, width: 'min(360px, 100vw)', background: '#FDFBF7', borderLeft: '2px solid #D4AF37', zIndex: 1000, overflowY: 'auto', padding: '20px', boxShadow: '-12px 0 40px rgba(30, 45, 36, 0.22)', display: 'flex', flexDirection: 'column', gap: '0', color: '#2A3A31' }}>
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '24px' }}>
         <div>
-          <div style={{ fontWeight: 800, fontSize: '1rem', marginBottom: '4px' }}> Custom Thresholds</div>
-          <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)' }}>Your rules - override the defaults</div>
+          <div style={{ fontWeight: 800, fontSize: '1rem', marginBottom: '4px', color: '#1E2D24' }}>Custom Thresholds</div>
+          <div style={{ fontSize: '0.72rem', color: '#5E7065' }}>Your rules - override the defaults</div>
         </div>
-        <button onClick={onClose} style={{ background: 'rgba(42, 58, 49, 0.05)', border: '1px solid rgba(255,255,255,0.1)', borderRadius: '6px', color: 'var(--text-main)', padding: '5px 10px', cursor: 'pointer', fontSize: '0.8rem' }}> Close</button>
+        <button onClick={onClose} style={{ background: 'rgba(42, 58, 49, 0.08)', border: '1px solid rgba(42, 58, 49, 0.16)', borderRadius: '6px', color: '#1E2D24', padding: '5px 10px', cursor: 'pointer', fontSize: '0.8rem', fontWeight: 600 }}>Close</button>
       </div>
 
       <div style={{ flex: 1 }}>
-        <div style={{ fontSize: '0.7rem', color: '#818CF8', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '1px', marginBottom: '14px' }}> Fund Rules</div>
+        <div style={{ fontSize: '0.7rem', color: '#8C6410', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '1px', marginBottom: '14px' }}>Fund Rules</div>
         {field('minSanctionAmount',      'Min Sanction Amount',   100000,  2000000, 50000, false)}
         {field('fundBalanceWarnPct',      'Balance Warning Level', 0.10,    0.50,    0.01,  true)}
         {field('fundBalanceCriticalPct',  'Balance Critical Level',0.02,    0.20,    0.01,  true)}
         {field('expenditureGapPct',       'Expenditure Gap Alert', 0.10,    0.90,    0.05,  true)}
 
-        <div style={{ fontSize: '0.7rem', color: '#D97746', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '1px', marginBottom: '14px', marginTop: '20px' }}> Time Rules</div>
+        <div style={{ fontSize: '0.7rem', color: '#B45309', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '1px', marginBottom: '14px', marginTop: '20px' }}>Time Rules</div>
         {field('stalledExecutionDays',    'Stalled Execution (days)',  7,  90,  1,   false)}
         {field('unstartedSanctionDays',   'Unstarted Sanction (days)', 14, 180, 1,  false)}
 
-        <div style={{ fontSize: '0.7rem', color: '#10B981', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '1px', marginBottom: '14px', marginTop: '20px' }}> Quality Rules</div>
+        <div style={{ fontSize: '0.7rem', color: '#15803D', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '1px', marginBottom: '14px', marginTop: '20px' }}>Quality Rules</div>
         {field('lowUtilisationPct',       'Low Utilisation Floor',    0.10, 0.70, 0.05, true)}
         {field('highRejectionRatePct',    'High Rejection Rate',      0.10, 0.80, 0.05, true)}
 
-        <div style={{ background: 'rgba(239,68,68,0.08)', border: '1px solid rgba(239,68,68,0.2)', borderRadius: '8px', padding: '10px 14px', marginTop: '16px', fontSize: '0.75rem', color: 'var(--text-muted)', lineHeight: 1.6 }}>
-          <strong style={{ color: '#C55A5A' }}>Note:</strong> SC 15% and ST 7.5% earmarking thresholds are MPLADS statutory requirements and cannot be overridden.
+        <div style={{ background: 'rgba(185,28,28,0.08)', border: '1px solid rgba(185,28,28,0.2)', borderRadius: '8px', padding: '10px 14px', marginTop: '16px', fontSize: '0.75rem', color: '#5E7065', lineHeight: 1.6 }}>
+          <strong style={{ color: '#B91C1C' }}>Note:</strong> SC 15% and ST 7.5% earmarking thresholds are MPLADS statutory requirements and cannot be overridden.
         </div>
       </div>
 
-      <div style={{ display: 'flex', gap: '10px', marginTop: '24px', paddingTop: '16px', borderTop: '1px solid rgba(255,255,255,0.07)' }}>
-        <button onClick={() => { onChange(local); onClose(); }} style={{ flex: 1, background: '#4F46E5', color: 'var(--text-main)', border: 'none', borderRadius: '8px', padding: '11px', fontWeight: 700, fontSize: '0.875rem', cursor: 'pointer' }}>
-           Apply & Re-scan
+      <div style={{ display: 'flex', gap: '10px', marginTop: '24px', paddingTop: '16px', borderTop: '1px solid rgba(42, 58, 49, 0.12)' }}>
+        <button onClick={() => { onChange(local); onClose(); }} style={{ flex: 1, background: '#1E2D24', color: '#D4AF37', border: '1px solid #D4AF37', borderRadius: '8px', padding: '11px', fontWeight: 700, fontSize: '0.875rem', cursor: 'pointer' }}>
+          Apply & Re-scan
         </button>
-        <button onClick={() => setLocal({ ...THRESHOLD_DEFAULTS })} style={{ background: 'rgba(42, 58, 49, 0.05)', color: 'var(--text-main)', border: '1px solid rgba(255,255,255,0.1)', borderRadius: '8px', padding: '11px 14px', fontWeight: 600, fontSize: '0.8rem', cursor: 'pointer' }}>
+        <button onClick={() => setLocal({ ...THRESHOLD_DEFAULTS })} style={{ background: 'rgba(42, 58, 49, 0.08)', color: '#1E2D24', border: '1px solid rgba(42, 58, 49, 0.16)', borderRadius: '8px', padding: '11px 14px', fontWeight: 600, fontSize: '0.8rem', cursor: 'pointer' }}>
           Reset
         </button>
       </div>
@@ -362,12 +389,12 @@ function ThresholdDrawer({ thresholds, onChange, onClose }) {
 function ForecastCards({ alerts }) {
   const future = alerts.filter(a => a.dimension === 'FUTURE');
   if (!future.length) return (
-    <div style={{ padding: '32px', textAlign: 'center', color: 'rgba(42, 58, 49, 0.1)', fontSize: '0.85rem', background: 'rgba(16,185,129,0.04)', border: '1px solid rgba(16,185,129,0.12)', borderRadius: '12px' }}>
-       No future risks detected at current trajectory
+    <div style={{ padding: '32px', textAlign: 'center', color: 'var(--text-muted)', fontSize: '0.85rem', background: 'rgba(21,128,61,0.05)', border: '1px solid rgba(21,128,61,0.16)', borderRadius: '12px' }}>
+      No future risks detected at current trajectory
     </div>
   );
   return (
-    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '14px' }}>
+    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 260px), 1fr))', gap: '14px' }}>
       {future.map(a => {
         const sc = SEV_CFG[a.severity] || SEV_CFG.LOW;
         const cc = CONF_CFG[a.confidence] || CONF_CFG.MEDIUM;
@@ -380,7 +407,7 @@ function ForecastCards({ alerts }) {
             <p style={{ fontSize: '0.8rem', color: 'var(--text-muted)', lineHeight: 1.6, margin: 0 }}>{a.detail}</p>
             <div style={{ marginTop: '10px', display: 'flex', alignItems: 'center', gap: '6px' }}>
               <span style={{ fontSize: '0.62rem', color: cc.color, fontWeight: 700 }}>◉ {cc.label}</span>
-              <span style={{ fontSize: '0.62rem', color: 'rgba(42, 58, 49, 0.1)' }}>· {CAT_LABEL[a.category] || a.category}</span>
+              <span style={{ fontSize: '0.62rem', color: 'var(--text-muted)' }}>· {CAT_LABEL[a.category] || a.category}</span>
             </div>
           </div>
         );
@@ -444,9 +471,10 @@ export default function MonitorPage() {
   }, [status]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
+    if (status !== 'authenticated') return;
     const iv = setInterval(() => setCountdown(c => { if (c <= 1) { scan(); return REFRESH_SEC; } return c - 1; }), 1000);
     return () => clearInterval(iv);
-  }, [scan]);
+  }, [scan, status]);
 
   const summary  = data?.summary;
   const alerts   = data?.alerts || [];
@@ -460,10 +488,10 @@ export default function MonitorPage() {
   const displayAlerts = activeTab === 'ALL' ? alerts : activeTab === 'PAST' ? pastAlerts : activeTab === 'PRESENT' ? presentAlerts : futureAlerts;
 
   const tabs = [
-    { key: 'PRESENT', label: ' Present',  count: presentAlerts.length, color: '#62A4B0' },
-    { key: 'FUTURE',  label: ' Future',   count: futureAlerts.length,  color: '#10B981' },
-    { key: 'PAST',    label: ' Past',     count: pastAlerts.length,    color: '#A78BFA' },
-    { key: 'ALL',     label: ' All',      count: alerts.length,        color: '#94A3B8' },
+    { key: 'PRESENT', label: 'Present', count: presentAlerts.length, color: '#2A3A31', bg: 'rgba(42,58,49,0.10)' },
+    { key: 'FUTURE',  label: 'Future',  count: futureAlerts.length,  color: '#15803D', bg: 'rgba(21,128,61,0.10)' },
+    { key: 'PAST',    label: 'Past',    count: pastAlerts.length,    color: '#8C6410', bg: 'rgba(212,175,55,0.14)' },
+    { key: 'ALL',     label: 'All',     count: alerts.length,        color: '#1E2D24', bg: 'rgba(30,45,36,0.10)' },
   ];
 
   if (status === 'loading' || status === 'unauthenticated') {
@@ -496,28 +524,28 @@ export default function MonitorPage() {
         <section style={{ marginBottom: '32px' }}>
           <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: '16px', flexWrap: 'wrap' }}>
             <div>
-              <div style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', background: 'rgba(79,70,229,0.10)', border: '1px solid rgba(79,70,229,0.25)', borderRadius: '99px', padding: '4px 14px', fontSize: '0.72rem', color: '#818CF8', fontWeight: 600, marginBottom: '12px', letterSpacing: '0.5px' }}>
-                 AI Monitor · Temporal Intelligence Engine · Read-Only
+              <div style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', background: '#1E2D24', border: '1px solid rgba(212, 175, 55, 0.45)', borderRadius: '99px', padding: '5px 14px', fontSize: '0.72rem', color: '#D4AF37', fontWeight: 700, marginBottom: '12px', letterSpacing: '0.5px' }}>
+                AI Monitor · Temporal Intelligence Engine · Read-Only
               </div>
-              <h1 style={{ fontSize: '2.2rem', fontWeight: 800, letterSpacing: '-1px', lineHeight: 1.1, marginBottom: '8px' }}>
+              <h1 style={{ fontSize: 'clamp(1.45rem, 4.5vw, 2.2rem)', fontWeight: 800, letterSpacing: '-0.03em', lineHeight: 1.15, marginBottom: '8px', color: 'var(--accent)' }}>
                 Project Intelligence{' '}
-                <span style={{ background: 'linear-gradient(to right, #818CF8, #62A4B0, #10B981)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent' }}>Monitor</span>
+                <span style={{ background: 'linear-gradient(to right, var(--accent), #D4AF37)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent', display: 'inline-block' }}>Monitor</span>
               </h1>
               <p style={{ color: 'var(--text-muted)', fontSize: '0.85rem', maxWidth: '540px', lineHeight: 1.6 }}>
-                Analyses <span style={{ color: '#A78BFA' }}>historical patterns</span>, <span style={{ color: '#62A4B0' }}>current state</span>, and <span style={{ color: '#10B981' }}>future projections</span> - with your custom officer-defined thresholds.
+                Analyses <span style={{ color: '#8C6410', fontWeight: 700 }}>historical patterns</span>, <span style={{ color: '#2A3A31', fontWeight: 700 }}>current state</span>, and <span style={{ color: '#15803D', fontWeight: 700 }}>future projections</span> - with your custom officer-defined thresholds.
               </p>
             </div>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexShrink: 0 }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
               {!loading && <div style={{ textAlign: 'right' }}>
                 <div style={{ fontSize: '0.65rem', color: 'var(--text-muted)', marginBottom: '2px' }}>Next scan</div>
-                <div style={{ fontSize: '1.5rem', fontWeight: 800, color: '#62A4B0', letterSpacing: '-0.5px' }}>{countdown}s</div>
+                <div style={{ fontSize: '1.5rem', fontWeight: 800, color: '#1E2D24', letterSpacing: '-0.5px' }}>{countdown}s</div>
               </div>}
-              <button onClick={() => setShowDrawer(true)} style={{ background: 'rgba(79,70,229,0.18)', border: '1px solid rgba(79,70,229,0.35)', borderRadius: '9px', color: '#818CF8', padding: '9px 16px', fontSize: '0.82rem', fontWeight: 600, cursor: 'pointer' }}>
-                 Thresholds
+              <button onClick={() => setShowDrawer(true)} style={{ background: '#FDFBF7', border: '1px solid rgba(42, 58, 49, 0.22)', borderRadius: '9px', color: '#1E2D24', padding: '9px 16px', fontSize: '0.82rem', fontWeight: 700, cursor: 'pointer', boxShadow: '0 2px 6px rgba(42,58,49,0.06)' }}>
+                Thresholds
               </button>
-              <button onClick={() => scan()} disabled={loading} style={{ background: loading ? 'rgba(79,70,229,0.3)' : 'rgba(79,70,229,0.55)', border: '1px solid rgba(79,70,229,0.4)', borderRadius: '9px', color: 'var(--text-main)', padding: '9px 16px', fontSize: '0.82rem', fontWeight: 600, cursor: loading ? 'not-allowed' : 'pointer', display: 'flex', alignItems: 'center', gap: '7px' }}>
-                {loading ? <span style={{ display: 'inline-block', width: '13px', height: '13px', border: '2px solid rgba(255,255,255,0.25)', borderTopColor: 'var(--text-main)', borderRadius: '50%', animation: 'spin 0.7s linear infinite' }} /> : '⟳'}
-                {loading ? 'Scanning…' : 'Re-scan'}
+              <button onClick={() => scan()} disabled={loading} style={{ background: loading ? '#5E7065' : '#1E2D24', border: '1px solid rgba(212, 175, 55, 0.45)', borderRadius: '9px', color: '#D4AF37', padding: '9px 16px', fontSize: '0.82rem', fontWeight: 700, cursor: loading ? 'not-allowed' : 'pointer', display: 'flex', alignItems: 'center', gap: '7px' }}>
+                {loading ? <span style={{ display: 'inline-block', width: '13px', height: '13px', border: '2px solid rgba(212,175,55,0.28)', borderTopColor: '#D4AF37', borderRadius: '50%', animation: 'spin 0.7s linear infinite' }} /> : '⟳'}
+                {loading ? 'Scanning...' : 'Re-scan'}
               </button>
             </div>
           </div>
@@ -525,12 +553,12 @@ export default function MonitorPage() {
 
         {/* ── Status banner ── */}
         <section style={{ marginBottom: '24px' }}>
-          <div style={{ background: stCfg.bg, border: `1px solid ${stCfg.border}`, borderRadius: '12px', padding: '14px 20px', display: 'flex', alignItems: 'center', gap: '12px', animation: stCfg.pulse ? 'status-pulse 2s ease-in-out infinite' : 'none' }}>
+          <div style={{ background: stCfg.bg, border: `1px solid ${stCfg.border}`, borderRadius: '12px', padding: '14px 18px', display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: '8px 12px', animation: stCfg.pulse ? 'status-pulse 2s ease-in-out infinite' : 'none' }}>
             <div style={{ width: '9px', height: '9px', borderRadius: '50%', background: stCfg.color, flexShrink: 0, boxShadow: `0 0 8px ${stCfg.color}` }} />
             <span style={{ fontWeight: 700, fontSize: '0.88rem', color: stCfg.color, letterSpacing: '0.4px' }}>{stCfg.label}</span>
             {summary && <span style={{ color: 'var(--text-muted)', fontSize: '0.75rem', marginLeft: 'auto' }}>
               {new Date(summary.scannedAt).toLocaleTimeString('en-IN')} · {summary.scanDurationMs}ms · Scan #{scanCount}
-              {insights?.overallTrend && <> · Trend: <span style={{ color: insights.overallTrend === 'IMPROVING' ? '#10B981' : '#D97746', fontWeight: 700 }}>{insights.overallTrend}</span></>}
+              {insights?.overallTrend && <> · Trend: <span style={{ color: insights.overallTrend === 'IMPROVING' ? '#15803D' : '#B45309', fontWeight: 700 }}>{insights.overallTrend}</span></>}
             </span>}
           </div>
         </section>
@@ -542,14 +570,14 @@ export default function MonitorPage() {
               <HealthGauge score={loading ? 0 : (summary?.healthScore ?? 0)} />
             </div>
             {[
-              { label: ' Past Alerts',    count: pastAlerts.length,    color: '#A78BFA', sub: 'Historical patterns' },
-              { label: ' Present Alerts', count: presentAlerts.length, color: '#62A4B0', sub: 'Current state' },
-              { label: ' Future Risks',   count: futureAlerts.length,  color: '#10B981', sub: 'Predictive forecasts' },
+              { label: 'Past Alerts',    count: pastAlerts.length,    color: '#8C6410', sub: 'Historical patterns' },
+              { label: 'Present Alerts', count: presentAlerts.length, color: '#2A3A31', sub: 'Current state' },
+              { label: 'Future Risks',   count: futureAlerts.length,  color: '#15803D', sub: 'Predictive forecasts' },
             ].map(({ label, count, color, sub }) => (
-              <div key={label} className="stat-card">
+              <div key={label} className="stat-card" style={{ display: 'flex', flexDirection: 'column', justifyContent: 'center' }}>
                 <div className="stat-label" style={{ fontSize: '0.72rem' }}>{label}</div>
-                <div style={{ fontSize: '2.4rem', fontWeight: 800, color: count > 0 ? color : '#10B981', letterSpacing: '-1px', margin: '6px 0 2px' }}>
-                  {loading ? '…' : count}
+                <div style={{ fontSize: '2.4rem', fontWeight: 800, color: count > 0 ? color : '#15803D', letterSpacing: '-1px', margin: '6px 0 2px' }}>
+                  {loading ? '...' : count}
                 </div>
                 <div className="stat-sub">{sub}</div>
               </div>
@@ -567,30 +595,30 @@ export default function MonitorPage() {
                   <div key={sev} style={{ background: sc.bg, border: `1px solid ${sc.border}`, borderRadius: '8px', padding: '8px 16px', display: 'flex', alignItems: 'center', gap: '8px' }}>
                     <span style={{ fontSize: '0.9rem' }}>{sc.icon}</span>
                     <span style={{ fontWeight: 800, color: sc.color, fontSize: '1.1rem' }}>{cnt}</span>
-                    <span style={{ fontSize: '0.75rem', color: sc.color, opacity: 0.8 }}>{sc.label}</span>
+                    <span style={{ fontSize: '0.75rem', color: sc.color, opacity: 0.9 }}>{sc.label}</span>
                   </div>
                 ) : null;
               })}
-              {alerts.length === 0 && <div style={{ padding: '8px 16px', background: 'rgba(16,185,129,0.08)', border: '1px solid rgba(16,185,129,0.2)', borderRadius: '8px', fontSize: '0.82rem', color: '#10B981' }}> Zero alerts across all dimensions</div>}
+              {alerts.length === 0 && <div style={{ padding: '8px 16px', background: 'rgba(21,128,61,0.10)', border: '1px solid rgba(21,128,61,0.25)', borderRadius: '8px', fontSize: '0.82rem', color: '#15803D', fontWeight: 600 }}>Zero alerts across all dimensions</div>}
             </div>
           </section>
         )}
 
-        {error && <div className="alert alert-error" style={{ marginBottom: '20px' }}> Scan failed: {error}</div>}
+        {error && <div className="alert alert-error" style={{ marginBottom: '20px' }}>Scan failed: {error}</div>}
 
         {/* ── Tabs ── */}
         <section style={{ marginBottom: '0' }}>
-          <div style={{ display: 'flex', gap: '4px', borderBottom: '1px solid rgba(255,255,255,0.07)', marginBottom: '24px', overflowX: 'auto' }}>
+          <div style={{ display: 'flex', gap: '4px', borderBottom: '1px solid rgba(42, 58, 49, 0.12)', marginBottom: '24px', overflowX: 'auto' }}>
             {tabs.map(t => (
               <button key={t.key} onClick={() => setActiveTab(t.key)} style={{
-                background: activeTab === t.key ? `rgba(${t.key === 'PAST' ? '167,139,250' : t.key === 'PRESENT' ? '56,189,248' : t.key === 'FUTURE' ? '16,185,129' : '148,163,184'},0.12)` : 'none',
+                background: activeTab === t.key ? t.bg : 'none',
                 border: 'none', borderBottom: activeTab === t.key ? `2px solid ${t.color}` : '2px solid transparent',
-                borderRadius: '0', color: activeTab === t.key ? t.color : 'var(--text-muted)',
+                borderRadius: '8px 8px 0 0', color: activeTab === t.key ? t.color : 'var(--text-muted)',
                 padding: '10px 18px', fontWeight: 700, fontSize: '0.85rem', cursor: 'pointer',
                 display: 'flex', alignItems: 'center', gap: '7px', transition: 'all 0.2s', whiteSpace: 'nowrap',
               }}>
                 {t.label}
-                {t.count > 0 && <span style={{ background: t.color, color: '#000', borderRadius: '99px', padding: '1px 8px', fontSize: '0.68rem', fontWeight: 800 }}>{t.count}</span>}
+                {t.count > 0 && <span style={{ background: t.color, color: '#FDFBF7', borderRadius: '99px', padding: '1px 8px', fontSize: '0.68rem', fontWeight: 800 }}>{t.count}</span>}
               </button>
             ))}
           </div>
@@ -654,9 +682,9 @@ export default function MonitorPage() {
 
               {/* Empty state */}
               {displayAlerts.length === 0 && activeTab === 'PRESENT' && (
-                <div style={{ textAlign: 'center', padding: '50px 0', background: 'rgba(16,185,129,0.05)', border: '1px solid rgba(16,185,129,0.15)', borderRadius: '14px' }}>
+                <div style={{ textAlign: 'center', padding: '50px 0', background: 'rgba(21,128,61,0.05)', border: '1px solid rgba(21,128,61,0.18)', borderRadius: '14px' }}>
                   <div style={{ fontSize: '2.5rem', marginBottom: '12px' }}></div>
-                  <div style={{ fontSize: '1rem', fontWeight: 700, color: '#10B981', marginBottom: '6px' }}>Current State: All Clear</div>
+                  <div style={{ fontSize: '1rem', fontWeight: 700, color: '#15803D', marginBottom: '6px' }}>Current State: All Clear</div>
                   <p style={{ fontSize: '0.82rem', color: 'var(--text-muted)' }}>No present-state anomalies detected</p>
                 </div>
               )}
@@ -665,16 +693,16 @@ export default function MonitorPage() {
         </section>
 
         {/* ── Scope disclosure ── */}
-        <section style={{ marginTop: '48px', padding: '20px 24px', background: 'rgba(79,70,229,0.04)', border: '1px solid rgba(79,70,229,0.10)', borderRadius: '12px' }}>
-          <h3 style={{ fontSize: '0.72rem', fontWeight: 700, color: '#818CF8', marginBottom: '12px', textTransform: 'uppercase', letterSpacing: '0.6px' }}> Temporal AI Monitor - Active Checks</h3>
+        <section style={{ marginTop: '48px', padding: '20px 24px', background: '#FDFBF7', border: '1px solid rgba(42,58,49,0.12)', borderTop: '3px solid #D4AF37', borderRadius: '14px', boxShadow: '0 4px 16px rgba(42,58,49,0.05)' }}>
+          <h3 style={{ fontSize: '0.72rem', fontWeight: 700, color: '#1E2D24', marginBottom: '12px', textTransform: 'uppercase', letterSpacing: '0.6px' }}>Temporal AI Monitor - Active Checks</h3>
           <div className="grid-2" style={{ gap: '16px', fontSize: '0.75rem', color: 'var(--text-muted)', lineHeight: 1.7 }}>
             <div>
-              <strong style={{ color: '#A78BFA' }}> Past (Historical):</strong>
+              <strong style={{ color: '#8C6410' }}>Past (Historical):</strong>
               <ul style={{ paddingLeft: '14px', marginTop: '4px' }}>
                 <li>Year-over-year utilisation trend</li><li>Historical rejection rate analysis</li>
                 <li>Prior-year fund under-deployment</li><li>Recurring SC/ST earmarking failures</li>
               </ul>
-              <strong style={{ color: '#62A4B0', marginTop: '8px', display: 'block' }}> Present (Current):</strong>
+              <strong style={{ color: '#2A3A31', marginTop: '8px', display: 'block' }}>Present (Current):</strong>
               <ul style={{ paddingLeft: '14px', marginTop: '4px' }}>
                 <li>Fund balance risk (critical/warn)</li><li>SC/ST earmarking compliance</li>
                 <li>Stalled IN-EXECUTION works</li><li>Duplicate active works</li>
@@ -683,13 +711,13 @@ export default function MonitorPage() {
               </ul>
             </div>
             <div>
-              <strong style={{ color: '#10B981' }}> Future (Predictive):</strong>
+              <strong style={{ color: '#15803D' }}>Future (Predictive):</strong>
               <ul style={{ paddingLeft: '14px', marginTop: '4px' }}>
                 <li>Fund exhaustion date forecast</li><li>Under-spend risk projection</li>
                 <li>SC/ST 15%/7.5% trajectory forecast</li><li>Work stagnation probability scoring</li>
                 <li>Sector concentration risk</li>
               </ul>
-              <strong style={{ color: '#C48F37', marginTop: '8px', display: 'block' }}> Custom Thresholds:</strong>
+              <strong style={{ color: '#B45309', marginTop: '8px', display: 'block' }}>Custom Thresholds:</strong>
               <ul style={{ paddingLeft: '14px', marginTop: '4px' }}>
                 <li>Officer-defined minimum sanction amount</li>
                 <li>Custom fund balance warning/critical %</li>

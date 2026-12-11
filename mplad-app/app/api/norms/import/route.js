@@ -8,11 +8,23 @@
  */
 
 import { NextResponse } from 'next/server';
+import { getServerSession } from 'next-auth';
 import { writeFileSync } from 'fs';
 import { join } from 'path';
+import { verifyRequest } from '../../../../lib/auth';
+import { authOptions } from '../../../../lib/authOptions';
 
 export async function POST(request) {
   try {
+    const session = await getServerSession(authOptions).catch(() => null);
+    const payload = session?.user?.role
+      ? session.user
+      : await verifyRequest(request);
+
+    if (!payload || (payload.role !== 'ADMIN' && payload.role !== 'OFFICER')) {
+      return NextResponse.json({ success: false, error: 'Unauthorized - admin or officer login required' }, { status: 401 });
+    }
+
     const formData = await request.formData();
     const file = formData.get('file');
     const type = formData.get('type'); // 'items' or 'indices'

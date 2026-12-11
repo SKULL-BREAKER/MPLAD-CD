@@ -1,46 +1,70 @@
 import db from '../db';
+import { explainDetection, normalizeRiskScore } from './alertExplain';
 
 /**
  * runFraudEngine(options)
  * Returns { perWork, districtFlags, summary, scannedAt }
- * Only loads rows that have risk scores — never scans all 131k works.
+ * Uses SQL aggregates + indexed top-K fetches (never loads 81k+ rows into Node memory).
  */
 export async function runFraudEngine(options = {}) {
   const start = Date.now();
+  const top = Math.min(250, Math.max(1, Number(options.top) || 100));
 
-  // Load risk entries (already ordered, small set)
-  const risks = await db.workRisk.findMany({
-    orderBy: { risk_score: 'desc' },
-  });
+  const [riskStatsRows, totalFlagsRows, districtFlagCountRows, topRisks, rawDistrictFlags] = await Promise.all([
+    db.$queryRaw`
+      SELECT
+        COUNT(*) as total_works,
+        SUM(CASE WHEN (CASE WHEN risk_score <= 1 THEN risk_score * 100 ELSE risk_score END) >= 40 THEN 1 ELSE 0 END) as flagged_works,
+        SUM(CASE WHEN UPPER(tier) = 'CRITICAL' THEN 1 ELSE 0 END) as critical_works,
+        SUM(CASE WHEN UPPER(tier) = 'HIGH' THEN 1 ELSE 0 END) as high_works,
+        AVG(CASE WHEN risk_score <= 1 THEN risk_score * 100 ELSE risk_score END) as avg_risk
+      FROM work_risk
+    `,
+    db.$queryRaw`SELECT COUNT(*) as total_flags FROM detection_results`,
+    db.$queryRaw`SELECT COUNT(*) as total_dflags FROM district_flags`,
+    db.workRisk.findMany({
+      orderBy: { risk_score: 'desc' },
+      take: top,
+    }),
+    db.districtFlag.findMany({
+      take: 20,
+    }),
+  ]);
 
-  const riskWorkIds = risks.map(r => r.work_id);
+  const riskWorkIds = topRisks.map(r => r.work_id);
 
-  // Load the works manually since there is no Prisma relation defined
-  const works = await db.work.findMany({
-    where: { id: { in: riskWorkIds } },
-    select: {
-      id: true, title: true, category: true, status: true,
-      sanctioned_amount: true, expenditure: true,
-      district_id: true, village: true, fy: true,
-    },
-  });
+  const [works, detectionResults] = riskWorkIds.length > 0
+    ? await Promise.all([
+        db.work.findMany({
+          where: { id: { in: riskWorkIds } },
+          select: {
+            id: true,
+            title: true,
+            category: true,
+            status: true,
+            sanctioned_amount: true,
+            expenditure: true,
+            district_id: true,
+            village: true,
+            fy: true,
+          },
+        }),
+        db.detectionResult.findMany({
+          where: { work_id: { in: riskWorkIds } },
+          orderBy: { score: 'desc' },
+        }),
+      ])
+    : [[], []];
 
-  const worksMap = {};
-  for (const w of works) {
-    worksMap[w.id] = w;
-  }
+  const worksMap = Object.fromEntries(works.map(w => [w.id, w]));
 
-  // Load only detection results for the works we already have
-  const detectionResults = await db.detectionResult.findMany({
-    where: { work_id: { in: riskWorkIds } },
-  });
-
-  // Build flag map
   const flagMap = {};
   for (const dr of detectionResults) {
     if (!flagMap[dr.work_id]) flagMap[dr.work_id] = [];
     let evidence = null;
-    try { evidence = dr.evidence_json ? JSON.parse(dr.evidence_json) : null; } catch (_) {}
+    try {
+      evidence = dr.evidence_json ? JSON.parse(dr.evidence_json) : null;
+    } catch (_) {}
     flagMap[dr.work_id].push({
       module_code: dr.detector,
       severity: dr.tier,
@@ -48,23 +72,22 @@ export async function runFraudEngine(options = {}) {
     });
   }
 
-  const perWork = risks.map(r => {
-    // Convert 0-1 to 0-100
-    const rawScore = r.risk_score || 0;
-    const score100 = rawScore <= 1 ? Math.round(rawScore * 100) : Math.round(rawScore);
-    
+  const perWork = topRisks.map(r => {
+    const score100 = normalizeRiskScore(r.risk_score);
+    const workObj = worksMap[r.work_id] || null;
     const flags = flagMap[r.work_id] || [];
-    
-    // Mock factors based on flags for the UI
-    const factors = flags.map(f => ({
+
+    const factors = flags.map(f => {
+      const explained = explainDetection(f.module_code, f.evidence, workObj, null, f.severity);
+      return {
         module: f.module_code,
         contribution: f.severity === 'CRITICAL' ? 35 : f.severity === 'HIGH' ? 25 : f.severity === 'MEDIUM' ? 15 : 5,
         severity: f.severity,
-        message: f.evidence?.message || f.evidence?.detail || 'No detailed message provided'
-    }));
+        message: explained.clearReason || f.evidence?.message || f.evidence?.detail || 'Compliance review required',
+      };
+    });
 
-    // Sort factors by contribution
-    factors.sort((a,b) => b.contribution - a.contribution);
+    factors.sort((a, b) => b.contribution - a.contribution);
 
     return {
       work_id: r.work_id,
@@ -74,23 +97,36 @@ export async function runFraudEngine(options = {}) {
       flags,
       factors,
       timestamp: r.updated_at,
-      work_details: worksMap[r.work_id] || null,
+      work_details: workObj,
     };
   });
 
+  const districtFlags = rawDistrictFlags.map(df => {
+    let ev = {};
+    try { ev = df.evidence_json ? JSON.parse(df.evidence_json) : {}; } catch {}
+    return {
+      district_id: df.district_id,
+      module_code: df.flag,
+      severity: Number(df.value || 0) >= 0.8 ? 'CRITICAL' : 'HIGH',
+      evidence: {
+        ...ev,
+        message: ev?.message || `${df.district_id}: ${df.flag.replace(/_/g, ' ')} (${df.value ?? ''})`,
+      },
+    };
+  });
+
+  const statsRow = riskStatsRows?.[0] || {};
   const summary = {
-    total_works:    risks.length,
-    flagged_works:  perWork.filter(w => w.risk_score >= 40).length,
-    critical_works: perWork.filter(w => w.severity === 'CRITICAL').length,
-    high_works:     perWork.filter(w => w.severity === 'HIGH').length,
-    avg_risk:       perWork.length
-      ? Math.round(perWork.reduce((s, w) => s + w.risk_score, 0) / perWork.length)
-      : 0,
-    total_flags:    detectionResults.length,
-    district_flags: 0,
+    total_works:    Number(statsRow.total_works || 0),
+    flagged_works:  Number(statsRow.flagged_works || 0),
+    critical_works: Number(statsRow.critical_works || 0),
+    high_works:     Number(statsRow.high_works || 0),
+    avg_risk:       Math.round(Number(statsRow.avg_risk || 0)),
+    total_flags:    Number(totalFlagsRows?.[0]?.total_flags || 0),
+    district_flags: Number(districtFlagCountRows?.[0]?.total_dflags || 0),
     scan_ms:        Date.now() - start,
     scanned_at:     new Date().toISOString(),
   };
 
-  return { perWork, districtFlags: [], summary };
+  return { perWork, districtFlags, summary };
 }

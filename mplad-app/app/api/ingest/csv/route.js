@@ -1,19 +1,24 @@
 import { NextResponse } from 'next/server';
+import { getServerSession } from 'next-auth';
 import { processCSV } from '../../../../lib/ingest/csv_import';
 import { verifyRequest } from '../../../../lib/auth';
+import { authOptions } from '../../../../lib/authOptions';
 
 export const dynamic = 'force-dynamic';
 export const maxDuration = 60;
 
 /**
  * POST /api/ingest/csv
- * Requires officer JWT (ADMIN role enforced).
+ * Requires Admin session cookie or ADMIN Bearer JWT.
  * Query: ?mode=dryrun|commit
  * Body: multipart form with file field
  */
 export async function POST(request) {
-  // Require valid JWT - no plaintext token fallback
-  const payload = await verifyRequest(request);
+  const session = await getServerSession(authOptions).catch(() => null);
+  const payload = session?.user?.role
+    ? session.user
+    : await verifyRequest(request);
+
   if (!payload) {
     return NextResponse.json({ ok: false, error: 'Unauthorized - officer login required' }, { status: 401 });
   }

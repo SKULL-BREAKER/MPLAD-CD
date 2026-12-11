@@ -153,12 +153,14 @@ export default function SmartPredictorPage() {
   const vitals = result?.vitals;
 
   return (
-    <main className="main-content" style={{ maxWidth: 1280, margin: '0 auto', padding: '28px 20px 60px' }}>
+    <main className="main-content" style={{ maxWidth: 1280, margin: '0 auto', padding: 'clamp(16px, 3vw, 28px) clamp(12px, 3vw, 20px) 60px' }}>
       <style>{`
         .sp-grid { display: grid; grid-template-columns: 380px 1fr; gap: 22px; align-items: start; }
         .sp-kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
         .sp-preset-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 20px; }
-        .sp-input { width: 100%; padding: 9px 12px; border: 1px solid rgba(42,58,49,0.18); border-radius: 8px; background: #FFFFFF; color: #2A3A31; font-size: 0.86rem; outline: none; }
+        .sp-two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+        .sp-three-col { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+        .sp-input { width: 100%; padding: 9px 12px; border: 1px solid rgba(42,58,49,0.18); border-radius: 8px; background: #FFFFFF; color: #2A3A31; font-size: 0.86rem; outline: none; min-width: 0; }
         .sp-input:focus { border-color: #D4AF37; }
         .sp-label { display: block; font-size: 0.75rem; font-weight: 700; color: #5E7065; margin-bottom: 4px; text-transform: uppercase; letter-spacing: 0.4px; }
         @media (max-width: 980px) {
@@ -169,17 +171,20 @@ export default function SmartPredictorPage() {
         @media (max-width: 540px) {
           .sp-kpi-grid { grid-template-columns: 1fr; }
         }
+        @media (max-width: 420px) {
+          .sp-two-col, .sp-three-col { grid-template-columns: 1fr; }
+        }
       `}</style>
 
       {/* Header */}
       <header style={{ marginBottom: 22 }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 6 }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 6, flexWrap: 'wrap' }}>
           <ChartIcon size={24} color="#2A3A31" />
           <span style={{ fontSize: '0.75rem', fontWeight: 800, letterSpacing: '1px', textTransform: 'uppercase', color: '#D4AF37', background: '#2A3A31', padding: '3px 10px', borderRadius: 6 }}>
             Non-Linear Engineering Intelligence
           </span>
         </div>
-        <h1 style={{ fontSize: '1.85rem', fontWeight: 900, color: '#2A3A31', margin: '0 0 6px', letterSpacing: '-0.5px' }}>
+        <h1 style={{ fontSize: 'clamp(1.35rem, 4.5vw, 1.85rem)', fontWeight: 900, color: '#2A3A31', margin: '0 0 6px', letterSpacing: '-0.02em' }}>
           Smart Infrastructure & Material Predictor
         </h1>
         <p style={{ color: '#5E7065', fontSize: '0.92rem', maxWidth: 860, lineHeight: 1.55 }}>
@@ -281,7 +286,7 @@ export default function SmartPredictorPage() {
 
               <div style={{ padding: '10px 12px', background: 'rgba(42,58,49,0.04)', borderRadius: 10, border: '1px solid rgba(42,58,49,0.08)' }}>
                 <div style={{ fontSize: '0.74rem', fontWeight: 800, color: '#2A3A31', marginBottom: 8 }}>1. Reference Baseline Asset</div>
-                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
+                <div className="sp-two-col">
                   <div>
                     <label className="sp-label">Ref Size</label>
                     <input type="number" className="sp-input" value={form.refDimension} onChange={e => setForm({ ...form, refDimension: e.target.value })} />
@@ -304,7 +309,7 @@ export default function SmartPredictorPage() {
 
               <div style={{ padding: '10px 12px', background: 'rgba(212,175,55,0.08)', borderRadius: 10, border: '1px solid rgba(212,175,55,0.28)' }}>
                 <div style={{ fontSize: '0.74rem', fontWeight: 800, color: '#2A3A31', marginBottom: 8 }}>2. Target Project Specification</div>
-                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
+                <div className="sp-two-col">
                   <div>
                     <label className="sp-label">Target Size</label>
                     <input type="number" className="sp-input" value={form.targetDimension} onChange={e => setForm({ ...form, targetDimension: e.target.value })} />
@@ -326,7 +331,7 @@ export default function SmartPredictorPage() {
                 </div>
               </div>
 
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 8 }}>
+              <div className="sp-three-col">
                 <div>
                   <label className="sp-label">Steel Shift %</label>
                   <input type="number" className="sp-input" value={form.steelShiftPct} onChange={e => setForm({ ...form, steelShiftPct: e.target.value })} />

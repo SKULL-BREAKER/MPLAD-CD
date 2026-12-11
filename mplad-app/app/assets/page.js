@@ -30,23 +30,51 @@ export default async function AssetRegister({ searchParams }) {
     ];
   }
 
-  const assets = await db.work.findMany({ take: 100,
-    where: whereClause,
-    orderBy: { id: 'desc' },
-  }).catch(() => []);
+  const [assets, sectorAggRows] = await Promise.all([
+    db.work.findMany({
+      take: 30,
+      where: whereClause,
+      orderBy: { id: 'desc' },
+    }).catch(() => []),
+    !q
+      ? db.$queryRaw`
+          SELECT COALESCE(category, 'Other') as sector, COUNT(*) as count, SUM(COALESCE(sanctioned_amount, 0)) as amount
+          FROM works
+          WHERE status IN ('COMPLETED', 'UTILISED', 'completed', 'utilised')
+          GROUP BY category
+          ORDER BY count DESC
+        `.catch(() => [])
+      : Promise.resolve(null),
+  ]);
 
-  // Public Asset Inventory (formally declared durable assets)
+  const assetIds = assets.map(a => a.id);
+  const evidenceGroups = assetIds.length > 0
+    ? await db.evidenceSubmission.groupBy({
+      by: ['work_id'],
+      where: { work_id: { in: assetIds } },
+      _count: { _all: true },
+    }).catch(() => [])
+    : [];
+  const evCountMap = Object.fromEntries(evidenceGroups.map(g => [g.work_id, g._count._all]));
+  assets.forEach(a => { a.evidenceCount = evCountMap[a.id] || 0; });
+
   const inventory = [];
 
-  // Sector summary
-  const sectorMap = {};
-  assets.forEach(a => {
-    const s = a.category || 'Other';
-    if (!sectorMap[s]) sectorMap[s] = { count: 0, amount: 0 };
-    sectorMap[s].count++;
-    sectorMap[s].amount += a.sanctioned_amount || 0;
-  });
-  const sectorSummary = Object.entries(sectorMap).sort((a, b) => b[1].count - a[1].count);
+  let sectorSummary = [];
+  if (sectorAggRows && sectorAggRows.length > 0) {
+    sectorSummary = sectorAggRows.map(r => [r.sector || 'Other', { count: Number(r.count || 0), amount: Number(r.amount || 0) }]);
+  } else {
+    const sectorMap = {};
+    assets.forEach(a => {
+      const s = a.category || 'Other';
+      if (!sectorMap[s]) sectorMap[s] = { count: 0, amount: 0 };
+      sectorMap[s].count++;
+      sectorMap[s].amount += a.sanctioned_amount || 0;
+    });
+    sectorSummary = Object.entries(sectorMap).sort((a, b) => b[1].count - a[1].count);
+  }
+  const totalAssetsCount = sectorSummary.reduce((s, [, d]) => s + d.count, 0);
+  const totalAssetInvestment = sectorSummary.reduce((s, [, d]) => s + d.amount, 0);
 
   const fmt = (n) => n >= 10_000_000 ? `₹${(n / 10_000_000).toFixed(1)} Cr`
     : n >= 100_000 ? `₹${(n / 100_000).toFixed(1)} L` : `₹${n?.toLocaleString()}`;
@@ -58,7 +86,7 @@ export default async function AssetRegister({ searchParams }) {
         <div style={{ display: 'inline-block', background: 'rgba(16,185,129,0.1)', border: '1px solid rgba(16,185,129,0.2)', borderRadius: '99px', padding: '5px 14px', fontSize: '0.78rem', color: 'var(--success)', fontWeight: 600, marginBottom: '12px' }}>
           Public Register · Read-Only
         </div>
-        <h1 style={{ fontSize: '2rem', fontWeight: 800, marginBottom: '8px' }}>Community Asset Register</h1>
+        <h1 style={{ fontSize: 'clamp(1.45rem, 4.5vw, 2rem)', fontWeight: 800, marginBottom: '8px' }}>Community Asset Register</h1>
         <p style={{ color: 'var(--text-muted)', fontSize: '0.9rem', maxWidth: '600px' }}>
           Durable community assets created under MPLADS - completed and utilised works visible to the general public
           per transparency guidelines. All geo-tagged evidence is immutable.
@@ -69,12 +97,12 @@ export default async function AssetRegister({ searchParams }) {
       <div className="grid-4" style={{ marginBottom: '32px' }}>
         <div className="stat-card">
           <div className="stat-label">Total Assets</div>
-          <div className="stat-value">{assets.length + inventory.length}</div>
-          <div className="stat-sub">{assets.length} completed works + {inventory.length} inventory</div>
+          <div className="stat-value">{totalAssetsCount.toLocaleString()}</div>
+          <div className="stat-sub">showing latest {assets.length} completed works</div>
         </div>
         <div className="stat-card">
           <div className="stat-label">Total Investment</div>
-          <div className="stat-value">{fmt(assets.reduce((s, a) => s + (a.sanctioned_amount || 0), 0))}</div>
+          <div className="stat-value">{fmt(totalAssetInvestment)}</div>
           <div className="stat-sub">sanctioned for completed assets</div>
         </div>
         <div className="stat-card">
@@ -84,28 +112,30 @@ export default async function AssetRegister({ searchParams }) {
         </div>
         <div className="stat-card">
           <div className="stat-label">Evidence Records</div>
-          <div className="stat-value">{assets.reduce((s, a) => s + (a.evidence ? a.evidence.length : 0), 0)}</div>
-          <div className="stat-sub">immutable geo-tagged entries</div>
+          <div className="stat-value">{assets.reduce((s, a) => s + (a.evidenceCount || 0), 0)}</div>
+          <div className="stat-sub">on displayed assets</div>
         </div>
       </div>
 
       {/* Sector Summary */}
       {sectorSummary.length > 0 && (
-        <section className="glass-card" style={{ marginBottom: '32px' }}>
+        <section className="glass-card" style={{ marginBottom: 'clamp(20px, 4vw, 32px)' }}>
           <h2 className="section-title" style={{ fontSize: '1rem' }}>Sector Distribution</h2>
-          <div style={{ display: 'flex', flexWrap: 'wrap', gap: '12px' }}>
+          <div className="mobile-list-scroll" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(145px, 1fr))', gap: '10px' }}>
             {sectorSummary.map(([sector, data]) => {
               const color = SECTOR_COLORS[sector] || '#94A3B8';
               return (
                 <div key={sector} style={{
                   background: `${color}12`, border: `1px solid ${color}25`, borderRadius: '10px',
-                  padding: '10px 16px', display: 'flex', flexDirection: 'column', gap: '2px', minWidth: '160px',
+                  padding: '12px 16px', display: 'flex', flexDirection: 'column', justifyContent: 'space-between', gap: '4px', minHeight: '86px',
                 }}>
-                  <span className="sector-badge" style={{ color, background: 'transparent', padding: 0, fontSize: '0.78rem', marginBottom: '4px' }}>
+                  <span className="sector-badge" style={{ color, background: 'transparent', padding: 0, fontSize: '0.78rem', marginBottom: '2px', whiteSpace: 'normal', lineHeight: 1.25 }}>
                     {sector}
                   </span>
-                  <span style={{ fontSize: '1.1rem', fontWeight: 700 }}>{data.count} assets</span>
-                  <span style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>{fmt(data.amount)}</span>
+                  <div>
+                    <div style={{ fontSize: '1.1rem', fontWeight: 700 }}>{data.count} assets</div>
+                    <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>{fmt(data.amount)}</div>
+                  </div>
                 </div>
               );
             })}
@@ -115,27 +145,27 @@ export default async function AssetRegister({ searchParams }) {
 
       {/* Completed Works as Assets */}
       <section style={{ marginBottom: '40px' }}>
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', marginBottom: '16px' }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', flexWrap: 'wrap', gap: '14px', marginBottom: '16px' }}>
           <h2 className="section-title" style={{ margin: 0 }}>Completed Works</h2>
-          <form method="GET" style={{ display: 'flex', gap: '16px', minWidth: '320px', alignItems: 'center' }}>
-            <input 
-              type="text" 
-              name="q" 
-              defaultValue={q} 
-              placeholder="Search ID, Sector, Locality..." 
+          <form method="GET" style={{ display: 'flex', flexWrap: 'wrap', gap: '10px', flex: '1 1 260px', maxWidth: '420px', width: '100%', alignItems: 'center' }}>
+            <input
+              type="text"
+              name="q"
+              defaultValue={q}
+              placeholder="Search ID, Sector, Locality..."
               className="clay-input"
-              style={{ flex: 1 }} 
+              style={{ flex: '1 1 180px', minWidth: 0 }}
             />
-            <button type="submit" className="clay-btn">
+            <button type="submit" className="clay-btn" style={{ flexShrink: 0 }}>
               Search
             </button>
           </form>
         </div>
-        
+
         {assets.length === 0 ? (
           <div className="alert alert-info">No completed works yet. Works appear here once they reach COMPLETED or UTILISED state.</div>
         ) : (
-          <div style={{ overflowX: 'auto' }}>
+          <div className="mobile-scroll-box">
             <table className="data-table">
               <thead>
                 <tr>
@@ -170,8 +200,8 @@ export default async function AssetRegister({ searchParams }) {
                       <td style={{ fontWeight: 600 }}>{fmt(a.sanctioned_amount || 0)}</td>
                       <td><span className={`tag ${(a.status || '').toUpperCase() === 'UTILISED' ? 'utilised' : 'completed'}`}>{a.status}</span></td>
                       <td style={{ fontSize: '0.85rem' }}>
-                        {a.evidence && a.evidence.length > 0
-                          ? <span style={{ color: 'var(--success)' }}> {a.evidence.length} records</span>
+                        {a.evidenceCount > 0
+                          ? <span style={{ color: 'var(--success)' }}>{a.evidenceCount} records</span>
                           : <span style={{ color: 'var(--text-muted)' }}>None</span>}
                       </td>
                       <td>{(a.status || '').toUpperCase() === 'UTILISED' ? <span style={{ color: 'var(--success)', fontWeight: 600 }}> Yes</span> : <span style={{ color: 'var(--text-muted)' }}>Pending</span>}</td>

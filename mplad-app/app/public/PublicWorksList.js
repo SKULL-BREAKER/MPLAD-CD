@@ -3,8 +3,10 @@ import { useState } from 'react';
 import EvidenceUploadForm from '../components/EvidenceUploadForm';
 import Link from 'next/link';
 
-export default function PublicWorksList({ works, SECTOR_COLORS, action }) {
+export default function PublicWorksList({ works, SECTOR_COLORS }) {
   const [search, setSearch] = useState('');
+  const [visibleCount, setVisibleCount] = useState(6);
+  const [extraEvidence, setExtraEvidence] = useState({});
 
   const stateTag = (s) => {
     const map = {
@@ -32,7 +34,7 @@ export default function PublicWorksList({ works, SECTOR_COLORS, action }) {
     <section>
       <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', marginBottom: '24px', gap: '16px' }}>
         <h2 className="section-title" style={{ margin: 0 }}>Sanctioned Works ({filteredWorks.length})</h2>
-        <div style={{ position: 'relative' }}>
+        <div style={{ position: 'relative', flex: '1 1 240px', maxWidth: '360px', width: '100%' }}>
           <input 
             type="text" 
             placeholder="Search projects by ID, sector, year..." 
@@ -40,35 +42,35 @@ export default function PublicWorksList({ works, SECTOR_COLORS, action }) {
             onChange={e => setSearch(e.target.value)}
             style={{
               padding: '10px 18px',
-              paddingLeft: '38px',
               borderRadius: '99px',
               border: '1px solid var(--border-color)',
               background: 'var(--surface-2)',
               color: 'var(--text-main)',
-              width: '320px',
+              width: '100%',
               fontSize: '0.9rem',
               outline: 'none',
               boxShadow: 'inset 2px 2px 6px rgba(42, 58, 49, 0.05)'
             }}
           />
-          <span style={{ position: 'absolute', left: '14px', top: '50%', transform: 'translateY(-50%)', opacity: 0.5 }}></span>
         </div>
       </div>
 
       {filteredWorks.length === 0 ? (
         <div className="alert alert-info">No works match your search criteria.</div>
       ) : (
+        <>
         <div className="grid">
-          {filteredWorks.map(w => {
+          {filteredWorks.slice(0, search ? 36 : visibleCount).map(w => {
             const sector = w.category || 'Other';
-            const color = SECTOR_COLORS[sector] || '#94A3B8';
+            const color = SECTOR_COLORS[sector] || '#2A3A31';
             const isSC = w.area_type?.toUpperCase().includes('SC-');
             const isST = w.area_type?.toUpperCase().includes('ST-');
             const expendPct = w.sanctioned_amount > 0 ? Math.round(((w.expenditure || 0) / w.sanctioned_amount) * 100) : 0;
+            const localityLabel = (w.area_type || w.location || w.district_id || '').trim();
             return (
-              <div key={w.id} className="glass-card">
-                <Link href={`/work/${w.id}`} style={{ display: 'block', textDecoration: 'none', color: 'inherit', marginBottom: '16px' }}>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '12px' }}>
+              <div key={w.id} className="glass-card" style={{ display: 'flex', flexDirection: 'column', height: '100%' }}>
+                <Link href={`/work/${w.id}`} style={{ display: 'flex', flexDirection: 'column', flex: 1, textDecoration: 'none', color: 'inherit', marginBottom: '16px' }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: '8px', marginBottom: '12px' }}>
                     <span className="sector-badge" style={{ color, background: `${color}15`, border: `1px solid ${color}25` }}>
                       {sector}
                     </span>
@@ -80,8 +82,7 @@ export default function PublicWorksList({ works, SECTOR_COLORS, action }) {
                   </div>
 
                   <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)', marginBottom: '10px' }}>
-                    Locality: {w.area_type}
-                    &nbsp;·&nbsp;Year: {w.fy}
+                    {localityLabel ? `Locality: ${localityLabel} · ` : ''}Year: {w.fy}
                   </div>
 
                   <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '12px' }}>
@@ -110,19 +111,36 @@ export default function PublicWorksList({ works, SECTOR_COLORS, action }) {
                 </Link>
 
                 {/* E1 Pipeline: Citizen Evidence Upload */}
-                <div style={{ marginTop: '16px', paddingTop: '12px', borderTop: '1px solid var(--border-color)' }}>
-                  <div className="label" style={{ marginBottom: '8px', color: '#10B981' }}> Submit Field Evidence (E1 Trust Pipeline)</div>
-                  <EvidenceUploadForm workId={w.id} authority="PUBLIC" action={action} />
-                </div>
+                <details style={{ marginTop: 'auto', paddingTop: '12px', borderTop: '1px solid var(--border-color)' }}>
+                  <summary className="disclosure-summary clay-btn" style={{ width: '100%', padding: '9px 14px', fontSize: '0.82rem', justifyContent: 'space-between' }}>
+                    <span>Upload Field Evidence (E1)</span>
+                    <span style={{ fontSize: '0.72rem', opacity: 0.85 }}>+ Photo / GPS</span>
+                  </summary>
+                  <div style={{ marginTop: '12px' }}>
+                    <EvidenceUploadForm
+                      workId={w.id}
+                      authority="PUBLIC"
+                      onUploaded={(ev) => {
+                        if (!ev) return;
+                        setExtraEvidence(prev => ({
+                          ...prev,
+                          [w.id]: [ev, ...(prev[w.id] || [])],
+                        }));
+                      }}
+                    />
+                  </div>
+                </details>
 
-                {w.evidence && w.evidence.length > 0 && (
+                {((extraEvidence[w.id]?.length || 0) + (w.evidence?.length || 0)) > 0 && (
                   <div style={{ marginTop: '12px', paddingTop: '12px', borderTop: '1px solid var(--border-color)' }}>
                     <div className="label" style={{ marginBottom: '6px' }}>Geo-tagged Evidence</div>
-                    {w.evidence.map(e => (
+                    {[...(extraEvidence[w.id] || []), ...(w.evidence || []).filter(e => !(extraEvidence[w.id] || []).some(ne => ne.id === e.id))].map(e => (
                       <div key={e.id} style={{ display: 'flex', flexDirection: 'column', gap: '6px', marginBottom: '8px', paddingBottom: '8px', borderBottom: '1px solid var(--border-color)' }}>
-                        <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)', display: 'flex', gap: '6px' }}>
-                          <span>{e.media_type_code}</span>
-                          <span> {Number(e.lat || 0).toFixed(4)}, {Number(e.lon || 0).toFixed(4)}</span>
+                        <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)', display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
+                          <span style={{ fontWeight: 700, color: '#1E2D24' }}>PHOTO</span>
+                          <span>{e.capture_source || 'PUBLIC'}</span>
+                          <span>{e.lat != null && e.lon != null ? `${Number(e.lat).toFixed(4)}, ${Number(e.lon).toFixed(4)}` : 'GPS Unverified'}</span>
+                          {e.phase_label && <span>· {e.phase_label.replace(/_/g, ' ')}</span>}
                           <span>{new Date(e.created_at || new Date()).toLocaleDateString('en-IN')}</span>
                         </div>
                         {e.image_path && (
@@ -136,6 +154,18 @@ export default function PublicWorksList({ works, SECTOR_COLORS, action }) {
             );
           })}
         </div>
+        {!search && filteredWorks.length > visibleCount && (
+          <div style={{ textAlign: 'center', marginTop: 20 }}>
+            <button
+              type="button"
+              className="btn"
+              onClick={() => setVisibleCount(c => c + 6)}
+            >
+              Load More Works ({filteredWorks.length - visibleCount} remaining)
+            </button>
+          </div>
+        )}
+        </>
       )}
     </section>
   );

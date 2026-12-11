@@ -3,6 +3,7 @@
 import { useEffect, useState, useCallback, useRef } from 'react';
 import { useSession } from 'next-auth/react';
 import { useRouter } from 'next/navigation';
+import Link from 'next/link';
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Constants & Helpers
@@ -323,6 +324,20 @@ function WorkDetailPanel({ work, districtFlags, onFeedback, feedbackMap }) {
             <h2 style={{ margin: 0, fontSize: '1.1rem', color: 'var(--text-main)', fontWeight: 700 }}>
               Work #{work.work_id}
             </h2>
+            <Link
+              href={`/work/${work.work_id}`}
+              style={{
+                padding: '4px 12px',
+                borderRadius: 8,
+                fontSize: '0.74rem',
+                fontWeight: 700,
+                background: '#1E2D24',
+                color: '#D4AF37',
+                textDecoration: 'none',
+              }}
+            >
+              Open Full Work &amp; Alert Dossier ›
+            </Link>
             <span style={{ padding: '3px 10px', borderRadius: 20, fontSize: '0.72rem', fontWeight: 700,
               background: sev.bg, color: sev.color, border: `1px solid ${sev.border}` }}>
               {sev.icon} {sev.label}
@@ -381,7 +396,7 @@ function WorkDetailPanel({ work, districtFlags, onFeedback, feedbackMap }) {
 
       {/* Investigator feedback */}
       {!verdict && (
-        <div style={{ display: 'flex', gap: 12 }}>
+        <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap' }}>
           <button
             id={`btn-confirm-${work.work_id}`}
             onClick={() => onFeedback(work.work_id, 'CONFIRMED_FRAUD')}
@@ -409,7 +424,7 @@ function WorkDetailPanel({ work, districtFlags, onFeedback, feedbackMap }) {
 // ─────────────────────────────────────────────────────────────────────────────
 function KpiCard({ label, value, sub, color = 'var(--text-main)', icon }) {
   return (
-    <div className="stat-card" style={{ minWidth: 140 }}>
+    <div className="stat-card" style={{ minWidth: 130, flex: '1 1 135px' }}>
       <div style={{ fontSize: '1.4rem', marginBottom: 4 }}>{icon}</div>
       <div className="stat-value" style={{ color: color !== '#62A4B0' ? color : 'var(--text-main)' }}>{value}</div>
       <div className="stat-label" style={{ marginTop: 4 }}>{label}</div>
@@ -478,9 +493,11 @@ export default function FraudInvestigatorPage() {
         body: JSON.stringify({ work_id: workId, verdict }),
       });
       const data = await res.json();
-      if (data.ok) {
+      if (res.ok && data.ok) {
         setFeedbackMap(prev => ({ ...prev, [workId]: verdict }));
         alert(data.message);
+      } else {
+        alert(data.error || `Failed to save feedback (HTTP ${res.status})`);
       }
     } catch (e) { alert('Error saving feedback: ' + e.message); }
   }, []);
@@ -575,7 +592,7 @@ export default function FraudInvestigatorPage() {
 
         {/* ── Summary KPIs ────────────────────────────────────────────────── */}
         {summary && (
-          <div style={{ display: 'flex', gap: 12, marginBottom: 24, flexWrap: 'wrap' }}>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 145px), 1fr))', gap: 12, marginBottom: 24, alignItems: 'stretch' }}>
             <KpiCard icon="" label="Total Works" value={summary.total_works} color="#62A4B0" />
             <KpiCard icon="" label="Flagged Works" value={summary.flagged_works}
               sub={`${Math.round((summary.flagged_works/Math.max(summary.total_works,1))*100)}% of total`}
@@ -590,10 +607,10 @@ export default function FraudInvestigatorPage() {
 
         {/* ── Filters ─────────────────────────────────────────────────────── */}
         <div style={{ display: 'flex', gap: 10, marginBottom: 20, flexWrap: 'wrap', alignItems: 'center' }}>
-          <input id="search-works" placeholder="Search work ID…" value={searchQ}
+          <input id="search-works" placeholder="Search work ID..." value={searchQ}
             onChange={e => setSearchQ(e.target.value)}
             className="glass-card"
-            style={{ padding: '8px 14px', borderRadius: 12, border: 'none', color: 'var(--text-main)', outline: 'none', minWidth: 180,
+            style={{ padding: '8px 14px', borderRadius: 12, border: 'none', color: 'var(--text-main)', outline: 'none', flex: '1 1 180px', minWidth: 0, maxWidth: '100%',
               fontSize: '0.8rem' }} />
           {['ALL','CRITICAL','HIGH','MEDIUM','LOW'].map(s => (
             <button key={s} id={`filter-sev-${s}`} onClick={() => setFilterSev(s)}
@@ -621,10 +638,10 @@ export default function FraudInvestigatorPage() {
         </div>
 
         {/* ── Main layout: list + detail ───────────────────────────────────── */}
-        <div style={{ display: 'flex', gap: 20, alignItems: 'flex-start' }}>
+        <div className="split-panel-layout">
 
           {/* Work list */}
-          <div style={{ width: 380, flexShrink: 0, maxHeight: 'calc(100vh - 320px)', overflowY: 'auto' }}>
+          <div className="split-panel-sidebar">
             {filteredWorks.length === 0 && (
               <div style={{ textAlign: 'center', color: 'var(--text-muted)', padding: 40 }}>
                 <div style={{ fontSize: '2.5rem', marginBottom: 12 }}></div>
@@ -638,13 +655,12 @@ export default function FraudInvestigatorPage() {
               return (
                 <div key={work.work_id} id={`work-item-${work.work_id}`}
                   onClick={() => setSelectedWork(work)}
-                  className="glass-card" style={{ padding: '14px 16px', borderRadius: 12, marginBottom: 8, cursor: 'pointer',
+                  className="glass-card" style={{ padding: '14px 16px', borderRadius: 16, marginBottom: 8, cursor: 'pointer',
                     background: 'var(--surface-2)',
                     border: isActive ? `2px solid ${sev.color}` : `2px solid transparent`,
                     transition: 'all 0.2s',
                     boxShadow: isActive ? `inset 4px 4px 8px var(--shadow-dark), inset -4px -4px 8px var(--shadow-light)` : undefined,
                     color: 'var(--text-main)',
-                    borderRadius: 16
                   }}>
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12 }}>
                     <div style={{ flex: 1, minWidth: 0 }}>
@@ -690,7 +706,7 @@ export default function FraudInvestigatorPage() {
           </div>
 
           {/* Detail panel */}
-          <div style={{ flex: 1, minWidth: 0, maxHeight: 'calc(100vh - 320px)', overflowY: 'auto', paddingRight: '12px' }}>
+          <div className="split-panel-main">
             {selectedWork ? (
               <WorkDetailPanel
                 work={selectedWork}

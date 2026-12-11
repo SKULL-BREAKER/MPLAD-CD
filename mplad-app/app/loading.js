@@ -7,14 +7,15 @@ export default function Loading() {
     }}>
       <style>{`
         .loader {
-          width: 48px;
-          height: 48px;
-          border: 4px solid var(--surface-3, #E2E8F0);
-          border-bottom-color: var(--primary, #10B981);
+          width: 44px;
+          height: 44px;
+          border: 4px solid rgba(42, 58, 49, 0.14);
+          border-bottom-color: #D4AF37;
+          border-top-color: #1E2D24;
           border-radius: 50%;
           display: inline-block;
           box-sizing: border-box;
-          animation: rotation 1s linear infinite;
+          animation: rotation 0.8s linear infinite;
         }
         @keyframes rotation {
           0% { transform: rotate(0deg); }
@@ -22,8 +23,8 @@ export default function Loading() {
         }
       `}</style>
       <span className="loader"></span>
-      <p style={{ marginTop: '20px', color: 'var(--text-muted, #64748B)', fontWeight: 600, letterSpacing: '1px' }}>
-        LOADING SECURE DATA...
+      <p style={{ marginTop: '16px', color: '#5E7065', fontSize: '0.82rem', fontWeight: 700, letterSpacing: '1px' }}>
+        LOADING PORTAL...
       </p>
     </div>
   );
